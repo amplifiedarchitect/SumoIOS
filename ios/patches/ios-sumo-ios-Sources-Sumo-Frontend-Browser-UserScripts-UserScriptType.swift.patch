@@ -1,0 +1,30 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/UserScriptType.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/UserScriptType.swift
+index 19f29f21f3f40ac9ef9aeedee163d30285c53cbe..aab68abe698ccb20e7abbb13a12df999da8dd549 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/UserScriptType.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/UserScriptType.swift
+@@ -47,8 +47,6 @@ enum UserScriptType: Hashable {
+   case siteStateListener
+   /// This type does farbling protection and is customized for the provided eTLD+1
+   case farblingProtection(etld: String)
+-  /// Scripts specific to certain domains
+-  case domainUserScript(DomainUserScript)
+   /// An engine script on the main frame
+   case engineScript(EngineScriptConfiguration)
+   /// Content Cosmetic script (aka cosmetic filtering script) is responsible for hiding and unhiding css elements as dictated by the ad-block engines.
+@@ -63,7 +61,6 @@ enum UserScriptType: Hashable {
+   var order: Int {
+     switch self {
+     case .farblingProtection: return 1
+-    case .domainUserScript: return 2
+     case .siteStateListener: return 3
+     case .contentCosmetic: return 4
+     case .gpc: return 5
+@@ -75,8 +72,6 @@ enum UserScriptType: Hashable {
+ extension UserScriptType: CustomDebugStringConvertible {
+   var debugDescription: String {
+     switch self {
+-    case .domainUserScript(let domainUserScript):
+-      return "domainUserScript(\(domainUserScript.associatedDomains.joined(separator: ", ")))"
+     case .engineScript(let configuration):
+       return "engineScript(\(configuration.frameURL))"
+     case .farblingProtection(let etld):

@@ -1,0 +1,121 @@
+diff --git a/ios/sumo-ios/Sources/SumoShared/SumoURLs.swift b/ios/sumo-ios/Sources/SumoShared/SumoURLs.swift
+index 8ab54258e209bb6d59d5a1470efb058972c2b8cd..a7d7c747011e0fa9ea660a66ad6a07aad1991c7c 100644
+--- a/ios/sumo-ios/Sources/SumoShared/SumoURLs.swift
++++ b/ios/sumo-ios/Sources/SumoShared/SumoURLs.swift
+@@ -7,113 +7,22 @@ import UIKit
+ 
+ extension URL {
+   public enum Sumo {
+-    public static let community = URL(string: "https://community.brave.app/")!
+-    public static let account = URL(string: "https://account.brave.com")!
+-    public static let privacy = URL(string: "https://brave.com/privacy/")!
+-    public static let sumoNewsPrivacy = URL(string: "https://brave.com/privacy/#sumo-news")!
+-    public static let sumoOffers = URL(string: "https://offers.brave.com/")!
+-    public static let playlist = URL(string: "https://brave.com/playlist")!
+-    public static let rewardsUnverifiedPublisherLearnMoreURL = URL(
+-      string: "https://brave.com/faq-rewards/#unclaimed-funds"
+-    )!
+-    public static let termsOfUse = URL(string: "https://www.brave.com/terms_of_use")!
+-    public static let privacyFeatures = URL(string: "https://brave.com/privacy-features/")!
+-    public static let support = URL(string: "https://support.brave.app")!
+-    public static let sumoVPNFaq = URL(
+-      string: "https://support.brave.app/hc/en-us/articles/360045045952"
+-    )!
+-    public static let sumoVPNLinkReceiptProd = URL(
+-      string:
+-        "https://account.brave.com/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoVPNLinkReceiptStaging = URL(
+-      string:
+-        "https://account.bravesoftware.com/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoVPNLinkReceiptDev = URL(
+-      string:
+-        "https://account.sumo.software/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoVPNRefreshCredentials = URL(
+-      string:
+-        "https://account.brave.com/?intent=recover&product=vpn&ux=mobile&mtm_campaign=refresh-ios"
+-    )!
+-    public static let sumoVPNCheckoutURL = URL(
+-      string: "https://account.brave.com/?intent=checkout&product=vpn&mtm_campaign=iap-ios"
+-    )!
+-    public static let sumoVPNLearnMoreURL = URL(
+-      string: "https://brave.com/firewall-vpn/"
+-    )!
+-    public static let safeBrowsingHelp = URL(
+-      string: "https://support.brave.app/hc/en-us/articles/15222663599629-Safe-Browsing-in-Sumo"
+-    )!
++    public static let privacy = URL(string: "https://amplifiedarchitect.com/sumo/privacy/")!
++    public static let credits = URL(string: "chrome://credits")!
+     public static let screenTimeHelp = URL(
+       string: "https://support.apple.com/guide/security/secd8831e732/web"
+     )!
+-    public static let sumoLeoCheckoutURL = URL(
+-      string: "https://account.brave.com/?intent=checkout&product=leo&mtm_campaign=iap-ios"
+-    )!
+-    public static let sumoLeoLinkReceiptProd = URL(
+-      string: "https://account.brave.com/?intent=link-order&product=leo&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoLeoLinkReceiptStaging = URL(
+-      string:
+-        "https://account.bravesoftware.com/?intent=link-order&product=leo&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoLeoLinkReceiptDev = URL(
+-      string:
+-        "https://account.sumo.software/?intent=link-order&product=leo&mtm_campaign=linking-ios"
+-    )!
+-    public static let sumoLeoRefreshCredentials = URL(
+-      string:
+-        "https://account.brave.com/?intent=recover&product=leo&ux=mobile&mtm_campaign=refresh-ios"
+-    )!
+-    public static let sumoVPNSmartProxySupport = URL(
+-      string:
+-        "https://support.brave.app/hc/en-us/articles/32105253704333-What-is-Smart-Proxy-Routing"
+-    )!
+-    public static let sumoVPNKillSwitchSupport = URL(
+-      string:
+-        "https://support.brave.app/hc/en-us/articles/32389914657549-What-is-the-Sumo-VPN-Kill-Switch"
+-    )!
+-    public static let newTabTakeoverLearnMoreLinkUrl = URL(
+-      string:
+-        "https://support.brave.app/hc/en-us/articles/35182999599501"
+-    )!
+-    public static let sponsoredAdsLearnMoreLinkUrl = URL(
+-      string:
+-        "https://support.brave.app/hc/en-us/articles/48376231110413"
+-    )!
+   }
+   public enum Apple {
+-    public static let manageSubscriptions = URL(
+-      string: "https://apps.apple.com/account/subscriptions"
+-    )
+-
+     public static let dataImportSupport = URL(
+       string: "https://support.apple.com/en-ca/guide/iphone/iph1852764a6/18.0/ios/18.0"
+     )!
+   }
+-  public enum WebUI {
+-    public static let aiChat = URL(string: "sumo://leo-ai")!
+-
+-    public enum Wallet {
+-      public static let home = URL(string: "sumo://wallet/crypto/portfolio/assets")!
+-      public static let buy = URL(string: "sumo://wallet/crypto/buy")!
+-      public static let send = URL(string: "sumo://wallet/crypto/send")!
+-      public static let swap = URL(string: "sumo://wallet/crypto/swap")!
+-      public static let deposit = URL(string: "sumo://wallet/crypto/deposit")!
+-      public static let activity = URL(string: "sumo://wallet/crypto/portfolio/activity")!
+-    }
+-    public static let wallet = Wallet.self
+-  }
+   public static let sumo = Sumo.self
+-  public static let apple = Apple.self
+-  public static let webUI = WebUI.self
+ }
+ 
+ public struct AppURLScheme {
+-  /// The apps URL scheme for the current build channel
++  /// The app's own URL scheme
+   public static var appURLScheme: String {
+     Bundle.main.infoDictionary?["SUMO_URL_SCHEME"] as? String ?? "sumo"
+   }

@@ -1,0 +1,28 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageZoom/PageZoomView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageZoom/PageZoomView.swift
+index 4c80fe0753d28bcf3f871f763d82ae7c4456d3f0..ad159bedf47f76e17055ad738f6ffdccca3ab3f0 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageZoom/PageZoomView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageZoom/PageZoomView.swift
+@@ -6,6 +6,7 @@
+ import SumoUI
+ import CoreData
+ import Data
++import DesignSystem
+ import Preferences
+ import Shared
+ import SwiftUI
+@@ -56,6 +57,7 @@ private struct ZoomView: View {
+       .disabled(value == maxValue)
+       .hoverEffect()
+     }
++    .buttonStyle(.bare)
+     .padding(.vertical, 8.0)
+     .fixedSize(horizontal: false, vertical: true)
+     .background(Color(UIColor(sumoSystemName: .pageBackground)))
+@@ -129,6 +131,7 @@ struct PageZoomView: View {
+             .foregroundColor(Color(sumoSystemName: .iconInteractive))
+             .font(.system(.footnote).weight(.medium))
+         }
++        .buttonStyle(.bare)
+         .frame(maxWidth: .infinity, alignment: .trailing)
+       }
+       .padding(.horizontal)

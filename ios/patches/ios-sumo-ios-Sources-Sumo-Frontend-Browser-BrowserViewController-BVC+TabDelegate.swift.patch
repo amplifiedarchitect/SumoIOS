@@ -1,0 +1,166 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabDelegate.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabDelegate.swift
+index c3ea4cb1ff0746c966ffd78a089b4ba8114c6ec8..4c205d35db283cd2318e8ddb4475bf79d0643c8b 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabDelegate.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabDelegate.swift
+@@ -11,8 +11,8 @@ import Foundation
+ import Preferences
+ import Shared
+ import Strings
++import SumoAssistant
+ import UIKit
+-import UserAgent
+ import Web
+ 
+ extension BrowserViewController: TabDelegate {
+@@ -276,26 +276,7 @@ extension BrowserViewController: TabDelegate {
+     runJavaScriptAlertPanelWithMessage message: String,
+     pageURL: URL?
+   ) async {
+-    guard tab === tabManager.selectedTab,
+-      case (let origin, let title)? = javaScriptDialogOriginAndTitle(tab: tab, pageURL: pageURL)
+-    else {
+-      return
+-    }
+-    await withCheckedContinuation { continuation in
+-      let completionHandler: () -> Void = {
+-        continuation.resume()
+-      }
+-      var messageAlert = MessageAlert(
+-        title: title,
+-        message: message,
+-        origin: origin,
+-        completionHandler: completionHandler,
+-        suppressHandler: nil
+-      )
+-      handleAlert(tab: tab, origin: origin, alert: &messageAlert) {
+-        completionHandler()
+-      }
+-    }
++    _ = await answer(Dialog(kind: .alert, message: message), in: tab, pageURL: pageURL)
+   }
+ 
+   @MainActor
+@@ -304,26 +285,7 @@ extension BrowserViewController: TabDelegate {
+     runJavaScriptConfirmPanelWithMessage message: String,
+     pageURL: URL?
+   ) async -> Bool {
+-    guard tab === tabManager.selectedTab,
+-      case (let origin, let title)? = javaScriptDialogOriginAndTitle(tab: tab, pageURL: pageURL)
+-    else {
+-      return false
+-    }
+-    return await withCheckedContinuation { continuation in
+-      let completionHandler: (Bool) -> Void = { result in
+-        continuation.resume(returning: result)
+-      }
+-      var confirmAlert = ConfirmPanelAlert(
+-        title: title,
+-        message: message,
+-        origin: origin,
+-        completionHandler: completionHandler,
+-        suppressHandler: nil
+-      )
+-      handleAlert(tab: tab, origin: origin, alert: &confirmAlert) {
+-        completionHandler(false)
+-      }
+-    }
++    await answer(Dialog(kind: .confirm, message: message), in: tab, pageURL: pageURL).accepted
+   }
+ 
+   @MainActor
+@@ -333,26 +295,70 @@ extension BrowserViewController: TabDelegate {
+     defaultText: String?,
+     pageURL: URL?
+   ) async -> String? {
++    let dialog = Dialog(kind: .prompt, message: prompt, defaultText: defaultText)
++    let answer = await answer(dialog, in: tab, pageURL: pageURL)
++    return answer.accepted ? answer.text ?? "" : nil
++  }
++
++  /// Asks the user a page's question. The assistant can answer it too, except in private tabs.
++  @MainActor
++  private func answer(
++    _ dialog: Dialog,
++    in tab: some TabState,
++    pageURL: URL?
++  ) async -> Dialog.Answer {
+     guard tab === tabManager.selectedTab,
+       case (let origin, let title)? = javaScriptDialogOriginAndTitle(tab: tab, pageURL: pageURL)
+     else {
+-      return nil
++      return Dialog.Answer(accepted: false)
+     }
+-    return await withCheckedContinuation { continuation in
+-      let completionHandler: (String?) -> Void = { result in
+-        continuation.resume(returning: result)
++    let show = { (answer: @escaping (Dialog.Answer) -> Void) in
++      self.show(dialog, title: title, origin: origin, in: tab, answer: answer)
++    }
++    guard let assistantTab = AssistantTabs.shared.adapter(for: tab) else {
++      return await withCheckedContinuation { continuation in
++        show { continuation.resume(returning: $0) }
+       }
+-      var textInputAlert = TextInputAlert(
++    }
++    return await Assistant.shared.pages.ask(dialog, in: assistantTab, showing: show) {
++      (presentedViewController as? JSPromptAlertController)?.dismiss(animated: true)
++    }
++  }
++
++  private func show(
++    _ dialog: Dialog,
++    title: String?,
++    origin: URLOrigin,
++    in tab: some TabState,
++    answer: @escaping (Dialog.Answer) -> Void
++  ) {
++    let cancel = { answer(Dialog.Answer(accepted: false)) }
++    switch dialog.kind {
++    case .alert:
++      var alert = MessageAlert(
+         title: title,
+-        message: prompt,
++        message: dialog.message,
+         origin: origin,
+-        completionHandler: completionHandler,
+-        defaultText: defaultText,
+-        suppressHandler: nil
++        completionHandler: { answer(Dialog.Answer(accepted: true)) }
+       )
+-      handleAlert(tab: tab, origin: origin, alert: &textInputAlert) {
+-        completionHandler(nil)
+-      }
++      handleAlert(tab: tab, origin: origin, alert: &alert, completionHandler: cancel)
++    case .confirm:
++      var alert = ConfirmPanelAlert(
++        title: title,
++        message: dialog.message,
++        origin: origin,
++        completionHandler: { answer(Dialog.Answer(accepted: $0)) }
++      )
++      handleAlert(tab: tab, origin: origin, alert: &alert, completionHandler: cancel)
++    case .prompt:
++      var alert = TextInputAlert(
++        title: title,
++        message: dialog.message,
++        origin: origin,
++        completionHandler: { answer(Dialog.Answer(accepted: $0 != nil, text: $0)) },
++        defaultText: dialog.defaultText
++      )
++      handleAlert(tab: tab, origin: origin, alert: &alert, completionHandler: cancel)
+     }
+   }
+ 
+@@ -713,11 +719,7 @@ extension BrowserViewController {
+     userAgentForType type: UserAgentType,
+     request: URLRequest
+   ) -> String? {
+-    userAgent(
+-      for: request,
+-      userAgentForType: type,
+-      sumoUserAgentExceptions: tab.sumoUserAgentExceptions
+-    )
++    userAgent(for: type)
+   }
+ 
+   public func tab(_ tab: some TabState, defaultUserAgentTypeForURL url: URL) -> UserAgentType {

@@ -1,0 +1,15 @@
+diff --git a/chromium_src/components/translate/core/browser/translate_prefs.h b/chromium_src/components/translate/core/browser/translate_prefs.h
+index c8bb99a8965466b9eb8251931f96d5e5fd4c866b..acb8cb6fb580a04bfc56e4a2a70a7c029bd9d47f 100644
+--- a/chromium_src/components/translate/core/browser/translate_prefs.h
++++ b/chromium_src/components/translate/core/browser/translate_prefs.h
+@@ -23,6 +23,10 @@ class TranslatePrefs : public TranslatePrefs_ChromiumImpl {
+   // doesn't have a virtual dtor and the method isn't used inside the impl.
+   bool ShouldAutoTranslate(std::string_view source_language,
+                            std::string* target_language);
++
++  // Sumo: without a translation server nothing offers to translate: not the
++  // menu's "Translate...", not the message on a page.
++  bool IsTranslateAllowedByPolicy() const;
+ };
+ }  // namespace translate
+ 

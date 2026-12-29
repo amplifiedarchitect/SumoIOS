@@ -1,0 +1,52 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/Bookmarks/BookmarkManager.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/Bookmarks/BookmarkManager.swift
+index 925b4c6062b7bc68820def31be3084e4030add12..4dc84ed23371d8648b2f8b3cd91651c9f329f847 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/Bookmarks/BookmarkManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/Bookmarks/BookmarkManager.swift
+@@ -7,7 +7,6 @@ import SumoCore
+ import CoreData
+ import Data
+ import Foundation
+-import Growth
+ import Preferences
+ import Shared
+ import os.log
+@@ -20,7 +19,6 @@ class BookmarkManager {
+     self.bookmarksAPI = bookmarksAPI
+     BookmarkManager.rootNodeId = bookmarksAPI?.rootNode?.guid
+     waitForBookmarkModelLoaded {
+-      self.recordTotalBookmarkCountP3A()
+     }
+   }
+ 
+@@ -157,8 +155,6 @@ class BookmarkManager {
+     } else {
+       bookmarksAPI.createBookmark(withTitle: title ?? "", url: url)
+     }
+-
+-    AppReviewManager.shared.processSubCriteria(for: .numberOfBookmarks)
+   }
+ 
+   public func frc(parent: Bookmarkv2?) -> BookmarksV2FetchResultsController? {
+@@ -328,22 +324,6 @@ class BookmarkManager {
+   private func removeFavIconObserver(_ bookmarkItem: Bookmarkv2) {
+     bookmarkItem.bookmarkFavIconObserver = nil
+   }
+-
+-  // MARK: - P3A
+-
+-  private func recordTotalBookmarkCountP3A() {
+-    // Q5 How many bookmarks do you have?
+-    guard let folders = bookmarksAPI?.mobileNode?.nestedChildFolders else { return }
+-    let count = folders.reduce(0, { $0 + $1.bookmarkNode.children.filter({ !$0.isFolder }).count })
+-    UmaHistogramRecordValueToBucket(
+-      "Sumo.Core.BookmarksCountOnProfileLoad.2",
+-      buckets: [
+-        .r(0...5), .r(6...20), .r(21...100), .r(101...500),
+-        .r(501...1000), .r(1001...5000), .r(5001...10000), .r(10001...),
+-      ],
+-      value: Int(count)
+-    )
+-  }
+ }
+ 
+ // MARK: Sumo-Core Only

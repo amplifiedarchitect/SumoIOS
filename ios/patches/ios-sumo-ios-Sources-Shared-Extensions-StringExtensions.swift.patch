@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/Shared/Extensions/StringExtensions.swift b/ios/sumo-ios/Sources/Shared/Extensions/StringExtensions.swift
+index 7223d22eb60d42a80d0aeafaf4e247ac7c7fd34a..92c4476389b73f49dc2cbde7a77b6b7b416d46bc 100644
+--- a/ios/sumo-ios/Sources/Shared/Extensions/StringExtensions.swift
++++ b/ios/sumo-ios/Sources/Shared/Extensions/StringExtensions.swift
+@@ -46,10 +46,6 @@ extension String {
+     return prefix(1).capitalized + dropFirst()
+   }
+ 
+-  public var withNonBreakingSpace: String {
+-    self.replacingOccurrences(of: " ", with: "\u{00a0}")
+-  }
+-
+   public var withSecureUrlScheme: String {
+     var textEntered = self
+ 

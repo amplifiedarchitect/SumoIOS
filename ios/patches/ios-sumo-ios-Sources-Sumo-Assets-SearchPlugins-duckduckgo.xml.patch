@@ -1,0 +1,16 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/duckduckgo.xml b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/duckduckgo.xml
+index c302bffe2a608190146ada44a9509197ad48fa74..fbee68415bd5cbbd201e2d52e5c9b2b5a607c6b1 100644
+--- a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/duckduckgo.xml
++++ b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/duckduckgo.xml
+@@ -13,11 +13,9 @@
+ <!-- this is effectively x-moz-phonesearch, but search service expects a text/html entry -->
+ <Url type="text/html" method="GET" template="https://duckduckgo.com/">
+   <Param name="q" value="{searchTerms}" />
+-  <Param name="t" value="{customClient}" />
+ </Url>
+ <Url type="application/x-moz-tabletsearch" method="GET" template="https://duckduckgo.com/">
+   <Param name="q" value="{searchTerms}" />
+-  <Param name="t" value="{customClient}" />
+ </Url>
+ <SearchForm>https://duckduckgo.com</SearchForm>
+ </SearchPlugin>

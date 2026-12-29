@@ -1,0 +1,51 @@
+diff --git a/ios/sumo-ios/Sources/SumoUI/Buttons/LoaderView.swift b/ios/sumo-ios/Sources/SumoUI/Buttons/LoaderView.swift
+index 0122a572c7858053312479432e4390b08ea43cab..4c077764508e2d56ecfc155dbad6614d689a42f3 100644
+--- a/ios/sumo-ios/Sources/SumoUI/Buttons/LoaderView.swift
++++ b/ios/sumo-ios/Sources/SumoUI/Buttons/LoaderView.swift
+@@ -131,46 +131,3 @@ public class LoaderView: UIView {
+   }()
+ }
+ 
+-public struct SumoCircularProgressViewStyle: ProgressViewStyle {
+-  public var size: LoaderView.Size = .normal
+-  public var tintColor: UIColor = .white
+-  @State private var isActive: Bool = false
+-
+-  public func makeBody(configuration: Configuration) -> some View {
+-    Representable(size: size, tintColor: tintColor, isActive: $isActive)
+-      .onAppear {
+-        isActive = true
+-      }
+-      .onDisappear {
+-        isActive = false
+-      }
+-  }
+-  struct Representable: UIViewRepresentable {
+-    var size: LoaderView.Size
+-    var tintColor: UIColor
+-    @Binding var isActive: Bool
+-
+-    func makeUIView(context: Context) -> LoaderView {
+-      LoaderView(size: size)
+-    }
+-    func updateUIView(_ uiView: LoaderView, context: Context) {
+-      uiView.setContentHuggingPriority(.required, for: .vertical)
+-      uiView.setContentHuggingPriority(.required, for: .horizontal)
+-      uiView.tintColor = tintColor
+-      if isActive {
+-        uiView.start()
+-      } else {
+-        uiView.stop()
+-      }
+-    }
+-  }
+-}
+-
+-extension ProgressViewStyle where Self == SumoCircularProgressViewStyle {
+-  public static func sumoCircular(
+-    size: LoaderView.Size = .normal,
+-    tint: UIColor = .white
+-  ) -> SumoCircularProgressViewStyle {
+-    .init(size: size, tintColor: tint)
+-  }
+-}

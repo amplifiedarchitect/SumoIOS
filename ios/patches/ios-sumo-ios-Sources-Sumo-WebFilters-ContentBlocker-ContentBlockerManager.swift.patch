@@ -1,0 +1,37 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerManager.swift b/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerManager.swift
+index 92780d17a02c49ce73c5800a301a3be9cd487464..05ac226c01c8c33e0885aed1cabd2e1d26d3f67f 100644
+--- a/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerManager.swift
+@@ -110,14 +110,12 @@ import os.log
+         return [Self.genericPrifix, type.bundledFileName].joined(separator: "-")
+       case .engineSource(let source, _):
+         switch source {
+-        case .filterList(let componentId):
+-          return [Self.filterListPrefix, componentId].joined(separator: "-")
++        case .sumo:
++          return [Self.filterListPrefix, "sumo"].joined(separator: "-")
+         case .filterListURL(let uuid):
+           return [Self.filterListPrefix, "url", uuid].joined(separator: "-")
+         case .filterListText:
+           return [Self.filterListPrefix, "text"].joined(separator: "-")
+-        case .slimList:
+-          return [Self.filterListPrefix, "slim-list"].joined(separator: "-")
+         }
+       case .engineGroup(let id, _):
+         return [Self.filterListPrefix, "group", id].joined(separator: "-")
+@@ -600,15 +598,6 @@ import os.log
+     Self.log.debug("Removed rule list for `\(identifier)`")
+   }
+ 
+-  /// Removes all rule lists from rule store and our cache.
+-  public func removeAllRuleLists() async throws {
+-    cachedRuleLists.removeAll()
+-    for identifier in await ruleStore.availableIdentifiers() ?? [] {
+-      versions.value.removeValue(forKey: identifier)
+-      try await ruleStore.removeContentRuleList(forIdentifier: identifier)
+-    }
+-  }
+-
+   private func decode(encodedContentRuleList: String) throws -> [[String: Any?]] {
+     guard let blocklistData = encodedContentRuleList.data(using: .utf8) else {
+       assertionFailure()

@@ -1,0 +1,41 @@
+diff --git a/ios/browser/application_context/BUILD.gn b/ios/browser/application_context/BUILD.gn
+index 871b79d2ac0bdf5323b0cf472def6936b3de3ec9..e7b099aa130843210447990d00ab26591b6d2250 100644
+--- a/ios/browser/application_context/BUILD.gn
++++ b/ios/browser/application_context/BUILD.gn
+@@ -3,7 +3,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ # You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+ import("//build/config/ios/rules.gni")
+ import("//ios/build/config.gni")
+ 
+@@ -11,24 +10,19 @@ source_set("application_context") {
+   sources = [
+     "sumo_application_context_impl.h",
+     "sumo_application_context_impl.mm",
++    "bundled_shields_data.h",
++    "bundled_shields_data.mm",
+   ]
+   deps = [
+     "//base",
+     "//brave/components/brave_component_updater/browser",
+     "//brave/components/brave_sync:network_time_helper",
+-    "//brave/components/brave_wallet/common/buildflags",
+     "//brave/components/debounce/core/browser",
+     "//brave/components/https_upgrade_exceptions/browser",
+-    "//brave/components/sponsored_content",
++    "//brave/components/query_filter/browser",
++    "//brave/components/query_filter/common",
+     "//brave/components/url_sanitizer/core/browser",
+-    "//components/application_locale_storage",
+     "//ios/chrome/browser/application_context/model",
+     "//ios/chrome/browser/shared/model/application_context",
+   ]
+-  if (enable_brave_wallet) {
+-    deps += [
+-      "//brave/components/brave_wallet/browser",
+-      "//brave/ios/browser/brave_wallet",
+-    ]
+-  }
+ }

@@ -1,0 +1,38 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncWelcomeViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncWelcomeViewController.swift
+index 634202479865b543765532993b0c504479c9afc6..53382a0b90d8f2f588a6fdba55afb958f5d7662a 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncWelcomeViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncWelcomeViewController.swift
+@@ -422,7 +422,7 @@ extension SyncWelcomeViewController: SyncPairControllerDelegate {
+ 
+           switch deviceLimitLevel {
+           case .safe:
+-            self.enableDefaultTypeAndPushSettings()
++            self.enableAllTypesAndPushSettings()
+           case .approvalNeeded:
+             let devicesSyncChain = fetchNamesOfDevicesInSyncChain()
+ 
+@@ -457,7 +457,7 @@ extension SyncWelcomeViewController: SyncPairControllerDelegate {
+             )
+             alert.addAction(
+               UIAlertAction(title: Strings.confirm, style: .default) { _ in
+-                self.enableDefaultTypeAndPushSettings()
++                self.enableAllTypesAndPushSettings()
+               }
+             )
+             present(alert, animated: true, completion: nil)
+@@ -554,13 +554,8 @@ extension SyncWelcomeViewController: SyncPairControllerDelegate {
+     }
+   }
+ 
+-  private func enableDefaultTypeAndPushSettings() {
+-    // Enable default sync type Bookmarks and push settings
+-    Preferences.Chromium.syncBookmarksEnabled.value = true
+-    // when setting up a new chain, use the feature flag to determine if
+-    // password sync is enabled or not
+-    Preferences.Chromium.syncPasswordsEnabled.value = FeatureList.kBraveSyncDefaultPasswords.enabled
+-    syncAPI.enableSyncTypes(syncProfileService: syncProfileServices)
++  private func enableAllTypesAndPushSettings() {
++    syncAPI.enableAllSyncTypes(syncProfileService: syncProfileServices)
+     pushSettings()
+   }
+ 

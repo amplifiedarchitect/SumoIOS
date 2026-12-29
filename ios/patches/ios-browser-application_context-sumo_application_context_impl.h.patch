@@ -1,0 +1,57 @@
+diff --git a/ios/browser/application_context/sumo_application_context_impl.h b/ios/browser/application_context/sumo_application_context_impl.h
+index 44caae17b99b8b5fe3bdc25d6f0f85910679cc61..2e24e98f1315ff4e4c7683cd1af439f26108caee 100644
+--- a/ios/browser/application_context/sumo_application_context_impl.h
++++ b/ios/browser/application_context/sumo_application_context_impl.h
+@@ -9,11 +9,10 @@
+ #include <memory>
+ #include <string>
+ 
+-#include "brave/components/brave_component_updater/browser/brave_component.h"
+ #include "brave/components/debounce/core/browser/debounce_component_installer.h"
+ #include "brave/components/https_upgrade_exceptions/browser/https_upgrade_exceptions_service.h"
+-#include "brave/components/sponsored_content/sponsored_content_service.h"
+ #include "brave/components/url_sanitizer/core/browser/url_sanitizer_component_installer.h"
++#include "brave/ios/browser/application_context/bundled_shields_data.h"
+ #include "ios/chrome/browser/application_context/model/application_context_impl.h"
+ 
+ namespace base {
+@@ -42,38 +41,23 @@ class SumoApplicationContextImpl : public ApplicationContextImpl {
+   gcm::GCMDriver* GetGCMDriver() override;
+   void PreMainMessageLoopRun() override;
+ 
+-  // Tears down `sponsored_content_service_` before this method's base
+-  // implementation destroys `VariationsService` and unloads profiles,
+-  // removing its last observer.
+-  void StartTearDown() override;
+-
+   // SumoApplicationContextImpl
+   brave::URLSanitizerComponentInstaller* url_sanitizer_component_installer();
+   debounce::DebounceComponentInstaller* debounce_component_installer();
+   https_upgrade_exceptions::HttpsUpgradeExceptionsService*
+   https_upgrade_exceptions_service();
+-  sponsored_content::SponsoredContentService* sponsored_content_service();
+ 
+   // Start any services that we may need later
+   void StartBraveServices();
+ 
+  private:
+-  brave_component_updater::BraveComponent::Delegate*
+-  brave_component_updater_delegate();
+-  brave_component_updater::LocalDataFilesService* local_data_files_service();
+-
+-  std::unique_ptr<brave_component_updater::BraveComponent::Delegate>
+-      brave_component_updater_delegate_;
+-  std::unique_ptr<brave_component_updater::LocalDataFilesService>
+-      local_data_files_service_;
++  BundledShieldsData bundled_shields_data_;
+   std::unique_ptr<brave::URLSanitizerComponentInstaller>
+       url_sanitizer_component_installer_;
+   std::unique_ptr<debounce::DebounceComponentInstaller>
+       debounce_component_installer_;
+   std::unique_ptr<https_upgrade_exceptions::HttpsUpgradeExceptionsService>
+       https_upgrade_exceptions_service_;
+-  std::unique_ptr<sponsored_content::SponsoredContentService>
+-      sponsored_content_service_;
+ };
+ 
+ #endif  // SUMO_IOS_BROWSER_APPLICATION_CONTEXT_SUMO_APPLICATION_CONTEXT_IMPL_H_

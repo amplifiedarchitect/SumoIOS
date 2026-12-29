@@ -1,0 +1,196 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabObserver.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabObserver.swift
+index eb9ea5f76b5dc7dada2e9aed6d8b6012c544a5ff..fd16ab5175629bbc905f224bdbd505e49a3c798a 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabObserver.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabObserver.swift
+@@ -5,7 +5,6 @@
+ 
+ import SumoCore
+ import SumoUI
+-import BraveWallet
+ import Foundation
+ import Preferences
+ import Shared
+@@ -42,9 +41,6 @@ extension BrowserViewController: TabObserver {
+       toolbarVisibilityViewModel.toolbarState = .expanded
+       clearPageZoomDialog()
+ 
+-      // If we are going to navigate to a new page, refresh the translate status.
+-      updateTranslateURLBar(tab: tab, state: .unavailable)
+-
+       // If we are going to navigate to a new page, hide the reader mode button. Unless we
+       // are going to a about:reader page. Then we keep it on screen: it will change status
+       // (orange color) as soon as the page has loaded.
+@@ -54,31 +50,6 @@ extension BrowserViewController: TabObserver {
+         }
+       }
+     }
+-
+-    // check if web view is loading a different origin than the one currently loaded
+-    if let selectedTab = tabManager.selectedTab {
+-      if selectedTab.visibleURL?.origin != visibleURL?.origin {
+-        // new site has a different origin, hide wallet icon.
+-        tabManager.selectedTab?.wallet?.isWalletIconVisible = false
+-        // close wallet panel if it's open
+-        if let popoverController = self.presentedViewController as? PopoverController,
+-          popoverController.contentController is WalletPanelHostingController
+-        {
+-          self.dismiss(animated: true)
+-        }
+-        // dismiss wallet notification (e.g. after redirect to different origin)
+-        removeWalletNotificationAndClearOrigin()
+-      } else if profileController.sumoWalletAPI.isAllowed,
+-        let selectedTabVisibleURL = selectedTab.visibleURL,
+-        selectedTabVisibleURL.isWalletWebUIURL
+-      {
+-        // loading wallet webui. show wallet button in url bar if there are
+-        // 1. pending web requests
+-        // 2. pending transactions
+-        tabManager.selectedTab?.wallet?.isWalletIconVisible = true
+-        updateURLBarWalletButton()
+-      }
+-    }
+   }
+ 
+   public func tabWasShown(_ tab: some TabState) {
+@@ -112,20 +83,6 @@ extension BrowserViewController: TabObserver {
+       return
+     }
+ 
+-    // Dismiss wallet panel and notification if the tab's committed URL origin no longer matches
+-    let committedOrigin = tab.lastCommittedURL?.origin
+-    if let popoverController = self.presentedViewController as? PopoverController,
+-      let walletPanel = popoverController.contentController as? WalletPanelHostingController,
+-      let committedOrigin,
+-      walletPanel.origin != committedOrigin
+-    {
+-      self.dismiss(animated: true)
+-      removeWalletNotificationAndClearOrigin()
+-    } else if let committedOrigin {
+-      // Tab navigated to a different origin (e.g. redirect); dismiss wallet notification if it was for another origin
+-      dismissWalletNotificationIfOriginDiffers(from: committedOrigin)
+-    }
+-
+     updateUIForReaderHomeStateForTab(tab)
+   }
+ 
+@@ -147,31 +104,7 @@ extension BrowserViewController: TabObserver {
+       tabManager.saveTab(tab)
+     }
+ 
+-    // Inject app's IAP receipt for Sumo SKUs if necessary
+-    if !tab.isPrivate {
+-      Task { @MainActor in
+-        await SumoSkusAccountLink.injectLocalStorage(tab: tab)
+-      }
+-    }
+-
+     navigateInTab(tab: tab)
+-    rewards.reportTabUpdated(
+-      tab: tab,
+-      isSelected: tabManager.selectedTab === tab,
+-      isPrivate: privateBrowsingManager.isPrivateBrowsing
+-    )
+-    tab.browserData?.reportPageLoad(to: rewards)
+-
+-    if let url = tab.lastCommittedURL, !url.isLocal {
+-      // Set rewards inter site url as new page load url.
+-      tab.rewardsXHRLoadURL = url
+-    }
+-
+-    if let lastCommittedURL = tab.lastCommittedURL {
+-      maybeRecordSumoSearchDailyUsage(url: lastCommittedURL)
+-    }
+-
+-    recordFinishedPageLoadP3A()
+   }
+ 
+   public func tab(_ tab: some TabState, didFailNavigationWithError error: any Error) {
+@@ -218,17 +151,6 @@ extension BrowserViewController: TabObserver {
+         navigateInTab(tab: tab)
+       }
+     }
+-
+-    // Rewards reporting
+-    if let url = tab.lastCommittedURL, !url.isLocal {
+-      // Notify Sumo Rewards library of the same document navigation.
+-      if let tab = tabManager.selectedTab,
+-        let rewardsURL = tab.rewardsXHRLoadURL,
+-        url.host == rewardsURL.host
+-      {
+-        tab.browserData?.reportPageLoad(to: rewards)
+-      }
+-    }
+   }
+ 
+   public func tabDidChangeTitle(_ tab: some TabState) {
+@@ -257,16 +179,12 @@ extension BrowserViewController {
+       HTTPBlockedScriptHandler(tabManager: tabManager),
+       PrintScriptHandler(browserController: self),
+       DarkReaderScriptHandler(),
+-      SumoGetUA(),
+-      BraveSearchScriptHandler(profile: profile, rewards: rewards),
+-      AdsMediaReportingScriptHandler(),
+       DeAmpScriptHandler(),
+       SiteStateListenerScriptHandler(),
+       CosmeticFiltersScriptHandler(),
+       URLPartinessScriptHandler(),
+       FaviconScriptHandler(),
+       YoutubeQualityScriptHandler(),
+-      SumoLeoScriptHandler(),
+       RequestBlockingContentScriptHandler(shieldStats: shieldStats),
+     ]
+ 
+@@ -274,43 +192,8 @@ extension BrowserViewController {
+       injectedScripts.append(contentBlocker)
+     }
+ 
+-    if tab.profile.prefs.isPlaylistAvailable {
+-      injectedScripts.append(contentsOf: [
+-        PlaylistScriptHandler()
+-      ])
+-    }
+-
+-    if tab.profile.prefs.isSumoTalkAvailable {
+-      injectedScripts.append(SumoTalkScriptHandler())
+-    }
+-
+-    if profileController.sumoWalletAPI.isAllowed {
+-      injectedScripts.append(Web3NameServiceScriptHandler())
+-    }
+-
+-    // Only add the logins handler, wallet provider and skus if the tab is NOT a private tab
+     if !tab.isPrivate {
+-      injectedScripts += [
+-        LoginsScriptHandler(passwordAPI: profileController.passwordAPI),
+-        BraveSearchResultAdScriptHandler(),
+-        SumoSkusScriptHandler(),
+-      ]
+-      if profileController.sumoWalletAPI.isAllowed {
+-        injectedScripts += [
+-          EthereumProviderScriptHandler(),
+-          SolanaProviderScriptHandler(),
+-        ]
+-      }
+-      if WalletConstants.isCardanoDAppSupportEnabled {
+-        injectedScripts.append(CardanoProviderScriptHandler())
+-      }
+-    }
+-
+-    if FeatureList.kSumoTranslateEnabled.enabled {
+-      injectedScripts.append(contentsOf: [
+-        SumoTranslateScriptLanguageDetectionHandler(),
+-        SumoTranslateScriptHandler(),
+-      ])
++      injectedScripts.append(LoginsScriptHandler(passwordAPI: profileController.passwordAPI))
+     }
+ 
+     // XXX: Bug 1390200 - Disable NSUserActivity/CoreSpotlight temporarily
+@@ -324,8 +207,5 @@ extension BrowserViewController {
+         contentWorld: type(of: $0).scriptSandbox
+       )
+     }
+-
+-    (tab.browserData?.getContentScript(name: Web3NameServiceScriptHandler.scriptName)
+-      as? Web3NameServiceScriptHandler)?.delegate = self
+   }
+ }

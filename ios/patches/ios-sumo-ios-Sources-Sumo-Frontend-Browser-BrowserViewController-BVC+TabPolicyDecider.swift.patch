@@ -1,0 +1,182 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabPolicyDecider.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabPolicyDecider.swift
+index 536407313544b81423cad156f15014145fe92ee8..1c183c04cd97e530b3af2193b86da6e143b44942 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabPolicyDecider.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+TabPolicyDecider.swift
+@@ -8,13 +8,11 @@ import SumoShields
+ import SumoUI
+ import Data
+ import Foundation
+-import Growth
+ import MarketplaceKit
+ import OSLog
+ import Preferences
+ import Shared
+ import UIKit
+-import UserAgent
+ import Web
+ 
+ extension BrowserViewController: TabPolicyDecider {
+@@ -41,7 +39,6 @@ extension BrowserViewController: TabPolicyDecider {
+     {
+       let scriptTypes =
+         await tab.currentPageData?.makeUserScriptTypes(
+-          isPrivateBrowsing: tab.isPrivate,
+           isDeAmpEnabled: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
+           isAdBlockEnabled: tab.sumoShieldsHelper?.shieldLevel(
+             for: pageData.mainFrameURL,
+@@ -71,7 +68,6 @@ extension BrowserViewController: TabPolicyDecider {
+     guard let requestURL = request.url else {
+       return .cancel
+     }
+-    let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
+ 
+     // Handle internal:// urls
+     if InternalURL.isValid(url: requestURL) {
+@@ -101,15 +97,6 @@ extension BrowserViewController: TabPolicyDecider {
+       return .cancel
+     }
+ 
+-    // Universal links do not work if the request originates from the app, manual handling is required.
+-    if let mainDocURL = request.mainDocumentURL,
+-      let universalLink = UniversalLinkManager.universalLinkType(for: mainDocURL, checkPath: true),
+-      universalLink == .buyVPN
+-    {
+-      presentCorrespondingVPNViewController()
+-      return .cancel
+-    }
+-
+     if #available(iOS 17.4, *), !ProcessInfo.processInfo.isiOSAppOnVisionOS {
+       // Accessing `MarketplaceKitURIScheme` on Vision OS results in a crash
+       if requestURL.scheme == MarketplaceKitURIScheme {
+@@ -127,33 +114,6 @@ extension BrowserViewController: TabPolicyDecider {
+       }
+     }
+ 
+-    // handles Decentralized DNS
+-    if let decentralizedDNSHelper = self.decentralizedDNSHelperFor(url: requestURL),
+-      requestInfo.isMainFrame
+-    {
+-      let result = await decentralizedDNSHelper.lookup(
+-        domain: requestURL.schemelessAbsoluteDisplayString
+-      )
+-      guard !Task.isCancelled else {  // user pressed stop, or typed new url
+-        return .cancel
+-      }
+-      switch result {
+-      case .loadInterstitial(let service):
+-        showWeb3ServiceInterstitialPage(service: service, originalURL: requestURL)
+-        return .cancel
+-      case .load(let resolvedURL):
+-        if resolvedURL.isIPFSScheme,
+-          IpfsAPI.resolveGatewayUrl(for: resolvedURL) != nil
+-        {
+-          // FIXME: This should cancel & load the resolved IPFS URL
+-        } else {
+-          // FIXME: This should cancel & load the resolvedURL
+-        }
+-      case .none:
+-        break
+-      }
+-    }
+-
+     tab.currentRequestURL = requestURL
+ 
+     // Website redirection logic
+@@ -170,9 +130,7 @@ extension BrowserViewController: TabPolicyDecider {
+ 
+     // before loading any ad-block scripts
+     // await the preparation of the ad-block services
+-    await LaunchHelper.shared.prepareAdBlockServices(
+-      adBlockService: self.sumoCore.adblockService
+-    )
++    await LaunchHelper.shared.prepareAdBlockServices()
+ 
+     if let mainDocumentURL = request.mainDocumentURL {
+       if mainDocumentURL != tab.currentPageData?.mainFrameURL {
+@@ -248,10 +206,6 @@ extension BrowserViewController: TabPolicyDecider {
+           // This script will track what is blocked and increase stats
+           .trackerProtectionStats: requestURL.isWebPage(includeDataURIs: false)
+             && isAdBlockEnabled,
+-
+-          // Add Sumo search result ads processing script
+-          // This script will process search result ads on the Sumo search page.
+-          .searchResultAd: BraveSearchManager.isValidURL(requestURL) && !isPrivateBrowsing,
+         ])
+       }
+ 
+@@ -263,7 +217,6 @@ extension BrowserViewController: TabPolicyDecider {
+         )
+         let scriptTypes =
+           await tab.currentPageData?.makeUserScriptTypes(
+-            isPrivateBrowsing: tab.isPrivate,
+             isDeAmpEnabled: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
+             isAdBlockEnabled: isAdBlockEnabled,
+             isBlockFingerprintingEnabled: isBlockFingerprintingEnabled,
+@@ -322,37 +275,7 @@ extension BrowserViewController {
+     isAdBlockEnabled: Bool
+   ) -> URLRequest? {
+     // Only redirect for main frames
+-    guard let requestURL = request.url, isMainFrame else { return nil }
+-
+-    // WebKit bug resolved on iOS 27+
+-    // https://bugs.webkit.org/show_bug.cgi?id=313542
+-    if #unavailable(iOS 27.0),
+-      FeatureList.kShouldCancelRequestsForUserAgentChange.enabled,
+-      let headerUserAgent = request.allHTTPHeaderFields?["User-Agent"],
+-      case let userAgentForType = userAgent(
+-        for: request,
+-        userAgentForType: .automatic,
+-        sumoUserAgentExceptions: tab.sumoUserAgentExceptions
+-      ),
+-      headerUserAgent != userAgentForType
+-    {
+-      // When changing user agent, we must cancel & restart the request
+-      // as the headers will contain the old user agent which may result
+-      // in webcompat issues if we need to hide we are Sumo from the
+-      // domain
+-      var modifiedRequest = URLRequest(url: requestURL)
+-      modifiedRequest.setValue(
+-        userAgentForType,
+-        forHTTPHeaderField: "User-Agent"
+-      )
+-
+-      if let url = modifiedRequest.url {
+-        Logger.module.debug(
+-          "Cancelled and recreating request to `\(url.absoluteString, privacy: .private)`"
+-        )
+-      }
+-      return modifiedRequest
+-    }
++    guard isMainFrame else { return nil }
+ 
+     return debouncedOrStrippedRequest(from: request, in: tab, isAdBlockEnabled: isAdBlockEnabled)
+   }
+@@ -430,28 +353,6 @@ extension BrowserViewController {
+ 
+     return nil
+   }
+-
+-  func recordFinishedPageLoadP3A() {
+-    var storage = P3ATimedStorage<Int>.pagesLoadedStorage
+-    storage.add(value: 1, to: Date())
+-    UmaHistogramRecordValueToBucket(
+-      "Sumo.Core.PagesLoaded",
+-      buckets: [
+-        0,
+-        .r(1...10),
+-        .r(11...50),
+-        .r(51...100),
+-        .r(101...500),
+-        .r(501...1000),
+-        .r(1001...),
+-      ],
+-      value: storage.combinedValue
+-    )
+-  }
+-}
+-
+-extension P3ATimedStorage where Value == Int {
+-  fileprivate static var pagesLoadedStorage: Self { .init(name: "paged-loaded", lifetimeInDays: 7) }
+ }
+ 
+ extension URLRequest {

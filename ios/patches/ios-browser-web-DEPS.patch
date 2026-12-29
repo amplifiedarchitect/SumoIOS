@@ -1,0 +1,14 @@
+diff --git a/ios/browser/web/DEPS b/ios/browser/web/DEPS
+index 8c8b9024e11c4fdec239966fa820a1e7a387a519..3a620e02aa31d80080b6a688fe81e1d800142274 100644
+--- a/ios/browser/web/DEPS
++++ b/ios/browser/web/DEPS
+@@ -1,9 +1,5 @@
+ include_rules = [
+   # TODO(sszaloki): https://github.com/brave/brave-browser/issues/46286
+-  # Try to componentize zxcvbn_data_component_installer.{h,cc}, and upstream the change.
+   # That's technically not a layering violation, as there's nothing browser-specific in:
+-  "+chrome/browser/component_updater/zxcvbn_data_component_installer.h",
+   "+brave/components/brave_shields/core/common/features.h",
+-  "+brave/components/playlist/core/common",
+-  "+brave/components/playlist/core/browser/playlist_exclusions_component_installer.h",
+ ]

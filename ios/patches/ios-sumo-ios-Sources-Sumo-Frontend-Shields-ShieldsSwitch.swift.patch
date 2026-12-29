@@ -1,0 +1,23 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Shields/ShieldsSwitch.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Shields/ShieldsSwitch.swift
+index dff177cf4ec50b0c6862eb0c1dea0a75ebd612c8..07e9247645bee0ce3b1ea86f87bd9eda07f68e10 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Shields/ShieldsSwitch.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Shields/ShieldsSwitch.swift
+@@ -196,12 +196,12 @@ class ShieldsSwitch: UIControl {
+   }
+ 
+   private let steps: [AnimationStep] = [
+-    .init(colors: [0xFFA73B, 0xFF7654], shadow: 0xFF7654),
+-    .init(colors: [0xFF7654, 0xFB542B], shadow: 0xFB542B),
+-    .init(colors: [0xFB542B, 0xF7241C], shadow: 0xF7241C),
+-    .init(colors: [0xF7241C, 0xFC4F82], shadow: 0xFC4F82),
+-    .init(colors: [0xFC4F82, 0xFFA73B], shadow: 0xFFA73B),
+-    .init(colors: [0xFFA73B, 0xFF7654], shadow: 0xFF7654),
++    .init(colors: [0x9CC2FF, 0x5B9BFF], shadow: 0x5B9BFF),
++    .init(colors: [0x5B9BFF, 0x2E6DDF], shadow: 0x2E6DDF),
++    .init(colors: [0x2E6DDF, 0x1F4FB0], shadow: 0x1F4FB0),
++    .init(colors: [0x1F4FB0, 0x4A86F0], shadow: 0x4A86F0),
++    .init(colors: [0x4A86F0, 0x9CC2FF], shadow: 0x9CC2FF),
++    .init(colors: [0x9CC2FF, 0x5B9BFF], shadow: 0x5B9BFF),
+   ]
+ 
+   private func beginGradientAnimations() {

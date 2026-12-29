@@ -1,0 +1,22 @@
+diff --git a/ios/sumo-ios/Sources/DesignSystem/Buttons/HeroButtonStyle.swift b/ios/sumo-ios/Sources/DesignSystem/Buttons/HeroButtonStyle.swift
+index 5b2fc3749627ace458a783000c59478484d158b0..4d461175e483c5ea4496f343341e01a098ec6075 100644
+--- a/ios/sumo-ios/Sources/DesignSystem/Buttons/HeroButtonStyle.swift
++++ b/ios/sumo-ios/Sources/DesignSystem/Buttons/HeroButtonStyle.swift
+@@ -18,7 +18,7 @@ public struct HeroButtonStyle: ButtonStyle {
+       .foregroundStyle(isEnabled ? .white : Color(sumoSystemName: .textDisabled))
+       .background {
+         if isEnabled {
+-          LinearGradient(sumoSystemName: .hero)
++          LinearGradient.sumo
+             .overlay {
+               Color(sumoSystemName: .fixedForeground)
+                 .opacity(configuration.isPressed ? 0.2 : 0)
+@@ -49,7 +49,7 @@ public struct GlassHeroButtonStyle: ButtonStyle {
+         .regular
+           .tint(
+             isEnabled
+-              ? Color(sumoSystemName: .primitiveBrandsRorange2)
++              ? Color.sumo
+               : Color(uiColor: .tertiarySystemFill)
+           )
+           .interactive(isEnabled),

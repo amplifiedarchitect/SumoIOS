@@ -1,0 +1,52 @@
+diff --git a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenu.swift b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenu.swift
+index 9f2555f4d6d53610732c55aae8c86f6a12f831c4..9813aedfe4bd301fcb5ff757d08233a676257b7e 100644
+--- a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenu.swift
++++ b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenu.swift
+@@ -6,7 +6,6 @@
+ import SumoShared
+ import SumoUI
+ import DesignSystem
+-import GuardianConnect
+ import Preferences
+ import Strings
+ import SwiftUI
+@@ -88,39 +87,6 @@ public struct BrowserMenu: View {
+             handleAction($action)
+           }
+         )
+-        if case .connected(let region, let isSmartProxyEnabled) = model.vpnStatus {
+-          Button {
+-            handlePresentation(.vpnRegionPicker)
+-          } label: {
+-            Label {
+-              HStack {
+-                Text(Strings.BrowserMenu.vpnButtonTitle)
+-                Spacer()
+-                Text(region.flag)
+-                Text(region.displayName)
+-                if region.smartProxySupported && isSmartProxyEnabled {
+-                  Image(sumoSystemName: "leo.smart.proxy-routing")
+-                    .resizable()
+-                    .renderingMode(.template)
+-                    .aspectRatio(contentMode: .fit)
+-                    .foregroundColor(Color(sumoSystemName: .iconDefault))
+-                    .frame(width: 14, height: 14)
+-                    .padding(4)
+-                    .background(
+-                      Color(sumoSystemName: .containerHighlight),
+-                      in: .rect(cornerRadius: 4, style: .continuous)
+-                    )
+-                }
+-              }
+-            } icon: {
+-              Image(sumoSystemName: "leo.product.vpn")
+-            }
+-          }
+-          .buttonStyle(MenuRowButtonStyle())
+-          .background(Color(sumoSystemName: .schemesSurfaceBright))
+-          .clipShape(.rect(cornerRadius: 14, style: .continuous))
+-          .transition(.blurReplace)
+-        }
+         Button {
+           handlePresentation(.settings)
+         } label: {

@@ -1,0 +1,31 @@
+diff --git a/ios/app/sumo_profile_controller.h b/ios/app/sumo_profile_controller.h
+index aad0dbe49ad199690601253e584fdf2ea3d3abfc..48ff83657738352fdc6c181b24ec2965e30caee7 100644
+--- a/ios/app/sumo_profile_controller.h
++++ b/ios/app/sumo_profile_controller.h
+@@ -10,11 +10,9 @@
+ 
+ @class SumoBookmarksAPI, SumoHistoryAPI, SumoPasswordAPI, SumoOpenTabsAPI,
+     SumoSendTabAPI, SumoSyncAPI, SumoSyncProfileServiceIOS,
+-    SumoTabGeneratorAPI, SumoWalletAPI, BraveStats, AIChat,
+-    DefaultHostContentSettings, CWVWebViewConfiguration, WebImageDownloader,
+-    NTPBackgroundImagesService;
+-@protocol AIChatDelegate
+-, ProfileBridge;
++    SumoTabGeneratorAPI, DefaultHostContentSettings, CWVWebViewConfiguration,
++    WebImageDownloader;
++@protocol ProfileBridge;
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+@@ -29,11 +27,8 @@ OBJC_EXPORT
+ @property(readonly) SumoSyncAPI* syncAPI;
+ @property(readonly) SumoSyncProfileServiceIOS* syncProfileService;
+ @property(readonly) SumoTabGeneratorAPI* tabGeneratorAPI;
+-@property(readonly) SumoWalletAPI* sumoWalletAPI;
+-@property(readonly) BraveStats* braveStats;
+ /// The default content settings for regular browsing windows
+ @property(readonly) DefaultHostContentSettings* defaultHostContentSettings;
+-@property(readonly) NTPBackgroundImagesService* backgroundImagesService;
+ @property(readonly) WebImageDownloader* webImageDownloader;
+ 
+ - (void)notifyLastPrivateTabClosed;

@@ -1,0 +1,61 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/ShortcutControlWidget.swift b/ios/sumo-ios/App/SumoWidgets/ShortcutControlWidget.swift
+index 765f2c345066f48d780d17299c4eaf762f77ed26..a65b17d55bccb8406a8c7200011a0a8203fad0e2 100644
+--- a/ios/sumo-ios/App/SumoWidgets/ShortcutControlWidget.swift
++++ b/ios/sumo-ios/App/SumoWidgets/ShortcutControlWidget.swift
+@@ -14,7 +14,7 @@ struct ShortcutControlWidget: ControlWidget {
+   var body: some ControlWidgetConfiguration {
+     if #available(iOS 26.0, *) {
+       return AppIntentControlConfiguration(
+-        kind: ShortcutControlWidgetKind.kind,
++        kind: "ShortcutControlWidget",
+         provider: ShortcutControlValueProvider()
+       ) { shortcut in
+         ControlWidgetButton(
+@@ -46,44 +46,19 @@ struct ShortcutControlConfigurationIntent: ControlConfigurationIntent {
+   static let title: LocalizedStringResource = "Shortcut"
+   static let isDiscoverable: Bool = false
+ 
+-  @Parameter(title: "Shortcut", optionsProvider: WidgetShortcutOptionsProvider())
++  @Parameter(title: "Shortcut")
+   var shortcut: ShortcutOption?
+ }
+ 
+-@available(iOS 26.0, *)
+-struct WidgetShortcutOptionsProvider: DynamicOptionsProvider {
+-  func results() async throws -> [ShortcutOption] {
+-    let disabledShortcuts = await DisabledShortcutsWidgetData.loadDisabledShortcuts()
+-    return ShortcutOption.allCases.filter {
+-      !disabledShortcuts.contains($0.widgetShortcut)
+-    }
+-  }
+-}
+-
+ @available(iOS 26.0, *)
+ struct ShortcutControlValueProvider: AppIntentControlValueProvider {
+   func previewValue(configuration: ShortcutControlConfigurationIntent) -> ShortcutOption? {
+-    shortcut(for: configuration.shortcut?.widgetShortcut, disabledShortcuts: [])
++    configuration.shortcut
+   }
+ 
+   func currentValue(
+     configuration: ShortcutControlConfigurationIntent
+   ) async throws -> ShortcutOption? {
+-    let disabledShortcuts = await DisabledShortcutsWidgetData.loadDisabledShortcuts()
+-    return shortcut(
+-      for: configuration.shortcut?.widgetShortcut,
+-      disabledShortcuts: disabledShortcuts
+-    )
+-  }
+-
+-  private func shortcut(
+-    for shortcut: WidgetShortcut?,
+-    disabledShortcuts: Set<WidgetShortcut>
+-  ) -> ShortcutOption? {
+-    guard let shortcut else { return nil }
+-    if disabledShortcuts.contains(shortcut) {
+-      return nil
+-    }
+-    return ShortcutOption(rawValue: shortcut.rawValue) ?? nil
++    configuration.shortcut
+   }
+ }

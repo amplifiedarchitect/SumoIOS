@@ -1,0 +1,175 @@
+diff --git a/ios/sumo-ios/App/iOS/Delegates/AppState.swift b/ios/sumo-ios/App/iOS/Delegates/AppState.swift
+index d7d1d4c5d904616148bf28df866c275e6d0e6157..5caa98edc23e87b9db11530d8bbec691bc6d1bcf 100644
+--- a/ios/sumo-ios/App/iOS/Delegates/AppState.swift
++++ b/ios/sumo-ios/App/iOS/Delegates/AppState.swift
+@@ -5,11 +5,9 @@
+ 
+ import Sumo
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import Data
+ import Foundation
+-import Growth
+ import Preferences
+ import RuntimeWarnings
+ import Shared
+@@ -17,14 +15,9 @@ import UIKit
+ import UserAgent
+ import os.log
+ 
+-private let adsRewardsLog = Logger(
+-  subsystem: Bundle.main.bundleIdentifier!,
+-  category: "ads-rewards"
+-)
+-
+ /// Class that does startup initialization
+ /// Everything in this class can only be execute ONCE
+-/// IE: SumoCore initialization, BuildChannel, Migrations, etc.
++/// IE: SumoCore initialization, BuildChannel, etc.
+ @MainActor
+ public class AppState {
+   private let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "app-state")
+@@ -32,11 +25,7 @@ public class AppState {
+   public static let shared = AppState()
+ 
+   public let sumoCore: SumoCoreMain
+-  public let migration: Migration
+-  public let localStateMigration: SumoLocalStateMigration
+   public let profile: LegacyBrowserProfile
+-  public let newsFeedDataSource: FeedDataSource
+-  public let uptimeMonitor = UptimeMonitor()
+   public let defaultProfileLoader = DefaultProfileLoader()
+   public let downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
+ 
+@@ -54,30 +43,9 @@ public class AppState {
+         }
+ 
+         if isActive && !didBecomeActive {
+-          // We have to wait until pre 1.12 migration is done until we proceed with database
+-          // initialization. This is because Database container may change. See bugs #3416, #3377.
+           didBecomeActive = true
+           DataController.shared.initializeOnce()
+           DataController.sharedInMemory.initializeOnce()
+-          Migration.migrateLostTabsActiveWindow()
+-
+-          // The feature flag is now removed and this is always true, ensure that any users who may
+-          // have been using the app with it disabled get their restoration data purged correctly.
+-          // This can be removed in the future.
+-          let useChromiumWebViews = true
+-          var purgeSessionData =
+-            useChromiumWebViews && !Preferences.Chromium.invalidatedRestorationOnUpgrade.value
+-          if let value = Preferences.Chromium.lastWebViewsFlagState.value,
+-            value != useChromiumWebViews
+-          {
+-            purgeSessionData = true
+-          }
+-          if purgeSessionData {
+-            Preferences.Chromium.invalidatedRestorationOnUpgrade.value = true
+-            SessionTab.purgeSessionData()
+-          }
+-
+-          Preferences.Chromium.lastWebViewsFlagState.value = useChromiumWebViews
+         }
+         break
+       case .active:
+@@ -92,7 +60,6 @@ public class AppState {
+ 
+   private init() {
+     // Setup Constants
+-    AppState.setupConstants()
+ 
+     // Setup SumoCore
+     sumoCore = AppState.setupSumoCore().then {
+@@ -102,16 +69,6 @@ public class AppState {
+     // Setup Profile
+     profile = LegacyBrowserProfile()
+ 
+-    // Setup Migrations
+-    migration = Migration()
+-    localStateMigration = SumoLocalStateMigration(localState: sumoCore.localState)
+-
+-    // Perform Migrations
+-    migration.launchMigrations(keyPrefix: "profile")
+-    localStateMigration.launchMigrations()
+-
+-    newsFeedDataSource = FeedDataSource()
+-
+     #if !targetEnvironment(simulator)
+     if #available(iOS 26.0, *) {
+       downloadBackgroundTaskModel = DownloadBackgroundTaskScheduler(
+@@ -156,9 +113,6 @@ public class AppState {
+     }
+   }
+ 
+-  private static func setupConstants() {
+-  }
+-
+   private static func setupSumoCore() -> SumoCoreMain {
+     // SumoCore Log Handler
+     SumoCoreMain.setLogHandler { severity, file, line, messageStartIndex, message in
+@@ -169,8 +123,7 @@ public class AppState {
+         return true
+       }
+ 
+-      let isLoggingAccessible =
+-        !AppConstants.isOfficialBuild || Preferences.Debug.developerOptionsEnabled.value
++      let isLoggingAccessible = !AppConstants.isOfficialBuild
+ 
+       let level: OSLogType = {
+         switch severity {
+@@ -194,44 +147,11 @@ public class AppState {
+       return true
+     }
+ 
+-    // Initialize SumoCore Switches
+-    var switches: [SumoCoreSwitch] = []
+-    // Check prefs for additional switches
+-    let activeSwitches = Set(Preferences.SumoCore.activeSwitches.value)
+-    let customSwitches = Set(Preferences.SumoCore.customSwitches.value)
+-    let switchValues = Preferences.SumoCore.switchValues.value
+-
+-    // Add regular known switches
+-    for activeSwitch in activeSwitches {
+-      let key = SumoCoreSwitchKey(rawValue: activeSwitch)
+-      if key.isValueless {
+-        switches.append(.init(key: key))
+-      } else if let value = switchValues[activeSwitch], !value.isEmpty {
+-        switches.append(.init(key: key, value: value))
+-      }
+-    }
+-
+-    // Add custom user defined switches
+-    for customSwitch in customSwitches {
+-      let key = SumoCoreSwitchKey(rawValue: customSwitch)
+-      if let value = switchValues[customSwitch] {
+-        if value.isEmpty {
+-          switches.append(.init(key: key))
+-        } else {
+-          switches.append(.init(key: key, value: value))
+-        }
+-      }
+-    }
+-
+-    switches.append(.init(key: .rewardsFlags, value: SumoRewards.Configuration.current().flags))
+-
+     // Initialize SumoCore
+-    let sumoCoreMain = SumoCoreMain(additionalSwitches: switches)
+-    // UserAgentType requires a feature flag, so it must be initialized after SumoCore
+-    let userAgentType = GetDefaultSumoIOSUserAgentType()
++    let sumoCoreMain = SumoCoreMain()
+     let isDefaultModeDesktop =
+       sumoCoreMain.profileController?.defaultHostContentSettings.defaultPageMode == .desktop
+-    sumoCoreMain.setUserAgent(userAgentType.userAgentForMode(isMobile: !isDefaultModeDesktop))
++    sumoCoreMain.setUserAgent(isDefaultModeDesktop ? UserAgent.desktop : UserAgent.mobile)
+     return sumoCoreMain
+   }
+ 
+@@ -239,7 +159,6 @@ public class AppState {
+     let responders: [(String, InternalSchemeResponse)] = [
+       (LegacyNTPHandler.path, LegacyNTPHandler()),
+       (ReaderModeHandler.path, ReaderModeHandler()),
+-      (Web3DomainHandler.path, Web3DomainHandler()),
+       (BlockedDomainHandler.path, BlockedDomainHandler()),
+       (HTTPBlockedHandler.path, HTTPBlockedHandler()),
+     ]

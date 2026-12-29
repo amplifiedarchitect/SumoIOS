@@ -1,0 +1,90 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportAllTimeListsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportAllTimeListsView.swift
+index c75a6c8b6de4f3bbf78b50bab8c7b36bb141e748..3b99eec967b21441ec40e82731c6f23373c9439d 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportAllTimeListsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportAllTimeListsView.swift
+@@ -11,9 +11,8 @@ import SwiftUI
+ 
+ struct PrivacyReportAllTimeListsView: View {
+   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+-  @Environment(\.sizeCategory) private var sizeCategory
+ 
+-  @State private var trackers: [PrivacyReportsTracker] = []
++  @State private var trackers: [CountableEntity] = []
+   @State private var websites: [PrivacyReportsWebsite] = []
+ 
+   @State private var trackersLoading = true
+@@ -51,54 +50,14 @@ struct PrivacyReportAllTimeListsView: View {
+     .padding(.vertical, 12)
+   }
+ 
+-  @ViewBuilder
+-  private func blockedLabels(by source: PrivacyReportsTracker.Source?) -> some View {
+-    switch source {
+-    case .shields:
+-      PrivacyReportsView.BlockedByShieldsLabel()
+-    case .vpn:
+-      PrivacyReportsView.BlockedByVPNLabel()
+-    case .both:
+-      PrivacyReportsView.BlockedByShieldsLabel()
+-      PrivacyReportsView.BlockedByVPNLabel()
+-    case .none:
+-      EmptyView()
+-    }
+-  }
+-
+   private var trackersList: some View {
+     List {
+       Section {
+-        ForEach(trackers) { item in
++        ForEach(trackers, id: \.name) { item in
+           HStack {
+-            VStack(alignment: .leading, spacing: 4) {
+-
+-              VStack(alignment: .leading, spacing: 0) {
+-                Text(item.name)
+-                  .font(.callout)
+-                  .foregroundColor(Color(sumoSystemName: .textPrimary))
+-              }
+-
+-              Group {
+-                if sizeCategory.isAccessibilityCategory {
+-                  VStack(alignment: .leading, spacing: 4) {
+-                    Text(Strings.PrivacyHub.blockedBy)
+-                      .foregroundColor(Color(sumoSystemName: .textSecondary))
+-
+-                    blockedLabels(by: item.source)
+-                  }
+-                } else {
+-                  HStack(spacing: 4) {
+-                    Text(Strings.PrivacyHub.blockedBy)
+-                      .foregroundColor(Color(sumoSystemName: .textSecondary))
+-
+-                    blockedLabels(by: item.source)
+-                  }
+-                }
+-              }
+-              .font(.caption)
+-            }
+-
++            Text(item.name)
++              .font(.callout)
++              .foregroundColor(Color(sumoSystemName: .textPrimary))
+             Spacer()
+             Text("\(item.count)")
+               .font(.headline)
+@@ -169,13 +128,8 @@ struct PrivacyReportAllTimeListsView: View {
+     }
+     .onAppear {
+       BlockedResource.allTimeMostFrequentTrackers { allTimeListTrackers in
+-        SumoVPNAlert.allByHostCount { vpnItems in
+-          trackers = PrivacyReportsTracker.merge(
+-            shieldItems: allTimeListTrackers,
+-            vpnItems: vpnItems
+-          )
+-          trackersLoading = false
+-        }
++        trackers = allTimeListTrackers.sorted { $0.count > $1.count }
++        trackersLoading = false
+       }
+ 
+       BlockedResource.allTimeMostRiskyWebsites { riskyWebsites in

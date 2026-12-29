@@ -1,0 +1,69 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/ShortcutsWidget.swift b/ios/sumo-ios/App/SumoWidgets/ShortcutsWidget.swift
+index 733d6155cf7105a81cb08c40f6541407210e1331..4e5b6e4fc66199a74b679160a6514b39b141d7db 100644
+--- a/ios/sumo-ios/App/SumoWidgets/ShortcutsWidget.swift
++++ b/ios/sumo-ios/App/SumoWidgets/ShortcutsWidget.swift
+@@ -36,14 +36,13 @@ private struct ShortcutProvider: IntentTimelineProvider {
+   typealias Intent = ShortcutsConfigurationIntent
+   typealias Entry = ShortcutEntry
+ 
+-  private func shortcuts(for configuration: Intent) async -> [WidgetShortcut] {
+-    let disabledShortcuts = await DisabledShortcutsWidgetData.loadDisabledShortcuts()
+-    return [
++  private func shortcuts(for configuration: Intent) -> [WidgetShortcut] {
++    [
+       configuration.slot1,
+       configuration.slot2,
+       configuration.slot3,
+       configuration.slot4,
+-    ].filter { !disabledShortcuts.contains($0) }
++    ]
+   }
+ 
+   func getSnapshot(
+@@ -51,19 +50,13 @@ private struct ShortcutProvider: IntentTimelineProvider {
+     in context: Context,
+     completion: @escaping (ShortcutEntry) -> Void
+   ) {
+-    Task {
+-      let entry = ShortcutEntry(
+-        date: Date(),
+-        shortcutSlots: await shortcuts(for: configuration)
+-      )
+-      completion(entry)
+-    }
++    completion(ShortcutEntry(date: Date(), shortcutSlots: shortcuts(for: configuration)))
+   }
+ 
+   func placeholder(in context: Context) -> ShortcutEntry {
+     .init(
+       date: Date(),
+-      shortcutSlots: context.isPreview ? [] : [.playlist, .newPrivateTab, .bookmarks]
++      shortcutSlots: context.isPreview ? [] : [.newTab, .newPrivateTab, .bookmarks]
+     )
+   }
+ 
+@@ -72,13 +65,8 @@ private struct ShortcutProvider: IntentTimelineProvider {
+     in context: Context,
+     completion: @escaping (Timeline<ShortcutEntry>) -> Void
+   ) {
+-    Task {
+-      let entry = ShortcutEntry(
+-        date: Date(),
+-        shortcutSlots: await shortcuts(for: configuration)
+-      )
+-      completion(.init(entries: [entry], policy: .never))
+-    }
++    let entry = ShortcutEntry(date: Date(), shortcutSlots: shortcuts(for: configuration))
++    completion(.init(entries: [entry], policy: .never))
+   }
+ }
+ 
+@@ -213,7 +201,7 @@ private struct ShortcutsView: View {
+   timeline: {
+     ShortcutEntry(
+       date: .now,
+-      shortcutSlots: [.newTab, .newPrivateTab, .sumoLeoVoiceInput, .askSumo]
++      shortcutSlots: [.newTab, .newPrivateTab, .bookmarks, .history]
+     )
+   }
+ )

@@ -1,0 +1,118 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/Views/Cells/SearchOnYourDeviceCell.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/Views/Cells/SearchOnYourDeviceCell.swift
+index 482ef5bccc1593a0c513b50c4b79325bd73c22d4..14751df908ff874e5b1a77a6a794d20c8bc1c682 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/Views/Cells/SearchOnYourDeviceCell.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/Views/Cells/SearchOnYourDeviceCell.swift
+@@ -6,7 +6,6 @@
+ import SumoUI
+ import Data
+ import DesignSystem
+-import PlaylistUI
+ import Shared
+ import UIKit
+ 
+@@ -35,8 +34,6 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+     let badge: UIImage
+   }
+ 
+-  private let thumbnailLoader: MediaThumbnailLoader = .init()
+-
+   private let stackView = UIStackView().then {
+     $0.spacing = 16.0
+     $0.alignment = .center
+@@ -51,13 +48,6 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+   private let siteImageView = UIImageView().then {
+     $0.contentMode = .scaleAspectFit
+   }
+-  private let thumbnailImageView = UIImageView().then {
+-    $0.layer.cornerRadius = 4.0
+-    $0.layer.cornerCurve = .continuous
+-    $0.layer.masksToBounds = true
+-    $0.contentMode = .scaleAspectFit
+-  }
+-
+   private let textStackView = UIStackView().then {
+     $0.axis = .vertical
+     $0.alignment = .leading
+@@ -105,7 +95,6 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+     setTheme()
+ 
+     contentView.addSubview(stackView)
+-    imageContainerView.addSubview(thumbnailImageView)
+     imageContainerView.addSubview(siteImageContainerView)
+     siteImageContainerView.addSubview(siteImageView)
+     stackView.addArrangedSubview(imageContainerView)
+@@ -131,11 +120,6 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+       $0.size.equalTo(20.0)
+       $0.center.equalToSuperview()
+     }
+-    thumbnailImageView.snp.makeConstraints {
+-      $0.width.equalToSuperview()
+-      $0.height.equalTo(27.0)
+-      $0.center.equalToSuperview()
+-    }
+ 
+     badgeImageView.snp.makeConstraints {
+       $0.size.equalTo(20.0)
+@@ -192,8 +176,6 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+       for: site.tileURL,
+       isPrivateBrowsing: isPrivateBrowsing
+     )
+-    siteImageContainerView.isHidden = false
+-    thumbnailImageView.isHidden = true
+ 
+     if site.siteType == .tab {
+       titleLabel.text = site.title
+@@ -226,53 +208,4 @@ class SearchOnYourDeviceCell: UICollectionViewCell, CollectionViewReusable {
+       badgeImageView.image = badgeImage
+     }
+   }
+-
+-  func setPlaylistItem(_ item: PlaylistItem) {
+-    Task {
+-      if let assetURL = URL(string: item.mediaSrc), let pageURL = URL(string: item.pageSrc) {
+-        do {
+-          try await thumbnailLoader.loadThumbnail(assetURL: assetURL, pageURL: pageURL)
+-          if let image = thumbnailLoader.image {
+-            thumbnailImageView.image = image
+-          } else {
+-            thumbnailImageView.loadFavicon(for: pageURL, isPrivateBrowsing: false)
+-          }
+-        } catch {
+-          thumbnailImageView.loadFavicon(for: pageURL, isPrivateBrowsing: false)
+-        }
+-      }
+-    }
+-
+-    siteImageContainerView.isHidden = true
+-    thumbnailImageView.isHidden = false
+-
+-    titleLabel.text = item.name
+-
+-    let detailTextForPlaylistSuggestions = NSMutableAttributedString()
+-    detailTextForPlaylistSuggestions.append(
+-      NSAttributedString(
+-        string: Strings.searchSuggestionOpenPlaylistActionTitle,
+-        attributes: [
+-          .font: DynamicFontHelper.defaultHelper.smallSizeBoldWeightAS,
+-          .foregroundColor: isPrivateBrowsing ? .white : UIColor(sumoSystemName: .textSecondary),
+-        ]
+-      )
+-    )
+-
+-    let isItemLive = !item.duration.isFinite || item.duration == .greatestFiniteMagnitude
+-    if item.duration != 0, !isItemLive {
+-      detailTextForPlaylistSuggestions.append(
+-        NSAttributedString(
+-          string: " · \(Duration.seconds(item.duration).formatted(.timestamp))",
+-          attributes: [
+-            .font: DynamicFontHelper.defaultHelper.smallSizeRegularWeightAS,
+-            .foregroundColor: isPrivateBrowsing ? .white : UIColor(sumoSystemName: .textSecondary),
+-          ]
+-        )
+-      )
+-    }
+-    subtitleLabel.attributedText = detailTextForPlaylistSuggestions
+-
+-    badgeImageView.image = UIImage(sumoSystemNamed: "leo.product.playlist")
+-  }
+ }

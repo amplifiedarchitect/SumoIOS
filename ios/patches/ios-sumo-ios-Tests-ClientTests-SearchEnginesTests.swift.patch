@@ -1,0 +1,141 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/SearchEnginesTests.swift b/ios/sumo-ios/Tests/ClientTests/SearchEnginesTests.swift
+index c4067ae620127c472d17c7458f18140d267cd0da..fe55dd221cb8c5c430f33caa95620ef7435fc5ce 100644
+--- a/ios/sumo-ios/Tests/ClientTests/SearchEnginesTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/SearchEnginesTests.swift
+@@ -11,8 +11,7 @@ import XCTest
+ @testable import Sumo
+ 
+ class SearchEnginesTests: XCTestCase {
+-
+-  private let defaultSearchEngineName = "Google"
++  private let defaultSearchEngineName = "Brave Search"
+   // SUMO TODO: This list is not accurate because Sumo uses many more engines
+   private let expectedEngineNames = ["Qwant", "Bing", "DuckDuckGo", "Google", "StartPage"]
+ 
+@@ -21,7 +20,6 @@ class SearchEnginesTests: XCTestCase {
+ 
+     Preferences.Search.defaultEngineName.reset()
+     Preferences.Search.defaultPrivateEngineName.reset()
+-    Preferences.Search.disabledEngines.reset()
+     Preferences.Search.orderedEngines.reset()
+     Preferences.Search.showSuggestions.reset()
+     Preferences.Search.quickSearchOrder.reset()
+@@ -44,7 +42,6 @@ class SearchEnginesTests: XCTestCase {
+   }
+ 
+   func testDefaultEngineOnStartup() async throws {
+-    // If this is our first run, Google should be first for the en locale.
+     let engines = SearchEngines(locale: Locale(identifier: "pl_PL"))
+     await engines.loadSearchEngines()
+     XCTAssertEqual(
+@@ -52,8 +49,6 @@ class SearchEnginesTests: XCTestCase {
+       defaultSearchEngineName
+     )
+     // The default is `DefaultSearchEngineName` for both regular and private browsing.
+-    // Different search engine options might apply to certain regions.
+-    // Default locale for running tests should be en_US.
+     XCTAssertEqual(
+       try XCTUnwrap(engines.defaultEngine(forType: .privateMode)).shortName,
+       defaultSearchEngineName
+@@ -196,93 +191,14 @@ class SearchEnginesTests: XCTestCase {
+     )
+   }
+ 
+-  func testSearchEngineParamsNewUser() async {
+-    Preferences.General.isFirstLaunch.value = true
+-
+-    let searchEngines = SearchEngines()
+-    await searchEngines.loadSearchEngines()
+-
+-    expectddgClientName(
+-      locales: ["de-DE"],
+-      expectedClientName: "sumoned",
+-      searchEngines: searchEngines
+-    )
+-    expectddgClientName(
+-      locales: ["en-IE", "en-AU", "en-NZ"],
+-      expectedClientName: "sumoed",
+-      searchEngines: searchEngines
+-    )
+-    expectddgClientName(
+-      locales: ["en-US, pl-PL"],
+-      expectedClientName: OpenSearchEngine.defaultSearchClientName,
+-      searchEngines: searchEngines
+-    )
+-
+-    XCTAssert(
+-      getQwant(searchEngines: searchEngines).searchURLForQuery("test")!.absoluteString.contains(
+-        "client=brz-sumo"
+-      )
+-    )
+-  }
+-
+-  func testSearchEngineParamsExistingUser() async {
+-    Preferences.General.isFirstLaunch.value = false
+-
+-    let searchEngines = SearchEngines()
+-    await searchEngines.loadSearchEngines()
+-    expectddgClientName(
+-      locales: ["de-DE"],
+-      expectedClientName: "sumoned",
+-      searchEngines: searchEngines
+-    )
+-    expectddgClientName(
+-      locales: ["en-IE", "en-AU", "en-NZ"],
+-      expectedClientName: "sumoed",
+-      searchEngines: searchEngines
+-    )
+-    expectddgClientName(
+-      locales: ["en-US, pl-PL"],
+-      expectedClientName: OpenSearchEngine.defaultSearchClientName,
+-      searchEngines: searchEngines
+-    )
+-
+-    XCTAssert(
+-      getQwant(searchEngines: searchEngines).searchURLForQuery("test")!.absoluteString.contains(
+-        "client=brz-sumo"
+-      )
+-    )
+-  }
+-
+-  private func expectddgClientName(
+-    locales: [String],
+-    expectedClientName: String,
+-    searchEngines: SearchEngines
+-  ) {
+-    locales.forEach {
+-      let ddg = getDdg(searchEngines: searchEngines)
+-      let locale = Locale(identifier: $0)
+-      print(ddg.searchURLForQuery("test", locale: locale)!)
+-
+-      let query = ddg.searchURLForQuery("test", locale: locale)
+-      XCTAssertNotNil(query)
+-
+-      let tParam = URLComponents(url: query!, resolvingAgainstBaseURL: false)?
+-        .queryItems?
+-        .first(where: { $0.name == "t" })
+-
+-      XCTAssertEqual(tParam?.value, expectedClientName)
++  func testBundledEnginesCarryNoPartnerTags() async throws {
++    for locale in ["en_US", "de_DE", "ko_KR", "ja_JP", "ru_KZ"] {
++      let engines = SearchEngines(locale: Locale(identifier: locale))
++      await engines.loadSearchEngines()
++      for engine in engines.orderedEngines where engine.shortName != defaultSearchEngineName {
++        let url = try XCTUnwrap(engine.searchURLForQuery("test")).absoluteString
++        XCTAssertFalse(url.contains("sumo"), url)
++      }
+     }
+   }
+-
+-  private func getDdg(searchEngines: SearchEngines) -> OpenSearchEngine {
+-    searchEngines.orderedEngines.first(where: {
+-      $0.shortName == OpenSearchEngine.EngineNames.duckDuckGo
+-    })!
+-  }
+-
+-  private func getQwant(searchEngines: SearchEngines) -> OpenSearchEngine {
+-    searchEngines.orderedEngines.first(where: {
+-      $0.shortName == OpenSearchEngine.EngineNames.qwant
+-    })!
+-  }
+ }

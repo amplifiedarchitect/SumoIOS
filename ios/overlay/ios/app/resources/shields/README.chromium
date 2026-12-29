@@ -1,0 +1,13 @@
+Name: Brave's ad-block lists and resources
+Short Name: brave-adblock-lists
+URL: https://github.com/brave/adblock-lists
+Version: N/A
+Revision: da2714a1d53221a6377a8e4c939291646dc26673
+License: MPL-2.0
+License File: //brave/LICENSE
+Shipped: yes
+Security Critical: no
+
+Description:
+Data that Shields read: brave-lists/{clean-urls,clean-urls-permissions,debounce,
+query-filter}.json and brave-lists/https-upgrade-exceptions-list.txt.

@@ -1,0 +1,109 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/Clearables.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/Clearables.swift
+index aadff0fca37299868d15539ee57ceb60b38ae99a..e27851bc4b9a174ac31ae4e7e8aae2afcaee2db3 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/Clearables.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/Clearables.swift
+@@ -3,12 +3,10 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import Data
+ import Favicon
+ import Foundation
+-import Playlist
+ import Shared
+ import Web
+ import WebKit
+@@ -105,16 +103,13 @@ class CacheClearable: Clearable {
+ class HistoryClearable: Clearable {
+   let historyAPI: SumoHistoryAPI
+   let httpsUpgradeService: HttpsUpgradeService?
+-  private let serpMetrics: (any SerpMetrics)?
+ 
+   init(
+     historyAPI: SumoHistoryAPI,
+-    httpsUpgradeService: HttpsUpgradeService?,
+-    serpMetrics: (any SerpMetrics)?
++    httpsUpgradeService: HttpsUpgradeService?
+   ) {
+     self.historyAPI = historyAPI
+     self.httpsUpgradeService = httpsUpgradeService
+-    self.serpMetrics = serpMetrics
+   }
+ 
+   var label: String {
+@@ -125,7 +120,6 @@ class HistoryClearable: Clearable {
+     return await withCheckedContinuation { continuation in
+       self.historyAPI.deleteAll {
+         self.httpsUpgradeService?.clearAllowlist(fromStart: .distantPast, end: .distantFuture)
+-        self.serpMetrics?.clearHistory()
+         NotificationCenter.default.post(name: .privateDataClearedHistory, object: nil)
+         continuation.resume()
+       }
+@@ -194,45 +188,6 @@ class DownloadsClearable: Clearable {
+   }
+ }
+ 
+-class SumoNewsClearable: Clearable {
+-
+-  let feedDataSource: FeedDataSource
+-
+-  init(feedDataSource: FeedDataSource) {
+-    self.feedDataSource = feedDataSource
+-  }
+-
+-  var label: String {
+-    return Strings.SumoNews.sumoNews
+-  }
+-
+-  func clear() async throws {
+-    await feedDataSource.clearCachedFiles()
+-  }
+-}
+-
+-class PlayListCacheClearable: Clearable {
+-
+-  init() {}
+-
+-  var label: String {
+-    return Strings.PlayList.playlistOfflineDataToggleOption
+-  }
+-
+-  func clear() async throws {
+-    await PlaylistManager.shared.deleteAllItems(cacheOnly: true)
+-
+-    // Backup in case there is folder corruption, so we delete the cache anyway
+-    if let playlistDirectory = await PlaylistDownloadManager.playlistDirectory {
+-      do {
+-        try await AsyncFileManager.default.removeItem(at: playlistDirectory)
+-      } catch {
+-        Logger.module.error("Error Deleting Playlist directory: \(error.localizedDescription)")
+-      }
+-    }
+-  }
+-}
+-
+ class RecentSearchClearable: Clearable {
+ 
+   init() {}
+@@ -246,19 +201,3 @@ class RecentSearchClearable: Clearable {
+   }
+ }
+ 
+-class SumoAdsDataClearable: Clearable {
+-
+-  private let rewards: SumoRewards?
+-
+-  init(rewards: SumoRewards?) {
+-    self.rewards = rewards
+-  }
+-
+-  var label: String {
+-    return Strings.Ads.sumoAdsDataToggleOption
+-  }
+-
+-  func clear() async throws {
+-    await rewards?.clearAdsData()
+-  }
+-}

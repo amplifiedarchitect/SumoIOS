@@ -1,0 +1,24 @@
+diff --git a/ios/browser/profile/model/BUILD.gn b/ios/browser/profile/model/BUILD.gn
+index 44e6377aa520de9f606c8492adafb8d5f32a8762..1d95bb47e244a166199dd051482969c07f3c6338 100644
+--- a/ios/browser/profile/model/BUILD.gn
++++ b/ios/browser/profile/model/BUILD.gn
+@@ -13,19 +13,9 @@ source_set("keyed_service_factories") {
+   ]
+   deps = [
+     "//base",
+-    "//brave/components/brave_account:features",
+-    "//brave/ios/browser/ai_chat",
+-    "//brave/ios/browser/api/webcompat_reporter",
+-    "//brave/ios/browser/brave_account",
+-    "//brave/ios/browser/brave_ads",
+-    "//brave/ios/browser/brave_origin",
+     "//brave/ios/browser/brave_shields",
+-    "//brave/ios/browser/brave_wallet",
+     "//brave/ios/browser/debounce",
+     "//brave/ios/browser/favicon",
+-    "//brave/ios/browser/misc_metrics",
+-    "//brave/ios/browser/serp_metrics",
+-    "//brave/ios/browser/skus",
+     "//brave/ios/browser/url_sanitizer",
+   ]
+ }

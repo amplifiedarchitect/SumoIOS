@@ -1,0 +1,20 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStep.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStep.swift
+index 65c779b371dfc492d01ff547f0973ea223e01fd1..dcd091913dd1134bb1c25c7a991a1d2786d3fe7b 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStep.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStep.swift
+@@ -39,13 +39,13 @@ extension [any OnboardingStep] {
+   /// All of the standard browser steps
+   public static var allSteps: [any OnboardingStep] {
+     let steps: [any OnboardingStep] = [
+-      .defaultBrowsing, .addToDock, .blockInterruptions, .metricsOptIn,
++      .defaultBrowsing, .addToDock, .blockInterruptions,
+     ]
+     return steps
+   }
+   /// A subset of steps if the user is already the default browser on first launch
+   public static var alreadyDefaultBrowserSteps: [any OnboardingStep] {
+-    let steps: [any OnboardingStep] = [.addToDock, .blockInterruptions, .metricsOptIn]
++    let steps: [any OnboardingStep] = [.addToDock, .blockInterruptions]
+     return steps
+   }
+ }

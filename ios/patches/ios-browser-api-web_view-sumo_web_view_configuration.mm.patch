@@ -1,0 +1,29 @@
+diff --git a/ios/browser/api/web_view/sumo_web_view_configuration.mm b/ios/browser/api/web_view/sumo_web_view_configuration.mm
+index 15a2f51170b032154c199c9a0a4e95ff1d0b5720..d61116919fc06037a65ab79e019eaf66ff48cde7 100644
+--- a/ios/browser/api/web_view/sumo_web_view_configuration.mm
++++ b/ios/browser/api/web_view/sumo_web_view_configuration.mm
+@@ -14,7 +14,6 @@
+ #include "base/strings/sys_string_conversions.h"
+ #include "brave/ios/browser/api/profile/profile_bridge_impl.h"
+ #include "brave/ios/browser/api/web_view/sumo_web_view_configuration_provider.h"
+-#include "brave/ios/browser/skus/skus_javascript_feature.h"
+ #include "brave/ios/browser/ui/web_view/features.h"
+ #include "components/autofill/core/browser/data_manager/personal_data_manager.h"
+ #include "components/keyed_service/core/service_access_type.h"
+@@ -80,16 +79,3 @@
+ 
+ @end
+ 
+-@implementation SumoWebViewConfiguration (SkusJS)
+-
+-- (void)setSkusCredentialsFetchedCallback:
+-    (void (^)(NSString* domain, NSString* message))callback {
+-  skus::SkusJavaScriptFeature::FromBrowserState(self.browserState)
+-      ->SetCredentialSummaryFetched(base::BindRepeating(
+-          ^(const std::string domain, const std::string message) {
+-            callback(base::SysUTF8ToNSString(domain),
+-                     base::SysUTF8ToNSString(message));
+-          }));
+-}
+-
+-@end

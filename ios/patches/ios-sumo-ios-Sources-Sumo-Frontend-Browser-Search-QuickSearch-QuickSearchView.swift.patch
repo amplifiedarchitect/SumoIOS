@@ -1,0 +1,105 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchView.swift
+index ee2a90c8bb7989b744326c7171950fafb822eef4..1cdbac941ca9ac5690090dfe5019e133a9dc6566 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchView.swift
+@@ -3,11 +3,11 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
++import DesignSystem
+ import Strings
+ import SwiftUI
+ 
+ struct QuickSearchView: View {
+-  var isAiChatAvailable: Bool
+   var items: [QuickSearchItem]
+   var onSelection: (QuickSearchItem) -> Void
+   var onOpenMore: () -> Void
+@@ -20,65 +20,26 @@ struct QuickSearchView: View {
+     horizontalSizeClass == .regular ? 16 : 0
+   }
+ 
+-  @ViewBuilder
+   private func quickSearchButton(_ item: QuickSearchItem) -> some View {
+-    switch item.id {
+-    case .aiChat:
+-      Button {
+-        onSelection(item)
+-      } label: {
+-        item.icon
+-          .font(.system(size: 20))
+-          .foregroundStyle(.white)
+-          .frame(width: 28.0, height: 28.0)
+-          .background(
+-            LinearGradient(sumoSystemName: .iconsActive),
+-            in: .rect(cornerRadius: 8)
+-          )
+-          .padding(8)
+-          .contentShape(.rect)
+-      }
+-      .accessibilityLabel(item.accessibilityTitle)
+-    case .sumoVertical:
+-      Button {
+-        onSelection(item)
+-      } label: {
+-        item.icon
+-          .font(.system(size: 20))
+-          .foregroundStyle(LinearGradient(sumoSystemName: .hero))
+-          .padding(4)
+-          .frame(width: 28.0, height: 28.0)
+-          .background(
+-            Color(sumoSystemName: .containerBackground),
+-            in: .rect(cornerRadius: 8)
+-          )
+-          .padding(8)
+-          .contentShape(.rect)
+-      }
+-      .accessibilityLabel(item.accessibilityTitle)
+-      .buttonStyle(.plain)
+-    case .engine, .customEngine:
+-      Button {
+-        onSelection(item)
+-      } label: {
+-        item.icon
+-          .resizable()
+-          .scaledToFit()
+-          .frame(width: 28.0, height: 28.0)
+-          .clipShape(.rect(cornerRadius: 8))
+-          .padding(8)
+-          .contentShape(.rect)
+-      }
+-      .accessibilityLabel(item.accessibilityTitle)
++    Button {
++      onSelection(item)
++    } label: {
++      Image(uiImage: item.engine.image)
++        .resizable()
++        .scaledToFit()
++        .frame(width: 28.0, height: 28.0)
++        .clipShape(.rect(cornerRadius: 8))
++        .padding(8)
++        .contentShape(.rect)
+     }
++    .buttonStyle(.bare)
++    .accessibilityLabel(
++      String(format: Strings.searchEngineFormatText, item.engine.displayName)
++    )
+   }
+ 
+   var body: some View {
+     HStack(spacing: 0) {
+-      if isAiChatAvailable {
+-        quickSearchButton(.init(source: .aiChat))
+-      }
+-
+       ScrollView(.horizontal, showsIndicators: false) {
+         HStack(spacing: engineSpacing) {
+           ForEach(items) { item in
+@@ -114,6 +75,7 @@ struct QuickSearchView: View {
+           .padding(12)
+           .contentShape(.rect)
+       }
++      .buttonStyle(.bare)
+       .padding(.horizontal, 4)
+     }
+     .padding(.horizontal, 8)

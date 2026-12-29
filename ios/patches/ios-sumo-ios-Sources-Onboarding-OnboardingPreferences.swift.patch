@@ -1,0 +1,71 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/OnboardingPreferences.swift b/ios/sumo-ios/Sources/Onboarding/OnboardingPreferences.swift
+index e9f2e88b9dd102a8583ee0124d9ce4fc82bddee0..1d66a80acb2149c39f78bc0efa43e0a3fc13a0c2 100644
+--- a/ios/sumo-ios/Sources/Onboarding/OnboardingPreferences.swift
++++ b/ios/sumo-ios/Sources/Onboarding/OnboardingPreferences.swift
+@@ -3,6 +3,7 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
++import Foundation
+ import Preferences
+ 
+ extension Preferences {
+@@ -15,20 +16,8 @@ extension Preferences {
+       default: OnboardingState.undetermined.rawValue
+     )
+ 
+-    /// The bool detemining if p3a infomartion is shown in onboarding to a user so they will not see it again as pop-over
+-    public static let p3aOnboardingShown = Option<Bool>(
+-      key: "onboarding.basic-onboarding-default-browser-selected",
+-      default: false
+-    )
+-
+-    /// Whether the link vpn receipt alert has been shown.
+-    public static let vpnLinkReceiptShown = Option<Bool>(
+-      key: "onboarding.link-receipt",
+-      default: false
+-    )
+-
+-    /// Whether this is a new user who installed the application after onboarding retention updates
+-    public static let isNewRetentionUser = Option<Bool?>(key: "general.new-retention", default: nil)
++    /// When the app was opened for the first time
++    public static let firstLaunchDate = Option<Date?>(key: "general.first-launch-date", default: nil)
+   }
+ }
+ 
+@@ -48,35 +37,6 @@ extension Preferences {
+   }
+ }
+ 
+-extension Preferences {
+-  public final class FullScreenCallout {
+-
+-    /// Whether the bottom bar callout is shown.
+-    public static let bottomBarCalloutCompleted = Option<Bool>(
+-      key: "fullScreenCallout.full-screen-bottom-bar-callout-completed",
+-      default: false
+-    )
+-
+-    /// Whether the rewards callout is shown.
+-    public static let rewardsCalloutCompleted = Option<Bool>(
+-      key: "fullScreenCallout.full-screen-rewards-callout-completed",
+-      default: false
+-    )
+-
+-    /// Whether the ntp callout is shown.
+-    public static let ntpCalloutCompleted = Option<Bool>(
+-      key: "fullScreenCallout.full-screen-ntp-callout-completed",
+-      default: false
+-    )
+-
+-    /// Whether the omnibox callout is shown.
+-    public static let omniboxCalloutCompleted = Option<Bool>(
+-      key: "fullScreenCallout.full-screen-omnibox-callout-completed",
+-      default: false
+-    )
+-  }
+-}
+-
+ extension Preferences {
+   public final class DefaultBrowserIntro {
+     /// Whether the default browser onboarding completed. This can happen by opening app settings or after the user

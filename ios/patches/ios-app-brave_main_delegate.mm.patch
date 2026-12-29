@@ -1,0 +1,53 @@
+diff --git a/ios/app/brave_main_delegate.mm b/ios/app/brave_main_delegate.mm
+index fe859231bd995920cfbd5163128bdfb90d2ff404..74890bc629e9831bedff20411db603b82011cbb1 100644
+--- a/ios/app/brave_main_delegate.mm
++++ b/ios/app/brave_main_delegate.mm
+@@ -11,9 +11,7 @@
+ #include "base/command_line.h"
+ #include "base/files/file_path.h"
+ #include "base/path_service.h"
+-#include "brave/components/brave_component_updater/browser/brave_component.h"
+-#include "brave/components/brave_component_updater/browser/features.h"
+-#include "brave/components/brave_component_updater/browser/switches.h"
++#include "base/strings/strcat.h"
+ #include "brave/components/brave_sync/buildflags.h"
+ #include "brave/components/update_client/buildflags.h"
+ #include "brave/components/variations/command_line_utils.h"
+@@ -35,21 +33,6 @@
+ @implementation BundleLookupClass
+ @end
+ 
+-namespace {
+-
+-std::string GetUpdateURLHost() {
+-  const base::CommandLine& command_line =
+-      *base::CommandLine::ForCurrentProcess();
+-  if (!command_line.HasSwitch(brave_component_updater::kUseGoUpdateDev) &&
+-      !base::FeatureList::IsEnabled(
+-          brave_component_updater::kUseDevUpdaterUrl)) {
+-    return BUILDFLAG(UPDATER_PROD_ENDPOINT);
+-  }
+-  return BUILDFLAG(UPDATER_DEV_ENDPOINT);
+-}
+-
+-}  // namespace
+-
+ BraveMainDelegate::BraveMainDelegate() {
+   NSBundle* bundle = [NSBundle bundleForClass:[BundleLookupClass class]];
+   base::apple::SetOverrideOuterBundle(bundle);
+@@ -60,11 +43,10 @@ BraveMainDelegate::~BraveMainDelegate() {}
+ 
+ void BraveMainDelegate::BasicStartupComplete() {
+   auto* command_line(base::CommandLine::ForCurrentProcess());
+-  if (!command_line->HasSwitch(switches::kComponentUpdater)) {
+-    std::string source = "url-source=" + ::GetUpdateURLHost();
+-    command_line->AppendSwitchASCII(switches::kComponentUpdater,
+-                                    source.c_str());
+-  }
++  // Not Google's server, the default.
++  command_line->AppendSwitchASCII(
++      switches::kComponentUpdater,
++      base::StrCat({"url-source=", BUILDFLAG(UPDATER_PROD_ENDPOINT)}));
+ 
+   // Sumo's sync protocol does not use the sync service url
+   if (!command_line->HasSwitch(syncer::kSyncServiceURL)) {

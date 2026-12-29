@@ -1,0 +1,16 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/DefaultBrowserOnboardingStep.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/DefaultBrowserOnboardingStep.swift
+index 13a292823017cf8a4c1195f6d72b627bff489ff2..741f945610babe86401c313d1372b4bb452253b1 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/DefaultBrowserOnboardingStep.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/DefaultBrowserOnboardingStep.swift
+@@ -58,6 +58,11 @@ struct DefaultBrowserActions: View {
+   }
+ }
+ 
++/// Whether Sumo offers to be the default browser: only with Apple's `web-browser` entitlement.
++public enum DefaultBrowserOffer {
++  public static let isAvailable = false
++}
++
+ public struct DefaultBrowserOnboardingStep: OnboardingStep {
+   public var id: String = "default-browsing"
+   public func makeTitle() -> some View {

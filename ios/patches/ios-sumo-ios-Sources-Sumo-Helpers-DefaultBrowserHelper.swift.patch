@@ -1,0 +1,22 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Helpers/DefaultBrowserHelper.swift b/ios/sumo-ios/Sources/Sumo/Helpers/DefaultBrowserHelper.swift
+index d5ddabd03884d97d5d34b7f2f7a0e29750bf436f..0c96b184990142bee1eda01bb6604c00a86f6a24 100644
+--- a/ios/sumo-ios/Sources/Sumo/Helpers/DefaultBrowserHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Helpers/DefaultBrowserHelper.swift
+@@ -43,7 +43,7 @@ class DefaultBrowserHelper {
+       return false
+     }
+ 
+-    guard let installDate = Preferences.DAU.appRetentionLaunchDate.value else { return false }
++    guard let installDate = Preferences.Onboarding.firstLaunchDate.value else { return false }
+ 
+     // Check if we should show a prompt today based on schedule and count
+     let daysSinceInstall =
+@@ -140,7 +140,7 @@ class DefaultBrowserHelper {
+ 
+   private func hasAccurateDefaultCheckBeenPerformed(in window: DefaultCheckWindow) -> Bool {
+     guard let lastShownDate = Preferences.General.isDefaultAPILastCheckDate.value,
+-      let installDate = Preferences.DAU.appRetentionLaunchDate.value
++      let installDate = Preferences.Onboarding.firstLaunchDate.value
+     else { return false }
+ 
+     // Calculate which window the last check was shown in

@@ -1,0 +1,17 @@
+diff --git a/components/variations/command_line_utils.cc b/components/variations/command_line_utils.cc
+index 8994aec5399d7f454b1db98e83947344348bce20..df6d44d8f6baadca03a25ce2496f06b39b04bdc8 100644
+--- a/components/variations/command_line_utils.cc
++++ b/components/variations/command_line_utils.cc
+@@ -43,6 +43,12 @@ void AppendBraveCommandLineOptions(base::CommandLine& command_line) {
+         variations::switches::kDisableVariationsSeedFetchThrottling);
+   }
+ 
++  // Sumo: no field-trial seed is fetched (Brave's seed server is not called).
++  if (!command_line.HasSwitch(switches::kVariationsPR)) {
++    command_line.AppendSwitch(
++        variations::switches::kDisableVariationsSeedFetch);
++  }
++
+   if (!command_line.HasSwitch(variations::switches::kVariationsServerURL)) {
+     command_line.AppendSwitchASCII(variations::switches::kVariationsServerURL,
+                                    variations_server_url);

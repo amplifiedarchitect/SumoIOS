@@ -1,0 +1,23 @@
+diff --git a/build/ios/mojom/mojom_objc_generator.py b/build/ios/mojom/mojom_objc_generator.py
+index ba32aa7a53f689da710f9d73ef85c5a89b5f104f..f827f66ecff931f07a8eb74bf0e88826329495f8 100644
+--- a/build/ios/mojom/mojom_objc_generator.py
++++ b/build/ios/mojom/mojom_objc_generator.py
+@@ -6,6 +6,7 @@
+ # pylint: disable=import-error,too-many-return-statements
+ # pylint: disable=too-many-branches,no-member
+ 
++import re
+ import os
+ 
+ import hashlib
+@@ -649,7 +650,9 @@ def ObjCPrefixFromKind(kind):
+ 
+ 
+ def ObjCPrefixFromModule(module):
+-    return UnderToCamel(str(module.namespace).replace(".mojom", ""))
++    # brave_shields.mojom is SumoShields in the iPhone code
++    namespace = str(module.namespace).replace(".mojom", "")
++    return UnderToCamel(re.sub("^brave_", "sumo_", namespace))
+ 
+ 
+ def UnderToCamel(value, lower_initial=False, digits_split=False):

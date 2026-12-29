@@ -1,0 +1,139 @@
+diff --git a/ios/sumo-ios/App/iOS/SupportingFiles/Info.plist b/ios/sumo-ios/App/iOS/SupportingFiles/Info.plist
+index ad127cab05d37b9583a94c5a8ee8e0249117a387..9467cbf2265e213f7b0a8d6c09969ce1006172cc 100644
+--- a/ios/sumo-ios/App/iOS/SupportingFiles/Info.plist
++++ b/ios/sumo-ios/App/iOS/SupportingFiles/Info.plist
+@@ -7,6 +7,7 @@
+ 	<key>BGTaskSchedulerPermittedIdentifiers</key>
+ 	<array>
+ 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).download</string>
++		<string>$(PRODUCT_BUNDLE_IDENTIFIER).schedules</string>
+ 	</array>
+ 	<key>SUMO_URL_SCHEME</key>
+ 	<string>$(SUMO_URL_SCHEME)</string>
+@@ -42,6 +43,7 @@
+ 				<string>http</string>
+ 				<string>https</string>
+ 				<string>$(SUMO_URL_SCHEME)</string>
++				<string>sumo-link</string>
+ 			</array>
+ 		</dict>
+ 	</array>
+@@ -63,19 +65,19 @@
+ 	<true/>
+ 	<key>LSSupportsOpeningDocumentsInPlace</key>
+ 	<true/>
+-	<key>MozDevelopmentTeam</key>
+-	<string>$(DEVELOPMENT_TEAM)</string>
+-	<key>NFCReaderUsageDescription</key>
+-	<string>The application needs access to NFC reading to communicate with your Yubikey.</string>
+ 	<key>NSAppTransportSecurity</key>
+ 	<dict>
+ 		<key>NSAllowsArbitraryLoads</key>
+ 		<true/>
+ 	</dict>
+ 	<key>NSCameraUsageDescription</key>
+-	<string>This lets you take and upload photos.</string>
++	<string>This lets you take photos for websites and scan the code that pairs Sumo with your PC.</string>
++	<key>NSContactsUsageDescription</key>
++	<string>This lets you save a contact card that you open.</string>
+ 	<key>NSFaceIDUsageDescription</key>
+ 	<string>This authenticates your access to Sumo</string>
++	<key>NSLocalNetworkUsageDescription</key>
++	<string>This lets you open websites and AI servers on your own network.</string>
+ 	<key>NSLocationWhenInUseUsageDescription</key>
+ 	<string>Websites you visit may request your location.</string>
+ 	<key>NSMicrophoneUsageDescription</key>
+@@ -96,23 +98,14 @@
+ 		<string>com.sumo.ios.browser-scene</string>
+ 		<string>com.sumo.ios.browsing</string>
+ 	</array>
++	<key>SumoUpdatePublicKey</key>
++	<string>$(SUMO_UPDATE_PUBLIC_KEY)</string>
+ 	<key>UIApplicationSceneManifest</key>
+ 	<dict>
+ 		<key>UIApplicationSupportsMultipleScenes</key>
+ 		<true/>
+ 		<key>UISceneConfigurations</key>
+ 		<dict>
+-			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+-			<array>
+-				<dict>
+-					<key>UISceneClassName</key>
+-					<string>CPTemplateApplicationScene</string>
+-					<key>UISceneConfigurationName</key>
+-					<string>CPTemplateSceneConfiguration</string>
+-					<key>UISceneDelegateClassName</key>
+-					<string>$(PRODUCT_MODULE_NAME).CarplayTemplateApplicationSceneDelegate</string>
+-				</dict>
+-			</array>
+ 			<key>UIWindowSceneSessionRoleApplication</key>
+ 			<array>
+ 				<dict>
+@@ -129,8 +122,7 @@
+ 	<key>UIBackgroundModes</key>
+ 	<array>
+ 		<string>audio</string>
+-		<string>remote-notification</string>
+-		<string>voip</string>
++		<string>fetch</string>
+ 		<string>processing</string>
+ 	</array>
+ 	<key>UIFileSharingEnabled</key>
+@@ -139,11 +131,7 @@
+ 	<string>LaunchScreen</string>
+ 	<key>UIRequiredDeviceCapabilities</key>
+ 	<array>
+-		<string>armv7</string>
+-	</array>
+-	<key>UISupportedExternalAccessoryProtocols</key>
+-	<array>
+-		<string>com.yubico.ylp</string>
++		<string>arm64</string>
+ 	</array>
+ 	<key>UISupportedInterfaceOrientations</key>
+ 	<array>
+@@ -161,44 +149,5 @@
+ 	</array>
+ 	<key>UIViewControllerBasedStatusBarAppearance</key>
+ 	<true/>
+-	<key>UTImportedTypeDeclarations</key>
+-	<array>
+-		<dict>
+-			<key>UTTypeConformsTo</key>
+-			<array>
+-				<string>public.url</string>
+-			</array>
+-			<key>UTTypeDescription</key>
+-			<string>1Password Fill Browser Action</string>
+-			<key>UTTypeIdentifier</key>
+-			<string>org.appextension.fill-browser-action</string>
+-			<key>UTTypeSize64IconFile</key>
+-			<string></string>
+-		</dict>
+-		<dict>
+-			<key>UTTypeConformsTo</key>
+-			<array>
+-				<string>public.xml</string>
+-			</array>
+-			<key>UTTypeDescription</key>
+-			<string>OPML File</string>
+-			<key>UTTypeIconFiles</key>
+-			<array/>
+-			<key>UTTypeIdentifier</key>
+-			<string>public.opml</string>
+-			<key>UTTypeTagSpecification</key>
+-			<dict>
+-				<key>public.filename-extension</key>
+-				<array>
+-					<string>opml</string>
+-				</array>
+-			</dict>
+-		</dict>
+-	</array>
+-	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+-	<array>
+-		<string>A000000527471117</string>
+-		<string>A0000006472F0001</string>
+-	</array>
+ </dict>
+ </plist>

@@ -1,0 +1,34 @@
+diff --git a/ios/sumo-ios/Sources/UserAgent/UserAgent.swift b/ios/sumo-ios/Sources/UserAgent/UserAgent.swift
+index 9f0b4eb2835cb14f377c9037bb3e646cdff20695..70c6781a25f92b1d0a4e54b51b5dc5d92564b282 100644
+--- a/ios/sumo-ios/Sources/UserAgent/UserAgent.swift
++++ b/ios/sumo-ios/Sources/UserAgent/UserAgent.swift
+@@ -3,28 +3,9 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import Foundation
+-import Preferences
+-import SwiftUI
+-import UIKit
+ 
++/// Safari's user agents: a page can't tell Sumo from Safari by them.
+ public struct UserAgent {
+-  /// Mobile user agent for Sumo
+   public static let mobile = UserAgentBuilder().build(desktopMode: false)
+-  /// Mobile user agent for masking we are Sumo
+-  public static let mobileMasked = UserAgentBuilder().build(
+-    desktopMode: false,
+-    useSafariUA: true
+-  )
+-  /// Desktop user agent for Sumo
+   public static let desktop = UserAgentBuilder().build(desktopMode: true)
+-  /// Desktop user agent for masking we are Sumo
+-  public static let desktopMasked = UserAgentBuilder().build(
+-    desktopMode: true,
+-    useSafariUA: true
+-  )
+-
+-  public static let safariMobileSumoSuffix = UserAgent.mobileMasked.appending(" Sumo")
+-  public static let safariDesktopSumoSuffix = UserAgent.desktopMasked.appending(" Sumo")
+-  public static let safariMobileSumoSuffixComment = UserAgent.mobileMasked.appending(" (Sumo)")
+-  public static let safariDesktopSumoSuffixComment = UserAgent.desktopMasked.appending(" (Sumo)")
+ }

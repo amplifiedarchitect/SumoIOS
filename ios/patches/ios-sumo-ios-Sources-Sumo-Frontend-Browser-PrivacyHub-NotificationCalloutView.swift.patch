@@ -1,0 +1,33 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/NotificationCalloutView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/NotificationCalloutView.swift
+index 5a917e62eab698b2d096a0dad8c53015e8b91296..051a72aa2576291e71c53f19948b54dca99175d7 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/NotificationCalloutView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/NotificationCalloutView.swift
+@@ -44,16 +44,17 @@ extension PrivacyReportsView {
+       .accessibilityLabel(Text(Strings.close))
+     }
+ 
++    // Apple wants a neutral word before a permission prompt.
+     private var enableNotificationsButton: some View {
+       Button(
+         action: askForNotificationAuthorization,
+         label: {
+           Group {
+             if sizeCategory.isAccessibilityCategory {
+-              Text(Strings.PrivacyHub.notificationCalloutButtonText)
++              Text(Strings.OBContinueButton)
+             } else {
+               Label(
+-                Strings.PrivacyHub.notificationCalloutButtonText,
++                Strings.OBContinueButton,
+                 sumoSystemImage: "leo.notification"
+               )
+             }
+@@ -111,7 +112,7 @@ extension PrivacyReportsView {
+         }
+         .padding()
+         .foregroundColor(Color.white)
+-        .background(LinearGradient(sumoSystemName: .panelBackground))
++        .background(LinearGradient.sumo)
+         .clipShape(RoundedRectangle(cornerRadius: 12.0, style: .continuous))
+       }
+     }

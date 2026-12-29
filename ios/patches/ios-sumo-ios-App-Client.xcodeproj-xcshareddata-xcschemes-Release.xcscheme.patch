@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/App/Client.xcodeproj/xcshareddata/xcschemes/Release.xcscheme b/ios/sumo-ios/App/Client.xcodeproj/xcshareddata/xcschemes/Release.xcscheme
+index c6a3a391805ca23e114d2a150e7cf20d081a24ca..59d7e283e12569974561c1eab5aee03483dd2d1c 100644
+--- a/ios/sumo-ios/App/Client.xcodeproj/xcshareddata/xcschemes/Release.xcscheme
++++ b/ios/sumo-ios/App/Client.xcodeproj/xcshareddata/xcschemes/Release.xcscheme
+@@ -10,7 +10,7 @@
+             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+             <ActionContent
+                title = "SumoCore Pre-actions"
+-               scriptText = "sh &quot;${PROJECT_DIR}/../scripts/xcode_scheme_preaction.sh&quot; --configuration Release&#10;">
++               scriptText = "sh &quot;${PROJECT_DIR}/../scripts/xcode_scheme_preaction.sh&quot; --configuration Release --only_update_symlink&#10;">
+                <EnvironmentBuildable>
+                   <BuildableReference
+                      BuildableIdentifier = "primary"

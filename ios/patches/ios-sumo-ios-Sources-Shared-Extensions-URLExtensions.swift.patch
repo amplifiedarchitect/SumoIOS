@@ -1,0 +1,86 @@
+diff --git a/ios/sumo-ios/Sources/Shared/Extensions/URLExtensions.swift b/ios/sumo-ios/Sources/Shared/Extensions/URLExtensions.swift
+index e16d7941a4f1e3ffed8b20b4bbdb7a2084e27988..11b8149195ade39f599ef7d614feed780b72b983 100644
+--- a/ios/sumo-ios/Sources/Shared/Extensions/URLExtensions.swift
++++ b/ios/sumo-ios/Sources/Shared/Extensions/URLExtensions.swift
+@@ -71,13 +71,6 @@ private let supportedSchemes = permanentURISchemes.filter { !ignoredSchemes.cont
+ 
+ extension URL {
+ 
+-  public func withQueryParam(_ name: String, value: String) -> URL {
+-    var components = URLComponents(url: self, resolvingAgainstBaseURL: false)!
+-    let item = URLQueryItem(name: name, value: value)
+-    components.queryItems = (components.queryItems ?? []) + [item]
+-    return components.url!
+-  }
+-
+   public func getQuery() -> [String: String] {
+     var results = [String: String]()
+     let keyValues = self.query?.components(separatedBy: "&")
+@@ -259,25 +252,6 @@ extension URL {
+     return siteList.contains(where: host.contains)
+   }
+ 
+-  public func uniquePathForFilename(_ filename: String) throws -> URL {
+-    let basePath = self.appendingPathComponent(filename)
+-    let fileExtension = basePath.pathExtension
+-    let filenameWithoutExtension =
+-      !fileExtension.isEmpty ? String(filename.dropLast(fileExtension.count + 1)) : filename
+-
+-    var proposedPath = basePath
+-    var count = 0
+-
+-    while FileManager.default.fileExists(atPath: proposedPath.path) {
+-      count += 1
+-
+-      let proposedFilenameWithoutExtension = "\(filenameWithoutExtension) (\(count))"
+-      proposedPath = self.appendingPathComponent(proposedFilenameWithoutExtension)
+-        .appendingPathExtension(fileExtension)
+-    }
+-
+-    return proposedPath
+-  }
+ }
+ 
+ // Helper To deal with Bookmark URLs
+@@ -374,17 +348,6 @@ public struct InternalURL {
+     return (url.getQuery()[InternalURL.Param.uuidkey.rawValue] ?? "") == InternalURL.uuid
+   }
+ 
+-  public var stripAuthorization: String {
+-    guard var components = URLComponents(string: url.absoluteString),
+-      let items = components.queryItems
+-    else { return url.absoluteString }
+-    components.queryItems = items.filter { !Param.uuidkey.matches($0.name) }
+-    if let items = components.queryItems, items.count == 0 {
+-      components.queryItems = nil  // This cleans up the url to not end with a '?'
+-    }
+-    return components.url?.absoluteString ?? ""
+-  }
+-
+   public static func authorize(url: URL) -> URL? {
+     return (url as NSURL)
+       .replacingQueryParameter(key: Param.uuidkey.rawValue, value: InternalURL.uuid)
+@@ -413,23 +376,6 @@ public struct InternalURL {
+     return nil
+   }
+ 
+-  public var isWeb3URL: Bool {
+-    return web3Component != nil
+-  }
+-
+-  /// Return the path after "web3/" in the URI.
+-  public var web3Component: String? {
+-    let web3Path = "/web3/"
+-    guard let url = NSURL(idnString: stripAuthorization) as? URL else {
+-      return nil
+-    }
+-
+-    if url.path.hasPrefix(web3Path) {
+-      return String(url.path.dropFirst(web3Path.count))
+-    }
+-    return nil
+-  }
+-
+   public var displayURL: URL? {
+     if isReaderModePage {
+       return extractedUrlParam

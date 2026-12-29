@@ -1,0 +1,14 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Assets/InterstitialPages/Pages/HTTPBlocked.html b/ios/sumo-ios/Sources/Sumo/Assets/InterstitialPages/Pages/HTTPBlocked.html
+index dbf9b77915c377dbe89721758d2d05cd795ee8fb..66f4f20ff027811b6160110824429bab3ef220d6 100644
+--- a/ios/sumo-ios/Sources/Sumo/Assets/InterstitialPages/Pages/HTTPBlocked.html
++++ b/ios/sumo-ios/Sources/Sumo/Assets/InterstitialPages/Pages/HTTPBlocked.html
+@@ -19,9 +19,6 @@
+       <h1>%blocked_title%</h1>
+       <p class="description">
+         %blocked_description%
+-        <a href="https://support.brave.app/hc/en-us/articles/15513090104717-Strict-HTTPS-Upgrade-Mode-in-Sumo-Browser" target="_blank" rel="noopener">
+-          %learn_more%
+-        </a>
+       </p>
+       <div class="actions">
+         <button id="proceed-action" class="main-action">%proceed_action%</button>

@@ -1,0 +1,27 @@
+diff --git a/components/ai_chat/core/common/buildflags/BUILD.gn b/components/ai_chat/core/common/buildflags/BUILD.gn
+index 5620d71fdaeaf87ede61a27b89ebb4a15b7aba4e..e4fd952cc55c7da4a5feba27b7d74a444b085908 100644
+--- a/components/ai_chat/core/common/buildflags/BUILD.gn
++++ b/components/ai_chat/core/common/buildflags/BUILD.gn
+@@ -6,7 +6,6 @@
+ # TODO(https://github.com/brave/brave-browser/issues/48186): Move to root of
+ # component.
+ 
+-import("//brave/components/brave_origin/buildflags/buildflags.gni")
+ import("//build/buildflag_header.gni")
+ import("buildflags.gni")
+ 
+@@ -14,12 +13,8 @@ declare_args() {
+   service_key_aichat = ""
+ }
+ 
+-if (is_official_build) {
+-  # Not needed for Brave Origin builds, which ship with AI Chat disabled
+-  # (enable_ai_chat = !is_brave_origin_branded).
+-  if (!is_brave_origin_branded) {
+-    assert(service_key_aichat != "")
+-  }
++if (is_official_build && enable_ai_chat) {
++  assert(service_key_aichat != "")
+ }
+ 
+ buildflag_header("buildflags") {

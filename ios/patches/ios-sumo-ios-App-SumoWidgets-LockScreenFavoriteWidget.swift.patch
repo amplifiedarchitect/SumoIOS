@@ -1,0 +1,26 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/LockScreenFavoriteWidget.swift b/ios/sumo-ios/App/SumoWidgets/LockScreenFavoriteWidget.swift
+index cdff36b88ee12b77cc8ebfd908c1afda86f36fab..28c5c0496e5eec9ea4640821ed92a356b7823336 100644
+--- a/ios/sumo-ios/App/SumoWidgets/LockScreenFavoriteWidget.swift
++++ b/ios/sumo-ios/App/SumoWidgets/LockScreenFavoriteWidget.swift
+@@ -116,9 +116,7 @@ private struct LockScreenFavoriteView: View {
+         .widgetLabel(fav.title ?? "")
+         .widgetURL(fav.url)
+       } else {
+-        Image(sumoSystemName: "leo.sumo.icon-monochrome")
+-          .imageScale(.large)
+-          .font(.system(size: 24))
++        Image("sumo-silhouette")
+           .foregroundColor(Color.black)
+           .frame(maxWidth: .infinity, maxHeight: .infinity)
+           .background(
+@@ -141,8 +139,8 @@ struct LockScreenFavoriteViewWidget_Previews: PreviewProvider {
+         entry: .init(
+           date: .now,
+           favorite: .init(
+-            url: URL(string: "https://brave.com")!,
+-            title: "Sumo",
++            url: URL(string: "https://example.com")!,
++            title: "Example",
+             favicon: .init(
+               image: nil,
+               isMonogramImage: false,

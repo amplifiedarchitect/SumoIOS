@@ -1,0 +1,314 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchEngines.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchEngines.swift
+index c3bfdcedc736ba32ff3de2142329197a248b894c..0730f90825deff8f6940f4a8f2fc6782377a7bf4 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchEngines.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchEngines.swift
+@@ -4,7 +4,6 @@
+ 
+ import SumoShared
+ import Foundation
+-import Growth
+ import Preferences
+ import Shared
+ import UIKit
+@@ -53,39 +52,12 @@ enum DefaultEngineType: String {
+ /// The search engines are backed by a write-through cache into a ProfilePrefs instance.  This class
+ /// is not thread-safe -- you should only access it on a single thread (usually, the main thread)!
+ public class SearchEngines {
+-  private let initialSearchEngines: InitialSearchEngines
+   private let locale: Locale
+ 
+-  public var isSumoSearchDefaultRegion: Bool {
+-    return initialSearchEngines.isSumoSearchDefaultRegion
+-  }
+-
+   public init(locale: Locale = .current) {
+-    initialSearchEngines = InitialSearchEngines(locale: locale)
+-
+     self.locale = locale
+   }
+ 
+-  public func searchEngineSetup() {
+-    let engine = initialSearchEngines.defaultSearchEngine
+-    setInitialDefaultEngine(engine.legacyName ?? engine.rawValue)
+-  }
+-
+-  public func updateYahooJPOrderIfNeeded() {
+-    guard let region = locale.region?.identifier,
+-      initialSearchEngines.yahooJapanEnabledRegions.contains(region),
+-      DefaultEngineType.standard.option.value
+-        != InitialSearchEngines.SearchEngineID.yahoojp.rawValue
+-    else { return }
+-    // Move Yahoo! JP to the second position (after the DSE)
+-    if let oldIndex = orderedEngines.firstIndex(where: {
+-      $0.engineID == InitialSearchEngines.SearchEngineID.yahoojp.rawValue
+-    }) {
+-      let yahooJP = orderedEngines.remove(at: oldIndex)
+-      orderedEngines.insert(yahooJP, at: 1)
+-    }
+-  }
+-
+   private var loadingStream: AsyncStream<Void>?
+ 
+   public func loadSearchEngines() async {
+@@ -94,13 +66,7 @@ public class SearchEngines {
+ 
+     await loadCustomEngines()
+     orderedEngines = await getOrderedEngines()
+-    migrateQuickSearchIfNeeded(engines: orderedEngines)
+     loading.continuation.yield()
+-
+-    recordSearchEngineP3A()
+-    if let defaultEngine = defaultEngine(forType: .standard) {
+-      recordSearchEngineChangedP3A(from: defaultEngine)
+-    }
+   }
+ 
+   /// Waits until a previous call to `loadSearchEngines` completes
+@@ -114,28 +80,6 @@ public class SearchEngines {
+     }
+   }
+ 
+-  /// Update DSE to Yahoo! JAPAN for Japan region if user's DSE is google for standard tabs
+-  public func updateDSEToYahooJPIfNeeded() {
+-    // match conditions:
+-    // 1. in Japan region
+-    // 2. DSE is google for standard tab
+-    // 3. user has never picked a DSE for standard tab since version 1.77
+-    guard let region = locale.region?.identifier,
+-      initialSearchEngines.yahooJapanEnabledRegions.contains(region),
+-      let dseStandard = defaultEngine(forType: .standard),
+-      dseStandard.engineID == InitialSearchEngines.SearchEngineID.google.rawValue,
+-      Preferences.Search.userPickedDSEName.value == nil
+-    else { return }
+-    DefaultEngineType.standard.option.value = InitialSearchEngines.SearchEngineID.yahoojp.rawValue
+-    // Make sure Yahoo! JAPAN is at the first position of the list
+-    if let oldIndex = orderedEngines.firstIndex(where: {
+-      $0.engineID == InitialSearchEngines.SearchEngineID.yahoojp.rawValue
+-    }) {
+-      let yahooJP = orderedEngines.remove(at: oldIndex)
+-      orderedEngines.insert(yahooJP, at: 0)
+-    }
+-  }
+-
+   /// If no engine type is specified this method returns search engine for regular browsing.
+   func defaultEngine(forType engineType: DefaultEngineType) -> OpenSearchEngine? {
+     if let name = engineType.option.value,
+@@ -157,38 +101,22 @@ public class SearchEngines {
+   /// Initialize default engine and set order of remaining search engines.
+   /// Call this method only at initialization(app launch or onboarding).
+   /// For updating search engines use `updateDefaultEngine()` method.
+-  func setInitialDefaultEngine(_ engine: String) {
+-    // update engine
++  public func setInitialDefaultEngine() {
++    let engine = InitialSearchEngines.defaultEngine.rawValue
+     DefaultEngineType.standard.option.value = engine
+-    // set Brave Search as the DSE for private mode
+-    DefaultEngineType.privateMode.option.value =
+-      InitialSearchEngines.SearchEngineID.braveSearch.rawValue
++    DefaultEngineType.privateMode.option.value = engine
+ 
+-    let priorityEngine = initialSearchEngines.priorityEngine?.rawValue
+     let defEngine = defaultEngine(forType: .standard)
+-
+-    // Sort engines, priority engine at first place
+-    var newlyOrderedEngines =
+-      orderedEngines
+-      .filter { engine in engine.shortName != defEngine?.shortName }
+-      .sorted { e1, e2 in e1.shortName < e2.shortName }
+-      .sorted { e, _ in e.engineID == priorityEngine }
+-
+-    if let defEngine {
+-      newlyOrderedEngines.insert(defEngine, at: 0)
+-    }
+-    orderedEngines = newlyOrderedEngines
++    orderedEngines =
++      [defEngine].compactMap { $0 }
++      + orderedEngines
++      .filter { $0.shortName != defEngine?.shortName }
++      .sorted { $0.shortName < $1.shortName }
+   }
+ 
+   /// Updates selected default engine, order of remaining search engines remains intact.
+   func updateDefaultEngine(_ engine: String, forType type: DefaultEngineType) {
+-    let originalEngine = defaultEngine(forType: type)
+     type.option.value = engine
+-    if type == .standard {
+-      Preferences.Search.userPickedDSEName.value = engine
+-    } else {
+-      Preferences.Search.userPickedPrivateDSEName.value = engine
+-    }
+ 
+     // The default engine is always enabled.
+     guard let newDefaultEngine = defaultEngine(forType: type) else {
+@@ -212,13 +140,6 @@ public class SearchEngines {
+       newlyOrderedEngines.insert(newDefaultEngine, at: 0)
+       orderedEngines = newlyOrderedEngines
+     }
+-
+-    if type == .standard {
+-      recordSearchEngineP3A()
+-      if let originalEngine {
+-        recordSearchEngineChangedP3A(from: originalEngine)
+-      }
+-    }
+   }
+ 
+   func isEngineDefault(_ engine: OpenSearchEngine, type: DefaultEngineType) -> Bool {
+@@ -399,8 +320,6 @@ public class SearchEngines {
+   /// Get all bundled (not custom) search engines, with the default search engine first,
+   /// but the others in no particular order.
+   @concurrent class func getUnorderedBundledEngines(
+-    for selectedEngines: [String] = [],
+-    isOnboarding: Bool,
+     locale: Locale
+   ) async -> [OpenSearchEngine] {
+     let parser = OpenSearchParser(pluginMode: true)
+@@ -411,10 +330,8 @@ public class SearchEngines {
+       return []
+     }
+ 
+-    let se = InitialSearchEngines(locale: locale)
+-    let engines = isOnboarding ? se.onboardingEngines : se.engines
+-    let engineIdentifiers: [(id: String, reference: String?)] = engines.map {
+-      (id: ($0.customId ?? $0.id.rawValue).lowercased(), reference: $0.reference)
++    let engineIdentifiers = InitialSearchEngines(locale: locale).engines.map {
++      (id: $0.rawValue, reference: $0.openSearchReference)
+     }
+     assert(!engineIdentifiers.isEmpty, "No search engines")
+ 
+@@ -430,13 +347,8 @@ public class SearchEngines {
+ 
+   /// Get all known search engines, possibly as ordered by the user.
+   fileprivate func getOrderedEngines() async -> [OpenSearchEngine] {
+-    let selectedSearchEngines = [
+-      Preferences.Search.defaultEngineName, Preferences.Search.defaultPrivateEngineName,
+-    ].compactMap { $0.value }
+     let unorderedEngines =
+       await SearchEngines.getUnorderedBundledEngines(
+-        for: selectedSearchEngines,
+-        isOnboarding: false,
+         locale: locale
+       ) + customEngines
+ 
+@@ -466,121 +378,4 @@ public class SearchEngines {
+       return index1! < index2!
+     }
+   }
+-
+-  // MARK: - P3A
+-
+-  private enum P3ASearchEngineID: Int, CaseIterable, Codable {
+-    case other = 0
+-    case google = 1
+-    case duckduckgo = 2
+-    case startpage = 3
+-    case bing = 4
+-    case qwant = 5
+-    case yandex = 6
+-    case ecosia = 7
+-    case braveSearch = 8
+-    case naver = 9
+-    case daum = 10
+-    case yahoojp = 11
+-
+-    init(engine: OpenSearchEngine) {
+-      guard
+-        let defaultEngineID = InitialSearchEngines.SearchEngineID.allCases.first(where: {
+-          $0.openSearchReference == engine.referenceURL
+-        })
+-      else {
+-        self = .other
+-        return
+-      }
+-      switch defaultEngineID {
+-      case .google: self = .google
+-      case .duckduckgo: self = .duckduckgo
+-      case .startpage: self = .startpage
+-      case .bing: self = .bing
+-      case .qwant: self = .qwant
+-      case .yandex: self = .yandex
+-      case .ecosia: self = .ecosia
+-      case .braveSearch: self = .braveSearch
+-      case .naver: self = .naver
+-      case .daum: self = .daum
+-      case .yahoojp: self = .yahoojp
+-      }
+-    }
+-  }
+-
+-  private func recordSearchEngineP3A() {
+-    guard let engine = defaultEngine(forType: .standard) else {
+-      return
+-    }
+-    let answer = P3ASearchEngineID(engine: engine)
+-    // Q20 Which is your currently selected search engine
+-    UmaHistogramEnumeration("Sumo.Search.DefaultEngine.4", sample: answer)
+-  }
+-
+-  private func recordSearchEngineChangedP3A(from previousEngine: OpenSearchEngine) {
+-    guard let engine = defaultEngine(forType: .standard) else {
+-      return
+-    }
+-    enum Answer: Int, CaseIterable {
+-      case noChange = 0
+-      case sumoToGoogle = 1
+-      case sumoToDuckDuckGo = 2
+-      case sumoToOther = 3
+-      case googleToSumo = 4
+-      case duckDuckGoToSumo = 5
+-      case otherToSumo = 6
+-      case otherToOther = 7
+-    }
+-    struct Change: Codable {
+-      var from: P3ASearchEngineID
+-      var to: P3ASearchEngineID
+-    }
+-    let from: P3ASearchEngineID = .init(engine: previousEngine)
+-    let to: P3ASearchEngineID = .init(engine: engine)
+-
+-    var storage = P3ATimedStorage<Change>(name: "search-engine-change", lifetimeInDays: 7)
+-    if from != to {
+-      storage.append(value: .init(from: from, to: to))
+-    }
+-
+-    let answer: Answer = {
+-      guard let firstEngineSwitch = storage.records.first?.value.from, firstEngineSwitch != to
+-      else {
+-        return .noChange
+-      }
+-      switch (firstEngineSwitch, to) {
+-      case (.braveSearch, .google): return .sumoToGoogle
+-      case (.braveSearch, .duckduckgo): return .sumoToDuckDuckGo
+-      case (.braveSearch, _): return .sumoToOther
+-      case (.google, .braveSearch): return .googleToSumo
+-      case (.duckduckgo, .braveSearch): return .duckDuckGoToSumo
+-      case (_, .braveSearch): return .otherToSumo
+-      default: return .otherToOther
+-      }
+-    }()
+-    UmaHistogramEnumeration("Sumo.Search.SwitchEngine", sample: answer)
+-  }
+-
+-  func migrateQuickSearchIfNeeded(engines: [OpenSearchEngine]) {
+-    guard Preferences.Search.quickSearchOrder.value == nil,
+-      !engines.isEmpty
+-    else { return }
+-
+-    var idsByShortName: [String: QuickSearchItemID] = [:]
+-    for engine in engines {
+-      guard idsByShortName[engine.shortName] == nil else {
+-        Logger.module.warning("Duplicate search engine shortName during quick search migration")
+-        continue
+-      }
+-      idsByShortName[engine.shortName] = QuickSearchItemID(engine: engine)
+-    }
+-
+-    let legacyOrder = Preferences.Search.orderedEngines.value ?? engines.map(\.shortName)
+-    Preferences.Search.quickSearchOrder.value =
+-      legacyOrder.compactMap { idsByShortName[$0]?.rawValue }
+-
+-    Preferences.Search.quickSearchDisabled.value =
+-      (Preferences.Search.disabledEngines.value ?? [])
+-      .compactMap { idsByShortName[$0]?.rawValue }
+-  }
+ }

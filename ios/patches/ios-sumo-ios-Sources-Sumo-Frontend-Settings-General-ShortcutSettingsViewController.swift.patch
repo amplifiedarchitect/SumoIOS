@@ -1,0 +1,88 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/ShortcutSettingsViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/ShortcutSettingsViewController.swift
+index 5a16c75c870b9270cc525ae93ab35c01262238a4..7467af67e6126ce68737912774cc2b73d0ae5ca1 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/ShortcutSettingsViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/ShortcutSettingsViewController.swift
+@@ -6,7 +6,6 @@
+ import SumoShared
+ import SumoStrings
+ import IntentsUI
+-import OrderedCollections
+ import SwiftUI
+ 
+ struct ShortcutSettingsView: View {
+@@ -27,27 +26,9 @@ struct ShortcutSettingsView: View {
+   @State private var shortcutSheet: ShortcutSheet?
+   @State private var isOpenSettingsAlertPresented: Bool = false
+ 
+-  var isPlaylistAvailable: Bool
+-  var isSumoVPNAvailable: Bool
+-  var isSumoNewsAvailable: Bool
+-
+-  private var activityTypes: [ActivityType] {
+-    var types = OrderedSet(ActivityType.allCases)
+-    if !isPlaylistAvailable {
+-      types.remove(.openPlayList)
+-    }
+-    if !isSumoVPNAvailable {
+-      types.remove(.enableSumoVPN)
+-    }
+-    if !isSumoNewsAvailable {
+-      types.remove(.openSumoNews)
+-    }
+-    return Array(types)
+-  }
+-
+   var body: some View {
+     Form {
+-      ForEach(activityTypes, id: \.identifier) { activityType in
++      ForEach(ActivityType.allCases, id: \.identifier) { activityType in
+         Section {
+           Button {
+             Task { @MainActor in
+@@ -115,18 +96,8 @@ struct ShortcutSettingsView: View {
+ }
+ 
+ class ShortcutSettingsViewController: UIHostingController<ShortcutSettingsView> {
+-  init(
+-    isPlaylistAvailable: Bool,
+-    isSumoVPNAvailable: Bool,
+-    isSumoNewsAvailable: Bool,
+-  ) {
+-    super.init(
+-      rootView: ShortcutSettingsView(
+-        isPlaylistAvailable: isPlaylistAvailable,
+-        isSumoVPNAvailable: isSumoVPNAvailable,
+-        isSumoNewsAvailable: isSumoNewsAvailable
+-      )
+-    )
++  init() {
++    super.init(rootView: ShortcutSettingsView())
+   }
+ 
+   @available(*, unavailable)
+@@ -153,12 +124,6 @@ extension ActivityType {
+       return Strings.Shortcuts.shortcutSettingsOpenHistoryListTitle
+     case .clearBrowsingHistory:
+       return Strings.Shortcuts.shortcutSettingsClearBrowserHistoryTitle
+-    case .enableSumoVPN:
+-      return Strings.Shortcuts.shortcutSettingsEnableVPNTitle
+-    case .openSumoNews:
+-      return Strings.Shortcuts.shortcutSettingsOpenSumoNewsTitle
+-    case .openPlayList:
+-      return Strings.Shortcuts.shortcutSettingsOpenPlaylistTitle
+     case .openSyncedTabs:
+       return Strings.Shortcuts.shortcutSettingsOpenSyncedTabsTitle
+     }
+@@ -176,12 +141,6 @@ extension ActivityType {
+       return Strings.Shortcuts.shortcutSettingsOpenHistoryListDescription
+     case .clearBrowsingHistory:
+       return Strings.Shortcuts.shortcutSettingsClearBrowserHistoryDescription
+-    case .enableSumoVPN:
+-      return Strings.Shortcuts.shortcutSettingsEnableVPNDescription
+-    case .openSumoNews:
+-      return Strings.Shortcuts.shortcutSettingsOpenSumoNewsDescription
+-    case .openPlayList:
+-      return Strings.Shortcuts.shortcutSettingsOpenPlaylistDescription
+     case .openSyncedTabs:
+       return Strings.Shortcuts.shortcutSettingsOpenSyncedTabsDescription
+     }

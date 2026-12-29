@@ -1,0 +1,12 @@
+diff --git a/ios/browser/saved_tab_groups/features.mm b/ios/browser/saved_tab_groups/features.mm
+index 95452dc8c230fc0febab6f39e73e6adb5ac0ae15..e1fcc6b3e3ecdd1042e70b0862b28d16868874e6 100644
+--- a/ios/browser/saved_tab_groups/features.mm
++++ b/ios/browser/saved_tab_groups/features.mm
+@@ -8,6 +8,6 @@
+ namespace brave::features {
+ 
+ // Whether or not tabs can be organized into groups in the tab tray.
+-BASE_FEATURE(kTabGroupsEnabled, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_FEATURE(kTabGroupsEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ }  // namespace brave::features

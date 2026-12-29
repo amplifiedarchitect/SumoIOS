@@ -1,0 +1,128 @@
+diff --git a/ios/browser/web/sumo_web_client.mm b/ios/browser/web/sumo_web_client.mm
+index 15f06848c2ea5cb6d9966c47d2730c16af7d5096..3ecae5b282320e227fe259cb80fd29929dadd783 100644
+--- a/ios/browser/web/sumo_web_client.mm
++++ b/ios/browser/web/sumo_web_client.mm
+@@ -14,16 +14,10 @@
+ #include "base/notimplemented.h"
+ #include "base/strings/sys_string_conversions.h"
+ #include "brave/components/brave_shields/core/common/features.h"
+-#include "brave/components/brave_talk/buildflags/buildflags.h"
+-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+ #include "brave/components/constants/url_constants.h"
+ #include "brave/components/global_privacy_control/pref_names.h"
+-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
+ #include "brave/ios/browser/api/profile/profile_bridge_impl.h"
+ #include "brave/ios/browser/api/web_view/sumo_web_view_internal.h"
+-#include "brave/ios/browser/brave_ads/ads_media_reporting_javascript_feature.h"
+-#include "brave/ios/browser/brave_search/sumo_search_ad_results_javascript_feature.h"
+-#include "brave/ios/browser/brave_search/sumo_search_make_default_javascript_feature.h"
+ #include "brave/ios/browser/brave_shields/cookie_control_javascript_feature.h"
+ #include "brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_javascript_feature.h"
+ #include "brave/ios/browser/brave_shields/element_picker/element_picker_javascript_feature.h"
+@@ -32,9 +26,6 @@
+ #include "brave/ios/browser/brave_shields/request_blocking/request_blocking_javascript_feature.h"
+ #include "brave/ios/browser/brave_shields/scriptlets/scriptlets_javascript_feature.h"
+ #include "brave/ios/browser/global_privacy_control/gpc_javascript_feature.h"
+-#include "brave/ios/browser/playlist/playlist_compatibility_javascript_feature.h"
+-#include "brave/ios/browser/playlist/playlist_javascript_feature.h"
+-#include "brave/ios/browser/skus/skus_javascript_feature.h"
+ #include "brave/ios/browser/ui/web_view/features.h"
+ #include "brave/ios/browser/web/sumo_web_main_parts.h"
+ #include "brave/ios/browser/web/de_amp/de_amp_javascript_feature.h"
+@@ -42,11 +33,9 @@
+ #include "brave/ios/browser/web/fullscreen/fullscreen_helper_javascript_feature.h"
+ #include "brave/ios/browser/web/logins/logins_javascript_feature.h"
+ #include "brave/ios/browser/web/media/media_backgrounding_javascript_feature.h"
+-#include "brave/ios/browser/web/navigator/sumo_navigator_javascript_feature.h"
+ #include "brave/ios/browser/web/night_mode/night_mode_javascript_feature.h"
+ #include "brave/ios/browser/web/page_metadata/page_metadata_javascript_feature.h"
+ #include "brave/ios/browser/web/reader_mode/reader_mode_javascript_feature.h"
+-#include "brave/ios/browser/web/text_content_distiller/text_content_distiller_javascript_feature.h"
+ #include "brave/ios/browser/youtube/youtube_quality_javascript_feature.h"
+ #include "brave/ios/web/js_messaging/safe_builtins_javascript_feature.h"
+ #include "components/autofill/ios/browser/autofill_java_script_feature.h"
+@@ -55,7 +44,6 @@
+ #include "components/language/ios/browser/language_detection_java_script_feature.h"
+ #include "components/password_manager/ios/password_manager_java_script_feature.h"
+ #include "components/prefs/pref_service.h"
+-#import "components/translate/ios/browser/translate_java_script_feature.h"
+ #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
+ #include "ios/chrome/browser/shared/model/url/chrome_url_constants.h"
+ #include "ios/chrome/browser/web/model/chrome_web_client.h"
+@@ -75,19 +63,6 @@
+ #import "net/base/apple/url_conversions.h"
+ #include "url/gurl.h"
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-#include "brave/ios/browser/brave_talk/sumo_talk_launcher_javascript_feature.h"
+-#endif
+-
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-#include "brave/components/playlist/core/common/features.h"
+-#endif
+-
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-#include "brave/ios/browser/brave_wallet/cardano_provider_javascript_feature.h"
+-#include "brave/ios/browser/brave_wallet/ethereum_provider_javascript_feature.h"
+-#endif
+-
+ BraveWebClient::BraveWebClient() {}
+ 
+ BraveWebClient::~BraveWebClient() {}
+@@ -155,23 +130,13 @@ std::vector<web::JavaScriptFeature*> BraveWebClient::GetJavaScriptFeatures(
+     features.push_back(print_feature.get());
+     features.push_back(
+         language::LanguageDetectionJavaScriptFeature::GetInstance());
+-    features.push_back(translate::TranslateJavaScriptFeature::GetInstance());
+ 
+     // The base safe builtins should be added before other Sumo JS features
+     features.push_back(SafeBuiltinsJavaScriptFeature::GetInstance());
+ 
+     // Add Sumo iOS ported JavaScriptFeatures based on their original
+     // counterpart in //sumo-ios
+-    features.push_back(
+-        brave_ads::AdsMediaReportingJavaScriptFeature::GetInstance());
+-    features.push_back(TextContentDistillerJavaScriptFeature::GetInstance());
+-    features.push_back(SumoNavigatorJavaScriptFeature::GetInstance());
+     features.push_back(brave_shields::FarblingJavaScriptFeature::GetInstance());
+-    features.push_back(BraveSearchAdResultsJavaScriptFeature::GetInstance());
+-    features.push_back(BraveSearchMakeDefaultJavaScriptFeature::GetInstance());
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-    features.push_back(SumoTalkLauncherJavaScriptFeature::GetInstance());
+-#endif
+     features.push_back(
+         CookieControlJavaScriptFeature::FromBrowserState(browser_state));
+     features.push_back(DeAmpJavaScriptFeature::GetInstance());
+@@ -190,16 +155,7 @@ std::vector<web::JavaScriptFeature*> BraveWebClient::GetJavaScriptFeatures(
+         MediaBackgroundingJavaScriptFeature::FromBrowserState(browser_state));
+     features.push_back(NightModeJavaScriptFeature::GetInstance());
+     features.push_back(PageMetadataJavaScriptFeature::GetInstance());
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-    if (base::FeatureList::IsEnabled(playlist::features::kPlaylist)) {
+-      features.push_back(playlist::PlaylistJavaScriptFeature::GetInstance());
+-      features.push_back(
+-          playlist::PlaylistCompatibilityJavaScriptFeature::GetInstance());
+-    }
+-#endif
+     features.push_back(brave::ReaderModeJavaScriptFeature::GetInstance());
+-    features.push_back(
+-        skus::SkusJavaScriptFeature::FromBrowserState(browser_state));
+     features.push_back(youtube::YouTubeQualityJavaScriptFeature::GetInstance());
+     features.push_back(CosmeticFilteringJavaScriptFeature::GetInstance());
+     features.push_back(ScriptletsJavaScriptFeature::GetInstance());
+@@ -213,15 +169,6 @@ std::vector<web::JavaScriptFeature*> BraveWebClient::GetJavaScriptFeatures(
+       features.push_back(LoginsJavaScriptFeature::GetInstance());
+     }
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-    features.push_back(
+-        brave_wallet::EthereumProviderJavaScriptFeature::FromBrowserState(
+-            browser_state));
+-    features.push_back(
+-        brave_wallet::CardanoProviderJavaScriptFeature::FromBrowserState(
+-            browser_state));
+-#endif
+-
+     // Some privacy related features need to be injected in a specific order
+     // as they may override similar JavaScript APIs
+     features.push_back(RequestBlockingJavaScriptFeature::GetInstance());

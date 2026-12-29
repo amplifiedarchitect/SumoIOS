@@ -1,0 +1,16 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/SumoWidgets.entitlements b/ios/sumo-ios/App/SumoWidgets/SumoWidgets.entitlements
+index 852fa1a4728ae4789e3bca55dd07caef3b41f2a5..4517bd70d773c98cd8d35ec1f8160d6b8d1fc9d0 100644
+--- a/ios/sumo-ios/App/SumoWidgets/SumoWidgets.entitlements
++++ b/ios/sumo-ios/App/SumoWidgets/SumoWidgets.entitlements
+@@ -2,7 +2,9 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
+-	<key>com.apple.security.app-sandbox</key>
+-	<true/>
++	<key>com.apple.security.application-groups</key>
++	<array>
++		<string>$(SUMO_GROUP_ID)</string>
++	</array>
+ </dict>
+ </plist>

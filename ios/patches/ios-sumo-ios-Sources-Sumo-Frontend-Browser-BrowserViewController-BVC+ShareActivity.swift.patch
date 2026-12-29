@@ -1,0 +1,30 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ShareActivity.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ShareActivity.swift
+index 45a9c06a5cadce69de5a99b6b2ab751b22ef201a..9e1ada832e584c8a695e907f83980e8ba9d6682b 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ShareActivity.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ShareActivity.swift
+@@ -4,7 +4,6 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import SumoNews
+ import Web
+ 
+ extension BrowserViewController {
+@@ -19,8 +18,6 @@ extension BrowserViewController {
+       tab: tab,
+       syncAPI: profileController.syncAPI,
+       sendTabAPI: profileController.sendTabAPI,
+-      feedDataSource: feedDataSource,
+-      isSumoNewsAvailable: profileController.profile.prefs.isSumoNewsAvailable,
+       source: source,
+       callbacks: .init(
+         onToggleReaderMode: { [weak tab] in
+@@ -33,7 +30,7 @@ extension BrowserViewController {
+           self.addCustomSearchEngineForFocusedElement()
+         },
+         onDisplayCertificate: { [weak self] in self?.displayPageCertificateInfo() },
+-        onShowSubmitReport: { [weak self] url in self?.showSubmitReportView(for: url) },
++        onShowSubmitReport: { [weak self] url in self?.reportBrokenSite(url) },
+         onCleanUp: { [weak self] in
+           onDismiss?()
+           self?.showQueuedAlertIfAvailable()

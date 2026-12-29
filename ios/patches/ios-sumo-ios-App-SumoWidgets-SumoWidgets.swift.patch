@@ -1,0 +1,19 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/SumoWidgets.swift b/ios/sumo-ios/App/SumoWidgets/SumoWidgets.swift
+index 4f74996e4a201b3e380ac97899af36a3e12fd890..bfa7ccb27dbf6739aa1ce4e8c01f00b802ae3ba4 100644
+--- a/ios/sumo-ios/App/SumoWidgets/SumoWidgets.swift
++++ b/ios/sumo-ios/App/SumoWidgets/SumoWidgets.swift
+@@ -11,14 +11,10 @@ struct SumoWidgets: WidgetBundle {
+   var body: some Widget {
+     ShortcutsWidget()
+     FavoritesWidget()
+-    TopNewsWidget()
+-    TopNewsListWidget()
+     SingleStatWidget()
+     StatsWidget()
+     LockScreenShortcutWidget()
+     LockScreenFavoriteWidget()
+-    BraveSearchControlWidget()
+-    AskSumoControlWidget()
+     ShortcutControlWidget()
+   }
+ }

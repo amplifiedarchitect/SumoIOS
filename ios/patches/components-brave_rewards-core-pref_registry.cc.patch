@@ -1,0 +1,14 @@
+diff --git a/components/brave_rewards/core/pref_registry.cc b/components/brave_rewards/core/pref_registry.cc
+index 3fe7f71bd9a3b939309756a39d403dd7ed0006b7..aacffd9f980c6958409febb951d5669306615cd5 100644
+--- a/components/brave_rewards/core/pref_registry.cc
++++ b/components/brave_rewards/core/pref_registry.cc
+@@ -59,7 +59,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterStringPref(prefs::kWalletBitflyer, "");
+   registry->RegisterStringPref(prefs::kWalletZebPay, "");
+   registry->RegisterStringPref(prefs::kWalletSolana, "");
+-  registry->RegisterBooleanPref(prefs::kDisabledByPolicy, false);
++  // Sumo: Rewards is off (and with it notification ads).
++  registry->RegisterBooleanPref(prefs::kDisabledByPolicy, true);
+   registry->RegisterIntegerPref(prefs::kWalletCreationEnvironment, -1);
+   registry->RegisterIntegerPref(prefs::kTosVersion, 0);
+   registry->RegisterListPref(prefs::kRewardsPageViewCount);

@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Handlers/HTTPBlockedHandler.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Handlers/HTTPBlockedHandler.swift
+index 6bd62d7136efbdce1c686b1e2650052c369250a5..d1b5117406283516e4a478231fabefd2f86d477b 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Handlers/HTTPBlockedHandler.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Handlers/HTTPBlockedHandler.swift
+@@ -52,10 +52,6 @@ public class HTTPBlockedHandler: InternalSchemeResponse {
+         of: "%blocked_description%",
+         with: Strings.Shields.httpBlockedDescription
+       )
+-      .replacingOccurrences(
+-        of: "%learn_more%",
+-        with: Strings.learnMore
+-      )
+       .replacingOccurrences(
+         of: "%proceed_action%",
+         with: Strings.Shields.domainBlockedProceedAction

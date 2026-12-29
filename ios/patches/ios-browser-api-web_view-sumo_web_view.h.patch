@@ -1,0 +1,131 @@
+diff --git a/ios/browser/api/web_view/sumo_web_view.h b/ios/browser/api/web_view/sumo_web_view.h
+index 47031ce2f239b6f9d4c7a8c3972884e58a22a48b..9dbe2767196d9b64324bf0a8a687685b601b6e02 100644
+--- a/ios/browser/api/web_view/sumo_web_view.h
++++ b/ios/browser/api/web_view/sumo_web_view.h
+@@ -11,9 +11,7 @@
+ #import <WebKit/WebKit.h>
+ 
+ #if __swift__
+-#import "brave_account.mojom.objc.h"
+ #else
+-#include "brave/components/brave_account/mojom/brave_account.mojom.objc.h"
+ #endif
+ 
+ #import "cwv_export.h"               // NOLINT
+@@ -27,22 +25,14 @@
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+-@protocol AIChatUIHandlerBridge;
+-@protocol SumoAccountScreenOpenerBridge;
+-@protocol WalletPageHandlerBridge;
+-@protocol AIChatAssociatedContentPageFetcher;
+ @protocol ProfileBridge;
+ @protocol LoginsTabHelperBridge;
+-@protocol SumoTalkTabHelperBridge;
+-@protocol BraveSearchMakeDefaultTabHelperBridge;
+-@protocol PlaylistTabHelperBridge;
+ @protocol ProtectionStatsTabHelperBridge;
+ @protocol PrintHandler;
+ @protocol RequestBlockingTabHelperBridge;
+ @protocol CosmeticFilteringTabHelperBridge;
+ @protocol ElementPickerTabHelperBridge;
+ @protocol ScriptletsTabHelperBridge;
+-@protocol BraveWalletProviderDelegate;
+ 
+ typedef void (^ResetConfigurationCallback)(id<ProfileBridge>,
+                                            WKWebViewConfiguration*);
+@@ -176,43 +166,6 @@ CWV_EXPORT
+ - (void)notifyTabDidStopPlayingMedia:(NSInteger)playerId;
+ @end
+ 
+-CWV_EXPORT
+-@interface SumoWebView (AIChatWebUI)
+-/// A bridge for handling Leo AI WebUI page actions
+-@property(nonatomic, weak, nullable)
+-    id<AIChatUIHandlerBridge, AIChatAssociatedContentPageFetcher>
+-        aiChatUIHandler;
+-@end
+-
+-CWV_EXPORT
+-@interface SumoWebView (AIChatDistiller)
+-// Fetches the main article text content from the current page and returns it
+-// via completionHandler. Returns an empty string if no article content could
+-// be extracted.
+-- (void)fetchMainArticle:(void (^)(NSString* text))completionHandler;
+-@end
+-
+-CWV_EXPORT
+-@interface SumoWebView (SumoAccountWebUI)
+-/// The dialog mode the Sumo Account WebUI page is served in.
+-/// Set before loading sumo://account; read back by the page through
+-/// `brave_account::mojom::DialogController::GetDialogMode()`.
+-@property(nonatomic) BraveAccountDialogMode sumoAccountDialogMode;
+-/// A bridge for opening the screens the WebUI page asks for.
+-@property(nonatomic, weak, nullable) id<SumoAccountScreenOpenerBridge>
+-    sumoAccountScreenOpener;
+-@end
+-
+-CWV_EXPORT
+-@interface SumoWebView (Wallet)
+-/// A bridge for handling Sumo Wallet WebUI page actions
+-@property(nonatomic, weak, nullable) id<WalletPageHandlerBridge>
+-    walletPageHandler;
+-/// A bridge for handling wallet provider actions
+-@property(nonatomic, weak, nullable) id<BraveWalletProviderDelegate>
+-    walletProviderDelegate;
+-@end
+-
+ CWV_EXPORT
+ @interface SumoWebView (ForcePaste)
+ // Force pastes the contents into the active element in the web view
+@@ -250,27 +203,6 @@ CWV_EXPORT
+                   fontSize:(NSInteger)fontSize;
+ @end
+ 
+-CWV_EXPORT
+-@interface SumoWebView (BraveSearchAdResults)
+-// Fetches search result ad creatives from the current page and returns them
+-// as a JSON string, or nil if none could be retrieved.
+-- (void)fetchSearchAdCreatives:
+-    (void (^)(NSString* _Nullable json))completionHandler;
+-@end
+-
+-CWV_EXPORT
+-@interface SumoWebView (BraveTalk)
+-/// A bridge for handling Sumo Talk tab features
+-- (void)setSumoTalkHelper:(id<SumoTalkTabHelperBridge>)sumoTalkHelper;
+-@end
+-
+-CWV_EXPORT
+-@interface SumoWebView (BraveSearchHelper)
+-/// A bridge for handling Brave Search helper script messages
+-@property(nonatomic, weak, nullable) id<BraveSearchMakeDefaultTabHelperBridge>
+-    braveSearchHelper;
+-@end
+-
+ CWV_EXPORT
+ @interface SumoWebView (ProtectionStats)
+ /// A bridge for handling Shields protection stats script messages
+@@ -284,21 +216,6 @@ CWV_EXPORT
+ - (void)setPrintHandler:(id<PrintHandler>)printHandler;
+ @end
+ 
+-CWV_EXPORT
+-@interface SumoWebView (Playlist)
+-/// A bridge for handling Playlist media detection messages
+-- (void)setPlaylistHelper:(id<PlaylistTabHelperBridge>)playlistHelper;
+-/// Queries the current playback time, in seconds, of the media element tagged
+-/// with `tag`. `completion` receives 0 when no matching element exists.
+-- (void)playlistCurrentTimeForTag:(NSString*)tag
+-                       completion:(void (^)(double currentTime))completion;
+-/// Detects media at the long-pressed `point` and reports it through the
+-/// registered playlist helper.
+-- (void)playlistLongPressedAtPoint:(CGPoint)point;
+-/// Enables playlist compatibility mode for this web view
+-- (void)enablePlaylistCompatibilityMode;
+-@end
+-
+ CWV_EXPORT
+ @interface SumoWebView (RequestBlocking)
+ /// A bridge for Request Blocking javascript feature

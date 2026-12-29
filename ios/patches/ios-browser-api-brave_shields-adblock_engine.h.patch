@@ -1,0 +1,18 @@
+diff --git a/ios/browser/api/brave_shields/adblock_engine.h b/ios/browser/api/brave_shields/adblock_engine.h
+index eb14147f81b2a0b2dad3dbd8d06ac20b5d972e2c..c88e3b02f2dd6c6c2ca90aaa3dcd8bdb311790ab 100644
+--- a/ios/browser/api/brave_shields/adblock_engine.h
++++ b/ios/browser/api/brave_shields/adblock_engine.h
+@@ -114,6 +114,13 @@ OBJC_EXPORT
+     contentBlockerRulesFromFilterSet:(NSString*)filterSet
+                                error:(NSError**)error;
+ 
+++ (NSString*)cosmeticFiltersScript;
++
++/// Returns the globals script (`scriptletGlobals` and `deAmpEnabled`) that some
++/// of uBlock Origin's scriptlet resources rely on. Should be prepended to
++/// injected scriptlets.
+++ (NSString*)scriptletGlobalsScriptWithDeAmpEnabled:(bool)isDeAmpEnabled;
++
+ @end
+ 
+ NS_ASSUME_NONNULL_END

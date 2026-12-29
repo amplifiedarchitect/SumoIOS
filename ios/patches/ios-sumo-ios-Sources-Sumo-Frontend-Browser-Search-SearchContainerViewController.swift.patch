@@ -1,0 +1,22 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchContainerViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchContainerViewController.swift
+index 128c589f0fd5cb9c495a4026179c269a52f26f0b..3cab659f118af5390499802a3c96f68ab9aacc6a 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchContainerViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchContainerViewController.swift
+@@ -52,8 +52,6 @@ class SearchContainerViewController: UIViewController {
+     tileSource: TopSitesTileSource,
+     privateBrowsingManager: PrivateBrowsingManager,
+     speechRecognizer: SpeechRecognizer,
+-    isAIChatAvailable: Bool,
+-    isPlaylistAvailable: Bool,
+     searchDelegate: SearchViewControllerDelegate,
+     delegate: SearchContainerViewControllerDelegate,
+     topSiteAction: @escaping (TopSiteAction) -> Void,
+@@ -64,8 +62,6 @@ class SearchContainerViewController: UIViewController {
+     let searchController = SearchViewController(
+       with: .init(
+         isPrivate: privateBrowsingManager.isPrivateBrowsing,
+-        isAIChatAvailable: isAIChatAvailable,
+-        isPlaylistAvailable: isPlaylistAvailable,
+         searchEngines: searchEngines
+       ),
+       browserColors: privateBrowsingManager.browserColors

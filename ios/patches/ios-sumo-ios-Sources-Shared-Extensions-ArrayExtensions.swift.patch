@@ -1,0 +1,22 @@
+diff --git a/ios/sumo-ios/Sources/Shared/Extensions/ArrayExtensions.swift b/ios/sumo-ios/Sources/Shared/Extensions/ArrayExtensions.swift
+index baba409fd4f17a0277fb017d1658351506f81d36..ab1c51d23d2a7ff261ee4680503620b688b3130d 100644
+--- a/ios/sumo-ios/Sources/Shared/Extensions/ArrayExtensions.swift
++++ b/ios/sumo-ios/Sources/Shared/Extensions/ArrayExtensions.swift
+@@ -6,17 +6,6 @@ import Foundation
+ 
+ extension Array {
+ 
+-  /// Splits an array into smaller arrays.
+-  /// For example `[1, 2, 3 ,4 ,5 ,6].splitEvery(3)`
+-  /// results in `[[1, 2, 3], [4, 5, 6]]`
+-  public func splitEvery(_ n: Int) -> [[Element]] {
+-    if n <= 0 || isEmpty { return [] }
+-    if n >= count { return [self] }
+-
+-    return stride(from: 0, to: self.count, by: n).map {
+-      Array(self[$0..<Swift.min($0 + n, self.count)])
+-    }
+-  }
+ }
+ 
+ extension Collection {

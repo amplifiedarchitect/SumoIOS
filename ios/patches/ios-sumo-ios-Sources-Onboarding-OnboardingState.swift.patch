@@ -1,0 +1,20 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/OnboardingState.swift b/ios/sumo-ios/Sources/Onboarding/OnboardingState.swift
+index 309c09158e15bbcc402689f040bfedad98aea02b..7488f5bac72f037c57c256844bd12468636bbba7 100644
+--- a/ios/sumo-ios/Sources/Onboarding/OnboardingState.swift
++++ b/ios/sumo-ios/Sources/Onboarding/OnboardingState.swift
+@@ -12,15 +12,4 @@ public enum OnboardingState: Int {
+   case unseen
+   /// The user has completed this onboarding.
+   case completed
+-  /// The user has skipped the onboarding.
+-  case skipped
+-}
+-
+-public enum OnboardingProgress: Int {
+-  /// The user has never started any onboarding.
+-  case none
+-  /// The user has seen new Tab Page
+-  case newTabPage
+-  /// The user has completed the rewards onboarding.
+-  case rewards
+ }

@@ -1,0 +1,26 @@
+diff --git a/ios/sumo-ios/Sources/SumoShared/Reachability.swift b/ios/sumo-ios/Sources/SumoShared/Reachability.swift
+index 56b68f7441e4a50ccb65f81f66108d5393a604a4..4f454518fb5df4e8f0e2a79a37e89ee610df824c 100644
+--- a/ios/sumo-ios/Sources/SumoShared/Reachability.swift
++++ b/ios/sumo-ios/Sources/SumoShared/Reachability.swift
+@@ -71,21 +71,6 @@ public class Reachability {
+     )
+ 
+     monitor.pathUpdateHandler = { [weak self] path in
+-      if !AppConstants.isOfficialBuild || Preferences.Debug.developerOptionsEnabled.value {
+-        let interfaces = path.availableInterfaces.map({ String(describing: $0.type) }).joined(
+-          separator: ", "
+-        )
+-
+-        DebugLogger.log(
+-          for: .secureState,
+-          text:
+-            """
+-            Network State Changed: \(String(describing: path.status))
+-            - Reason: \(path.status == .unsatisfied ? String(describing: path.unsatisfiedReason) : "None")
+-            - Available: \(String(interfaces))
+-            """
+-        )
+-      }
+ 
+       let type = ReachabilityType(path: path)
+ 

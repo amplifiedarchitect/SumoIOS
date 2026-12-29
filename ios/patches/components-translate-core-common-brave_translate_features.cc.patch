@@ -1,0 +1,14 @@
+diff --git a/components/translate/core/common/brave_translate_features.cc b/components/translate/core/common/brave_translate_features.cc
+index 4b6f5624161796971a28fd4cd6c73f14d761a80d..84e5150bc284521bfe17b9b6338bd09a2bba6baa 100644
+--- a/components/translate/core/common/brave_translate_features.cc
++++ b/components/translate/core/common/brave_translate_features.cc
+@@ -20,7 +20,8 @@ BASE_FEATURE(kBraveEnableAutoTranslate,
+              base::FeatureState::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ bool IsBraveTranslateGoAvailable() {
+-  return base::FeatureList::IsEnabled(kUseBraveTranslateGo);
++  // Sumo: Brave's translate server (translate.brave.com, a Brave key) is never called.
++  return false;
+ }
+ 
+ bool ShouldUpdateLanguagesList() {

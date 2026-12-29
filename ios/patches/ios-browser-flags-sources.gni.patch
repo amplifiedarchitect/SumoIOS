@@ -1,0 +1,31 @@
+diff --git a/ios/browser/flags/sources.gni b/ios/browser/flags/sources.gni
+index 2f3ff798997fd51274097d7fb3c48bfc71f8cb36..290674b72192b8fd397f07a3a55475996c8d6f62 100644
+--- a/ios/browser/flags/sources.gni
++++ b/ios/browser/flags/sources.gni
+@@ -5,26 +5,12 @@
+ 
+ brave_flags_deps = [
+   "//base",
+-  "//brave/components/ai_chat/core/common",
+-  "//brave/components/brave_ads/core",
+-  "//brave/components/brave_component_updater/browser:public",
+-  "//brave/components/brave_origin:features",
+-  "//brave/components/brave_recap/common",
+-  "//brave/components/brave_rewards/core",
+-  "//brave/components/brave_rewards/core/buildflags",
+   "//brave/components/brave_shields/core/common",
+   "//brave/components/brave_sync:features",
+-  "//brave/components/brave_user_agent/common",
+-  "//brave/components/brave_wallet/common",
+   "//brave/components/de_amp/common",
+   "//brave/components/debounce/core/common",
+-  "//brave/components/playlist/core/common",
+-  "//brave/components/skus/common",
+-  "//brave/ios/browser/brave_wallet",
+   "//brave/ios/browser/saved_tab_groups:features",
+   "//brave/ios/browser/search_engines:features",
+-  "//brave/ios/browser/toolbar:features",
+-  "//brave/ios/browser/ui/quick_view:features",
+   "//brave/ios/browser/ui/web_view:features",
+   "//components/webui/flags",
+   "//net",

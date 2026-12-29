@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/InterstitialPages/InternalSchemeHandler.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/InterstitialPages/InternalSchemeHandler.swift
+index 9805055dfa0c9c63a74055767e424081607f2c97..5b1cb3bbd7cfc355bd0eedaa8314d979c7bedad9 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/InterstitialPages/InternalSchemeHandler.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/InterstitialPages/InternalSchemeHandler.swift
+@@ -53,8 +53,6 @@ public class InternalSchemeHandler: NSObject, WKURLSchemeHandler {
+       // interstitial
+       "/interstitial-style/InterstitialStyles.css": "text/css",
+       "/interstitial-style/BlockedDomain.css": "text/css",
+-      "/interstitial-style/Web3Domain.css": "text/css",
+-      "/interstitial-icon/Info.svg": "image/svg+xml",
+       "/interstitial-icon/warning-triangle-outline.svg": "image/svg+xml",
+ 
+       // readermode

@@ -1,0 +1,464 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Menu.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Menu.swift
+index 1b51989dce9e9a69ab55ed430d8ca8cc560eaf6c..8389d6ca1658e5bcc3dfd611758a7935ee359e2e 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Menu.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Menu.swift
+@@ -7,12 +7,9 @@ import AVKit
+ import SumoCore
+ import SumoShared
+ import SumoUI
+-import SumoVPN
+-import BraveWallet
+ import BrowserMenu
+ import Data
+ import Foundation
+-import PlaylistUI
+ import Preferences
+ import Shared
+ import SwiftUI
+@@ -21,117 +18,24 @@ import os.log
+ 
+ extension BrowserViewController {
+   private var settingsController: SettingsViewController {
+-    let profile = profileController.profile
+-    let keyringService = BraveWallet.KeyringServiceFactory.get(profile: profile)
+-    let walletService = BraveWallet.ServiceFactory.get(profile: profile)
+-    let rpcService = BraveWallet.JsonRpcServiceFactory.get(profile: profile)
+-
+-    var keyringStore: KeyringStore? = walletStore?.keyringStore
+-    if keyringStore == nil {
+-      if let keyringService = keyringService,
+-        let walletService = walletService,
+-        let rpcService = rpcService
+-      {
+-        keyringStore = KeyringStore(
+-          keyringService: keyringService,
+-          walletService: walletService,
+-          rpcService: rpcService
+-        )
+-      }
+-    }
+-
+-    var cryptoStore: CryptoStore? = walletStore?.cryptoStore
+-    if cryptoStore == nil {
+-      cryptoStore = CryptoStore.from(profile: profile)
+-    }
+-
+     let vc = SettingsViewController(
+       profile: self.profile,
+       tabManager: self.tabManager,
+-      feedDataSource: self.feedDataSource,
+-      rewards: self.rewards,
+       windowProtection: self.windowProtection,
+-      p3aUtils: self.sumoCore.p3aUtils,
+       sumoCore: self.profileController,
+-      localState: self.sumoCore.localState,
+-      attributionManager: attributionManager,
+-      keyringStore: keyringStore,
+-      cryptoStore: cryptoStore
++      localState: self.sumoCore.localState
+     )
+     vc.settingsDelegate = self
+     return vc
+   }
+ 
+-  /// Presents Wallet without an origin (ex. from menu)
+-  func presentWallet() {
+-    self.dismiss(animated: true) {
+-      self.tabManager.addTabAndSelect(
+-        URLRequest(url: .webUI.wallet.home),
+-        isPrivate: self.privateBrowsingManager.isPrivateBrowsing
+-      )
+-    }
+-  }
+-
+-  /// Present Native Wallet from a Wallet WebUI Action
+-  func presentNativeWallet(webUIAction: WalletWebUIAction) {
+-    guard let walletStore = self.walletStore ?? newWalletStore() else { return }
+-    walletStore.origin = nil
+-    let presentingContext: PresentingContext = .webUI(action: webUIAction)
+-    let vc = WalletHostingViewController(
+-      walletStore: walletStore,
+-      webImageDownloader: profileController.webImageDownloader,
+-      presentingContext: presentingContext
+-    )
+-    vc.delegate = self
+-    self.dismiss(animated: true) {
+-      self.present(vc, animated: true)
+-    }
+-  }
+-
+-  public func presentPlaylistController() {
+-    if !profileController.profile.prefs.isPlaylistAvailable {
+-      return
+-    }
+-    if PlaylistCoordinator.shared.isPlaylistControllerPresented {
+-      let alert = UIAlertController(
+-        title: Strings.PlayList.playlistAlreadyShowingTitle,
+-        message: Strings.PlayList.playlistAlreadyShowingBody,
+-        preferredStyle: .alert
+-      )
+-      alert.addAction(UIAlertAction(title: Strings.OKString, style: .default))
+-      dismiss(animated: true) {
+-        self.present(alert, animated: true)
+-      }
+-      return
+-    }
+-
+-    // Retrieve the item and offset-time from the current tab's webview.
+-    let tab = self.tabManager.selectedTab
+-    PlaylistCoordinator.shared.getPlaylistController(tab: tab, profile: profileController.profile) {
+-      [weak self] playlistController in
+-      guard let self = self else { return }
+-
+-      PlaylistP3A.recordUsage()
+-
+-      self.dismiss(animated: true) {
+-        PlaylistCoordinator.shared.isPlaylistControllerPresented = true
+-        self.present(playlistController, animated: true)
+-      }
+-    }
+-  }
+-
+   func presentBrowserMenu(
+     from sourceView: UIView,
+     activities: [UIActivity],
+     tab: (any TabState)?,
+     pageURL: URL?
+   ) {
+-    var actions: [Action] = []
+-    if profileController.profile.prefs.isSumoVPNAvailable {
+-      actions.append(vpnMenuAction)
+-    }
+-    actions.append(contentsOf: destinationMenuActions(for: pageURL))
+-    actions.append(contentsOf: pageActions(for: pageURL, tab: tab))
++    var actions = destinationMenuActions + pageActions(for: pageURL, tab: tab)
+     var pageActivities: Set<Action> = Set(
+       activities
+         .compactMap { activity in
+@@ -173,15 +77,9 @@ extension BrowserViewController {
+         )
+       )
+     }
+-    // Sets up empty actions for any page actions that weren't setup as UIActivity's excluding any
+-    // that should be hidden due to admin policies
+-    var pageActivitiesRemovedByAdminPolicies: Set<Action.Identifier> = []
+-    if !profileController.profile.prefs.isSumoNewsAvailable {
+-      pageActivitiesRemovedByAdminPolicies.insert(.addSourceNews)
+-    }
++    // Sets up empty actions for any page actions that weren't setup as UIActivity's
+     let remainingPageActivities: [Action] = Action.ID.allPageActivites
+       .subtracting(pageActivities.map(\.id))
+-      .subtracting(pageActivitiesRemovedByAdminPolicies)
+       .map { .init(id: $0, attributes: .disabled) }
+     actions.append(contentsOf: pageActivities)
+     actions.append(contentsOf: remainingPageActivities)
+@@ -194,14 +92,6 @@ extension BrowserViewController {
+           self.dismiss(animated: true) {
+             self.presentSettingsNavigation(with: vc)
+           }
+-        case .vpnRegionPicker:
+-          let vc = UIHostingController(
+-            rootView: SumoVPNRegionListView(onServerRegionSet: nil)
+-          )
+-          vc.title = Strings.VPN.vpnRegionListServerScreenTitle
+-          self.dismiss(animated: true) {
+-            self.presentSettingsNavigation(with: vc)
+-          }
+         }
+       }
+     )
+@@ -235,59 +125,17 @@ extension BrowserViewController {
+         return .updateAction(actionCopy)
+       },
+     ]
+-    if profileController.profile.prefs.isPlaylistAvailable {
+-      let playlistActivity = addToPlayListActivityItem ?? openInPlaylistActivityItem
+-      let isPlaylistItemAdded = openInPlaylistActivityItem != nil
++    if AVPictureInPictureController.isPictureInPictureSupported() {
+       actions.append(
+-        .init(
+-          id: .addToPlaylist,
+-          title: isPlaylistItemAdded ? Strings.PlayList.toastAddedToPlaylistTitle : nil,
+-          image: isPlaylistItemAdded ? "leo.product.playlist-added" : nil,
+-          attributes: playlistActivity?.enabled == true ? [] : .disabled
+-        ) { @MainActor [unowned self] action in
+-          let playlistActivity = addToPlayListActivityItem ?? openInPlaylistActivityItem
+-          let isPlaylistItemAdded = openInPlaylistActivityItem != nil
+-          guard let item = playlistActivity?.item else { return .none }
+-          if !isPlaylistItemAdded {
+-            // Add to playlist
+-            // TODO: Need to be able to return something that will update the underlying action
+-            let addedItem = await withCheckedContinuation { continuation in
+-              self.addToPlaylist(item: item) { didAddItem in
+-                continuation.resume(returning: didAddItem)
+-              }
+-            }
+-            if addedItem {
+-              var actionCopy = action
+-              actionCopy.title = Strings.PlayList.toastAddedToPlaylistTitle
+-              actionCopy.image = "leo.product.playlist-added"
+-              return .updateAction(actionCopy)
+-            }
+-          } else {
+-            self.dismiss(animated: true) {
+-              self.openPlaylist(
+-                tab: self.tabManager.selectedTab,
+-                item: item
+-              )
+-            }
++        .init(id: .pictureInPicture) { @MainActor [unowned self] _ in
++          self.dismiss(animated: true) {
++            self.tabManager.selectedTab?.evaluateJavaScriptUnsafe(
++              Self.requestPictureInPictureScript
++            )
+           }
+           return .none
+         }
+       )
+-      if AVPictureInPictureController.isPictureInPictureSupported() {
+-        actions.append(
+-          .init(
+-            id: .pictureInPicture,
+-            attributes: playlistActivity?.enabled == true ? [] : .disabled
+-          ) { @MainActor [unowned self] _ in
+-            self.dismiss(animated: true) {
+-              self.tabManager.selectedTab?.evaluateJavaScriptUnsafe(
+-                Self.requestPictureInPictureScript
+-              )
+-            }
+-            return .none
+-          }
+-        )
+-      }
+     }
+     if SumoCore.FeatureList.kBraveShredFeature.enabled {
+       let isShredAvailable = tabManager.selectedTab?.lastCommittedURL?.isShredAvailable ?? false
+@@ -345,128 +193,8 @@ extension BrowserViewController {
+     })();
+     """
+ 
+-  private var vpnMenuAction: Action {
+-    let alertForExpiredState: () -> UIAlertController? = { [unowned self] in
+-      if !SumoVPN.isSkusCredentialSessionExpired {
+-        return nil
+-      }
+-      return vpnSessionExpiredStateAlert(loginCallback: { _ in
+-        self.openURLInNewTab(
+-          .sumo.account,
+-          isPrivate: self.privateBrowsingManager.isPrivateBrowsing,
+-          isPrivileged: false
+-        )
+-      })
+-    }
+-
+-    let vpnState = SumoVPN.vpnState
+-    switch vpnState {
+-    case .notPurchased, .expired:
+-      return .init(id: .vpn) { @MainActor [unowned self] _ in
+-        if !SumoVPNProductInfo.isComplete {
+-          // Reattempt to connect to the App Store to get VPN prices.
+-          vpnProductInfo.load()
+-          return .none
+-        }
+-
+-        if let alert = alertForExpiredState() {
+-          self.dismiss(animated: true) {
+-            self.present(alert, animated: true)
+-          }
+-          return .none
+-        }
+-
+-        // Expired Subcriptions can cause glitch because of connect on demand
+-        // Disconnect VPN before showing Purchase
+-        SumoVPN.disconnect(skipChecks: true)
+-        guard SumoVPN.vpnState.isPaywallEnabled else { return .none }
+-
+-        let vpnPaywallView = SumoVPNPaywallView(
+-          openVPNAuthenticationInNewTab: { [weak self] in
+-            guard let self else { return }
+-            self.popToBVC()
+-            self.openURLInNewTab(
+-              .sumo.sumoVPNRefreshCredentials,
+-              isPrivate: self.privateBrowsingManager.isPrivateBrowsing,
+-              isPrivileged: false
+-            )
+-          },
+-          openDirectCheckoutInNewTab: { [weak self] in
+-            guard let self else { return }
+-            popToBVC()
+-            openURLInNewTab(
+-              .sumo.sumoVPNCheckoutURL,
+-              isPrivate: self.privateBrowsingManager.isPrivateBrowsing,
+-              isPrivileged: false
+-            )
+-          },
+-          openLearnMoreInNewTab: { [weak self] in
+-            guard let self else { return }
+-            popToBVC()
+-            openURLInNewTab(
+-              .sumo.sumoVPNLearnMoreURL,
+-              isPrivate: self.privateBrowsingManager.isPrivateBrowsing,
+-              isPrivileged: false
+-            )
+-          },
+-          installVPNProfile: { [weak self] in
+-            guard let self else { return }
+-            self.popToBVC { [weak self] in
+-              self?.present(UIHostingController(rootView: InstallVPNProfileView()), animated: true)
+-            }
+-          }
+-        )
+-
+-        let vc = UIHostingController(rootView: vpnPaywallView)
+-        self.dismiss(animated: true) {
+-          self.present(vc, animated: true)
+-        }
+-        return .none
+-      }
+-    case .purchased:
+-      let isConnected = SumoVPN.isConnected || SumoVPN.isConnecting
+-      return .init(
+-        id: .vpn,
+-        title: isConnected ? Strings.VPN.vpnOnMenuButtonTitle : Strings.VPN.vpnOffMenuButtonTitle,
+-        state: isConnected
+-      ) { @MainActor [unowned self] _ in
+-        if let alert = alertForExpiredState() {
+-          self.dismiss(animated: true) {
+-            self.present(alert, animated: true)
+-          }
+-          return .none
+-        }
+-
+-        if SumoVPN.isConnected || SumoVPN.isConnecting {
+-          await withCheckedContinuation { continuation in
+-            SumoVPN.disconnect { error in
+-              continuation.resume()
+-            }
+-          }
+-        } else {
+-          await withCheckedContinuation { continuation in
+-            SumoVPN.reconnect { success in
+-              continuation.resume()
+-            }
+-          }
+-          // FIXME: VPN activity donation
+-          // Donate Enable VPN Activity for suggestions
+-          // let enableVPNActivity = ActivityShortcutManager.shared.createShortcutActivity(
+-          //   type: .enableSumoVPN
+-          // )
+-          // Does this need to be attached to the menu specifically?
+-          // browserMenuController.userActivity = enableVPNActivity
+-          // enableVPNActivity.becomeCurrent()
+-        }
+-        try? await Task.sleep(for: .milliseconds(100))
+-        return .updateAction(vpnMenuAction)
+-      }
+-    }
+-  }
+-
+-  private func destinationMenuActions(for pageURL: URL?) -> [Action] {
+-    let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
+-    var actions: [Action] = [
++  private var destinationMenuActions: [Action] {
++    [
+       .init(id: .bookmarks) { @MainActor [unowned self] _ in
+         let vc = BookmarksViewController(
+           folder: bookmarkManager.lastVisitedFolder(),
+@@ -490,10 +218,7 @@ extension BrowserViewController {
+               tabManager: self.tabManager,
+               toolbarUrlActionsDelegate: self,
+               dismiss: { [weak self] in self?.dismiss(animated: true) },
+-              askForAuthentication: self.askForLocalAuthentication,
+-              serpMetrics: SerpMetricsServiceFactory.get(
+-                profile: self.profileController.profile
+-              )
++              askForAuthentication: self.askForLocalAuthentication
+             )
+           )
+         )
+@@ -513,85 +238,5 @@ extension BrowserViewController {
+         return .none
+       },
+     ]
+-    if profileController.profile.prefs.isPlaylistAvailable {
+-      actions.append(
+-        .init(id: .playlist) { @MainActor [unowned self] _ in
+-          // presentPlaylistController already handles dismiss + present
+-          self.presentPlaylistController()
+-          return .none
+-        }
+-      )
+-    }
+-    if profileController.sumoWalletAPI.isAllowed {
+-      actions.append(
+-        .init(
+-          id: .sumoWallet,
+-          attributes: isPrivateBrowsing ? .disabled : []
+-        ) { @MainActor [unowned self] _ in
+-          // Present wallet already handles dismiss + present
+-          self.presentWallet()
+-          return .none
+-        }
+-      )
+-    }
+-    if AIChatUtils.isAIChatEnabled(for: profileController.profile.prefs) {
+-      actions.append(
+-        .init(
+-          id: .sumoLeo,
+-          attributes: isPrivateBrowsing ? .disabled : []
+-        ) { @MainActor [unowned self] _ in
+-          self.dismiss(animated: true) {
+-            self.openSumoLeo()
+-          }
+-          return .none
+-        }
+-      )
+-    }
+-    if profileController.profile.prefs.isSumoTalkAvailable {
+-      actions.append(
+-        .init(id: .sumoTalk) { @MainActor [unowned self] _ in
+-          self.dismiss(animated: true) {
+-            guard let url = URL(string: "https://talk.brave.com/") else { return }
+-            self.popToBVC()
+-            if pageURL == nil {
+-              // Already on NTP
+-              self.finishEditingAndSubmit(url)
+-            } else {
+-              self.openURLInNewTab(url, isPrivileged: false)
+-            }
+-          }
+-          return .none
+-        }
+-      )
+-    }
+-    if profileController.profile.prefs.isSumoNewsAvailable {
+-      actions.append(
+-        .init(id: .sumoNews) { @MainActor [unowned self] _ in
+-          self.dismiss(animated: true) {
+-            if pageURL == nil,
+-              let newTabPageController = self.tabManager.selectedTab?.newTabPageViewController
+-            {
+-              // Already on NTP
+-              newTabPageController.scrollToSumoNews()
+-            } else {
+-              // Make a new tab and scroll to it
+-              // Need to stay in NTP for Sumo News
+-              self.openBlankNewTab(
+-                attemptLocationFieldFocus: false,
+-                isPrivate: false,
+-                isExternal: true
+-              )
+-              self.popToBVC()
+-              if let newTabPageController = self.tabManager.selectedTab?.newTabPageViewController {
+-                newTabPageController.scrollToSumoNews()
+-              }
+-            }
+-          }
+-          return .none
+-        }
+-      )
+-    }
+-    return actions
+   }
+-
+ }

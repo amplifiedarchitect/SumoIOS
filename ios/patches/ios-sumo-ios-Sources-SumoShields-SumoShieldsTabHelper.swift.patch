@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/SumoShields/SumoShieldsTabHelper.swift b/ios/sumo-ios/Sources/SumoShields/SumoShieldsTabHelper.swift
+index a989d4751fb97c3fc63076d27be25b5d45dcee50..d8960cfce4f60ee8d296a62419722810ffd14a67 100644
+--- a/ios/sumo-ios/Sources/SumoShields/SumoShieldsTabHelper.swift
++++ b/ios/sumo-ios/Sources/SumoShields/SumoShieldsTabHelper.swift
+@@ -103,8 +103,8 @@ public class SumoShieldsTabHelper {
+ 
+   /// Returns the `SiteShredLevel` for the given url, optionally checking if
+   /// Shields is disabled on any host that matches the domain pattern.
+-  /// For example, this could occur when Shields is disabled on `one.brave.com`,
+-  /// but enabled on `two.brave.com` and Auto Shred default is set to app exit.
++  /// For example, this could occur when Shields is disabled on `one.example.com`,
++  /// but enabled on `two.example.com` and Auto Shred default is set to app exit.
+   /// - parameter url: The url to fetch the AutoShredMode for.
+   /// - parameter considerAllShieldsOption: Flag to determine if we check if
+   /// Shields is disabled on any host matching the domain pattern.

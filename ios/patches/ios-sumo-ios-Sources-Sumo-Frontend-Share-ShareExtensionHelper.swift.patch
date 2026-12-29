@@ -1,0 +1,28 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Share/ShareExtensionHelper.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Share/ShareExtensionHelper.swift
+index 2fea269ad783935cf7c1b03e3f44350137e4140d..c968dd0991b5edb6087846aba95aad35f5403db1 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Share/ShareExtensionHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Share/ShareExtensionHelper.swift
+@@ -75,11 +75,6 @@ extension BasicMenuActivity.ActivityType {
+     title: Strings.toggleReaderMode,
+     sumoSystemImage: "leo.product.speedreader"
+   )
+-  static let translatePage: Self = .init(
+-    id: "TranslatePage",
+-    title: Strings.translatePage,
+-    sumoSystemImage: "leo.product.translate"
+-  )
+   static let findInPage: Self = .init(
+     id: "FindInPage",
+     title: Strings.findInPage,
+@@ -100,11 +95,6 @@ extension BasicMenuActivity.ActivityType {
+     title: Strings.appMenuViewDesktopSiteTitleString,
+     sumoSystemImage: "leo.monitor"
+   )
+-  static let addSourceNews: Self = .init(
+-    id: "AddSourceNews",
+-    title: Strings.SumoNews.addSourceShareTitle,
+-    sumoSystemImage: "leo.rss"
+-  )
+   static let createPDF: Self = .init(
+     id: "CreatePDF",
+     title: Strings.createPDF,

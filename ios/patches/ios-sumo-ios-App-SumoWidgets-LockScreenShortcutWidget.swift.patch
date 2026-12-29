@@ -1,0 +1,51 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/LockScreenShortcutWidget.swift b/ios/sumo-ios/App/SumoWidgets/LockScreenShortcutWidget.swift
+index e4bff2ba36efcd3399f3d1e998c162987cefed56..596c0d0f38b394f8646e4bb7c4f8413db63ad7a7 100644
+--- a/ios/sumo-ios/App/SumoWidgets/LockScreenShortcutWidget.swift
++++ b/ios/sumo-ios/App/SumoWidgets/LockScreenShortcutWidget.swift
+@@ -34,14 +34,6 @@ struct LockScreenShortcutProvider: IntentTimelineProvider {
+   typealias Intent = LockScreenShortcutConfigurationIntent
+   typealias Entry = LockScreenShortcutEntry
+ 
+-  private func shortcut(for configuration: Intent) async -> WidgetShortcut? {
+-    let disabledShortcuts = await DisabledShortcutsWidgetData.loadDisabledShortcuts()
+-    if disabledShortcuts.contains(configuration.shortcut) {
+-      return nil
+-    }
+-    return configuration.shortcut
+-  }
+-
+   func placeholder(in context: Context) -> Entry {
+     .init(date: Date(), widgetShortcut: .bookmarks)
+   }
+@@ -50,28 +42,15 @@ struct LockScreenShortcutProvider: IntentTimelineProvider {
+     in context: Context,
+     completion: @escaping (Entry) -> Void
+   ) {
+-    Task {
+-      let shortcut = await shortcut(for: configuration)
+-      let entry = LockScreenShortcutEntry(
+-        date: Date(),
+-        widgetShortcut: shortcut
+-      )
+-      completion(entry)
+-    }
++    completion(LockScreenShortcutEntry(date: Date(), widgetShortcut: configuration.shortcut))
+   }
+   func getTimeline(
+     for configuration: Intent,
+     in context: Context,
+     completion: @escaping (Timeline<Entry>) -> Void
+   ) {
+-    Task {
+-      let shortcut = await shortcut(for: configuration)
+-      let entry = LockScreenShortcutEntry(
+-        date: Date(),
+-        widgetShortcut: shortcut
+-      )
+-      completion(.init(entries: [entry], policy: .never))
+-    }
++    let entry = LockScreenShortcutEntry(date: Date(), widgetShortcut: configuration.shortcut)
++    completion(.init(entries: [entry], policy: .never))
+   }
+ }
+ 

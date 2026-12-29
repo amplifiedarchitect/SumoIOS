@@ -1,0 +1,15 @@
+diff --git a/ios/chrome/browser/home_customization/model/home_background_customization_service.mm b/ios/chrome/browser/home_customization/model/home_background_customization_service.mm
+index 7774c774fc70b79ec6a77d8b1ecdbc63986454d3..e8960844d282582f6c9103dd9627f81269b2d535 100644
+--- a/ios/chrome/browser/home_customization/model/home_background_customization_service.mm
++++ b/ios/chrome/browser/home_customization/model/home_background_customization_service.mm
+@@ -335,9 +335,7 @@ bool IsThemeEmpty(const sync_pb::ThemeIosSpecifics& theme) {
+                                std::string());
+   registry->RegisterDictionaryPref(prefs::kIosUserUploadedBackground);
+   registry->RegisterDictionaryPref(prefs::kIosCachedUserUploadedBackground);
+-  // Use a simple list as a sentinel value to indicate "new user".
+-  registry->RegisterListPref(prefs::kIosRecentlyUsedBackgrounds,
+-                             base::ListValue().Append(true));
++  registry->RegisterListPref(prefs::kIosRecentlyUsedBackgrounds);
+   registry->RegisterStringPref(prefs::kIosNtpThemeSpecifics, std::string());
+   registry->RegisterBooleanPref(prefs::kIosNtpThemeMigrationComplete, false);
+   EphemeralThemeDataManager::RegisterProfilePrefs(registry);

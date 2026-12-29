@@ -1,0 +1,18 @@
+diff --git a/ios/sumo-ios/App/Configuration/Release.xcconfig b/ios/sumo-ios/App/Configuration/Release.xcconfig
+index bce2c9fc9f27232b349960925ba07050b6b9555c..b1fc0f80b894d9fbb479e8603d09147629d65e6c 100644
+--- a/ios/sumo-ios/App/Configuration/Release.xcconfig
++++ b/ios/sumo-ios/App/Configuration/Release.xcconfig
+@@ -4,13 +4,4 @@
+ 
+ #include "Base.xcconfig"
+ 
+-MOZ_BUNDLE_DISPLAY_NAME = Sumo
+-
+-// Bundle Identifier
+-MOZ_BUNDLE_ID = $(BASE_BUNDLE_ID).browser
+-SUMO_GROUP_ID = group.$(MOZ_BUNDLE_ID)
+-
+-// Flag to indicate if we want to include the debug settings bundle or not
+-INCLUDE_SETTINGS_BUNDLE = NO
+-
+ SWIFT_ACTIVE_COMPILATION_CONDITIONS = SUMO_CHANNEL_RELEASE $(sumo_swift_active_compliation_conditions)

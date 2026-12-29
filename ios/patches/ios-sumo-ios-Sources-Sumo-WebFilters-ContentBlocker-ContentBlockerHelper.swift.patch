@@ -1,0 +1,18 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerHelper.swift b/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerHelper.swift
+index 712b3e4499eee2f063bfdb81b86ac727e2c8f069..53758e514ed317594e3a6decc7973f824c82fbef 100644
+--- a/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/WebFilters/ContentBlocker/ContentBlockerHelper.swift
+@@ -34,13 +34,6 @@ struct NoImageModeDefaults {
+   static let scriptName = "images"
+ }
+ 
+-enum BlockingStrength: String {
+-  case basic
+-  case strict
+-
+-  static let allOptions: [BlockingStrength] = [.basic, .strict]
+-}
+-
+ class ContentBlockerHelper: ObservableObject {
+   private(set) weak var tab: (any TabState)?
+ 

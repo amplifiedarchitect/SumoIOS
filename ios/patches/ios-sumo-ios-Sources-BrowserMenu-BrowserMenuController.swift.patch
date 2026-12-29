@@ -1,0 +1,31 @@
+diff --git a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuController.swift b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuController.swift
+index 8a13f2636026e348b275799e57be0f1fc384a08a..85354c61db19fe5e2482b2e78288d4e021c307e5 100644
+--- a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuController.swift
++++ b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuController.swift
+@@ -3,13 +3,11 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import SumoVPN
+ import Foundation
+ import SwiftUI
+ 
+ public enum BrowserMenuPresentation {
+   case settings
+-  case vpnRegionPicker
+ }
+ 
+ public class BrowserMenuController: UIHostingController<BrowserMenu> {
+@@ -19,11 +17,7 @@ public class BrowserMenuController: UIHostingController<BrowserMenu> {
+   ) {
+     super.init(
+       rootView: BrowserMenu(
+-        model: .init(
+-          actions: actions,
+-          vpnStatus: .liveVPNStatus,
+-          vpnStatusPublisher: .liveVPNStatus
+-        ),
++        model: .init(actions: actions),
+         handlePresentation: handlePresentation
+       )
+     )

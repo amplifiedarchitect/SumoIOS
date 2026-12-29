@@ -1,0 +1,455 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ToolbarDelegate.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ToolbarDelegate.swift
+index 40f4b9315d2c6aaae4685a4be1e03e39e72404d9..3edd4352d88bc046dac55a3f7f6c11ecaf2a1f95 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ToolbarDelegate.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+ToolbarDelegate.swift
+@@ -5,12 +5,10 @@
+ 
+ import AVFoundation
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import SumoShields
+ import SumoStrings
+ import SumoUI
+-import BraveWallet
+ import SumoWidgetsModels
+ import BrowserMenu
+ import CertificateUtilities
+@@ -19,7 +17,6 @@ import Data
+ import Lottie
+ import Onboarding
+ import OrderedCollections
+-import Playlist
+ import Preferences
+ import Shared
+ import SpeechRecognition
+@@ -54,7 +51,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+         toolbarUrlActionsDelegate: self,
+         dismiss: { [weak self] in self?.dismiss(animated: true) },
+         askForAuthentication: self.askForLocalAuthentication,
+-        serpMetrics: SerpMetricsServiceFactory.get(profile: self.profileController.profile)
+       ),
+       openTabsModel: profileController.openTabsAPI,
+       toolbarUrlActionsDelegate: self,
+@@ -74,35 +70,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+   }
+ 
+   func topToolbarDidPressReload(_ topToolbar: TopToolbarView) {
+-    if let url = tabManager.selectedTab?.visibleURL {
+-      if let decentralizedDNSHelper = decentralizedDNSHelperFor(url: url) {
+-        topToolbarDidPressReloadTask?.cancel()
+-        topToolbarDidPressReloadTask = Task { @MainActor in
+-          let result = await decentralizedDNSHelper.lookup(
+-            domain: url.schemelessAbsoluteDisplayString
+-          )
+-          guard !Task.isCancelled else { return }  // user pressed stop, or typed new url
+-          switch result {
+-          case .loadInterstitial(let service):
+-            showWeb3ServiceInterstitialPage(service: service, originalURL: url)
+-          case .load(let resolvedURL):
+-            if resolvedURL.isIPFSScheme,
+-              let resolvedIPFSURL = IpfsAPI.resolveGatewayUrl(for: resolvedURL)
+-            {
+-              tabManager.selectedTab?.loadRequest(URLRequest(url: resolvedIPFSURL))
+-            } else {
+-              tabManager.selectedTab?.loadRequest(URLRequest(url: resolvedURL))
+-            }
+-          case .none:
+-            tabManager.selectedTab?.reload()
+-          }
+-        }
+-      } else {
+-        tabManager.selectedTab?.reload()
+-      }
+-    } else {
+-      tabManager.selectedTab?.reload()
+-    }
++    tabManager.selectedTab?.reload()
+   }
+ 
+   func topToolbarDidPressStop(_ topToolbar: TopToolbarView) {
+@@ -150,55 +118,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     tabManager.selectedTab?.readerMode?.toggleReaderMode()
+   }
+ 
+-  func topToolbarDidPressPlaylistButton(_ urlBar: TopToolbarView) {
+-    guard let tab = tabManager.selectedTab, let playlistItem = tab.playlistItem else { return }
+-    switch tab.playlistItemState ?? .none {
+-    case .newItem:
+-      addToPlaylist(item: playlistItem) { [weak self] didAddItem in
+-        guard let self else { return }
+-
+-        if didAddItem {
+-          self.updatePlaylistURLBar(tab: tab, state: .existingItem, item: playlistItem)
+-
+-          DispatchQueue.main.async { [self] in
+-            let popover = self.createPlaylistPopover(item: playlistItem, tab: tab)
+-            popover.present(from: self.topToolbar.locationView.playlistButton, on: self)
+-          }
+-        }
+-      }
+-    case .existingItem:
+-      // Shows its own menu
+-      break
+-    case .none:
+-      break
+-    }
+-  }
+-
+-  func topToolbarDidPressPlaylistMenuAction(
+-    _ urlBar: TopToolbarView,
+-    action: PlaylistURLBarButton.MenuAction
+-  ) {
+-    guard let tab = tabManager.selectedTab, let info = tab.playlistItem else { return }
+-    switch action {
+-    case .changeFolders:
+-      guard let item = PlaylistItem.getItem(uuid: info.tagId) else { return }
+-      let controller = PlaylistChangeFoldersViewController(item: item)
+-      self.present(controller, animated: true)
+-    case .openInPlaylist:
+-      DispatchQueue.main.async {
+-        self.openPlaylist(tab: tab, item: info)
+-      }
+-    case .remove:
+-      Task { @MainActor in
+-        if await PlaylistManager.shared.delete(item: info) {
+-          self.updatePlaylistURLBar(tab: tab, state: .newItem, item: info)
+-        }
+-      }
+-    case .undoRemove(let originalFolderUUID):
+-      addToPlaylist(item: info, folderUUID: originalFolderUUID)
+-    }
+-  }
+-
+   func topToolbarDisplayTextForURL(_ topToolbar: URL?) -> (String?, Bool) {
+     // use the initial value for the URL so we can do proper pattern matching with search URLs
+     let searchURL = self.tabManager.selectedTab?.currentInitialURL
+@@ -236,42 +155,16 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+ 
+   func processAddressBar(
+     text: String,
+-    isSumoSearchPromotion: Bool = false,
+     isUserDefinedURLNavigation: Bool = false
+   ) {
+-    recordURLBarSubmitLocationP3A(from: tabManager.selectedTab)
+-    processAddressBarTask?.cancel()
+-    processAddressBarTask = Task { @MainActor in
+-      if !isSumoSearchPromotion,
+-        await submitValidURL(text, isUserDefinedURLNavigation: isUserDefinedURLNavigation)
+-      {
+-        return
+-      } else {
+-        // We couldn't build a URL, so pass it on to the search engine.
+-        submitSearchText(text, isSumoSearchPromotion: isSumoSearchPromotion)
+-
+-        if !privateBrowsingManager.isPrivateBrowsing {
+-          RecentSearch.addItem(type: .text, text: text, websiteUrl: nil)
+-        }
+-      }
+-    }
+-  }
+-
+-  func topToolbarDidPressTranslateButton(_ urlBar: TopToolbarView) {
+-    guard let tab = tabManager.selectedTab else { return }
+-
+-    if let translateTabHelper = tab.translate {
+-      translateTabHelper.toggleTranslation()
++    if submitValidURL(text, isUserDefinedURLNavigation: isUserDefinedURLNavigation) {
++      return
+     }
++    // We couldn't build a URL, so pass it on to the search engine.
++    submitSearchText(text)
+ 
+-    if let translateHelper = tab.legacyTranslateHelper {
+-      translateHelper.presentUI(on: self)
+-
+-      if translateHelper.translationState == .active {
+-        translateHelper.revertTranslation()
+-      } else if translateHelper.translationState != .active {
+-        translateHelper.startTranslation(canShowToast: true)
+-      }
++    if !privateBrowsingManager.isPrivateBrowsing {
++      RecentSearch.addItem(type: .text, text: text, websiteUrl: nil)
+     }
+   }
+ 
+@@ -283,8 +176,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+   @MainActor private func submitValidURL(
+     _ text: String,
+     isUserDefinedURLNavigation: Bool
+-  ) async -> Bool {
+-
++  ) -> Bool {
+     if let url = URL(string: text), url.scheme == "sumo" || url.scheme == "chrome" {
+       dismissSearchInput()
+       finishEditingAndSubmit(url, isUserDefinedURLNavigation: isUserDefinedURLNavigation)
+@@ -295,32 +187,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+       return false
+     }
+ 
+-    // check text is decentralized DNS supported domain
+-    if let decentralizedDNSHelper = self.decentralizedDNSHelperFor(url: fixupURL) {
+-      dismissSearchInput()
+-      updateScreenTimeUrl(fixupURL)
+-      let result = await decentralizedDNSHelper.lookup(
+-        domain: fixupURL.schemelessAbsoluteDisplayString
+-      )
+-      guard !Task.isCancelled else { return true }  // user pressed stop, or typed new url
+-      switch result {
+-      case .loadInterstitial(let service):
+-        showWeb3ServiceInterstitialPage(service: service, originalURL: fixupURL)
+-        return true
+-      case .load(let resolvedURL):
+-        if resolvedURL.isIPFSScheme,
+-          let resolvedIPFSURL = IpfsAPI.resolveGatewayUrl(for: resolvedURL)
+-        {
+-          finishEditingAndSubmit(resolvedIPFSURL)
+-        } else {
+-          finishEditingAndSubmit(resolvedURL)
+-        }
+-        return true
+-      case .none:
+-        break
+-      }
+-    }
+-
+     // The user entered a URL, so use it.
+     // Determine if url navigation is done from favourites or bookmarks
+     // To handle bookmarklets properly
+@@ -364,9 +230,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+       ),
+       privateBrowsingManager: privateBrowsingManager,
+       speechRecognizer: speechRecognizer,
+-      isAIChatAvailable: !isPrivate && Preferences.AIChat.leoInQuickSearchBarEnabled.value
+-        && AIChatUtils.isAIChatEnabled(for: profileController.profile.prefs),
+-      isPlaylistAvailable: profileController.profile.prefs.isPlaylistAvailable,
+       searchDelegate: self,
+       delegate: self,
+       topSiteAction: { [weak self] action in
+@@ -430,7 +293,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     updateInContentHomePanel(tabManager.selectedTab?.visibleURL as URL?)
+     updateTabsBarVisibility()
+     topToolbar.updateViewsForToolbarChanges()
+-    activeNewTabPageViewController?.searchContainerDidDismiss()
+   }
+ 
+   // MARK: - SearchContainerViewControllerDelegate
+@@ -584,11 +446,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     case .globalShields:
+       showGlobalShieldsSettings()
+     case .reportBrokenSite:
+-      if let internalURL = InternalURL(url), let displayURL = internalURL.displayURL {
+-        showSubmitReportView(for: displayURL)
+-      } else {
+-        showSubmitReportView(for: url)
+-      }
++      reportBrokenSite(InternalURL(url)?.displayURL ?? url)
+     }
+   }
+ 
+@@ -621,18 +479,11 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+         settings: AdvancedShieldsSettings(
+           profile: profile,
+           tabManager: self.tabManager,
+-          feedDataSource: self.feedDataSource,
+           debounceService: DebounceServiceFactory.get(profile: profile),
+           sumoShieldsSettings: BraveShieldsSettingsServiceFactory.get(profile: profile),
+           httpsUpgradeService: HttpsUpgradeServiceFactory.get(profile: profile),
+           historyAPI: profileController.historyAPI,
+-          serpMetrics: SerpMetricsServiceFactory.get(profile: profile),
+           prefs: profile.prefs,
+-          p3aUtils: sumoCore.p3aUtils,
+-          localState: sumoCore.localState,
+-          rewards: rewards,
+-          braveStats: profileController.braveStats,
+-          webcompatReporterHandler: WebcompatReporter.ServiceFactory.get(profile: profile),
+           clearDataCallback: { [weak self] isLoading, isHistoryCleared in
+             guard let self else { return }
+             guard let view = self.navigationController?.view, view.window != nil else {
+@@ -662,7 +513,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     )
+ 
+     controller.rootView.openURLAction = { [unowned self] url in
+-      openDestinationURL(url)
++      settingsOpenURLInNewTab(url)
+     }
+ 
+     let container = SettingsNavigationController(rootViewController: controller)
+@@ -682,46 +533,16 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     present(controller, animated: true)
+   }
+ 
+-  func shredData(for url: URL, in tab: some TabState) {
+-    LottieAnimationView.showShredAnimation(on: view) {
+-      self.tabManager.shredData(for: url, in: tab)
++  func reportBrokenSite(_ url: URL) {
++    SumoReport.ask(from: self, brokenHost: url.host) { [weak self] in
++      self?.openURLInNewTab($0, isPrivate: false, isPrivileged: false)
+     }
+   }
+ 
+-  func showSubmitReportView(for url: URL) {
+-    // Strip fragments and query params from url
+-    var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+-    components?.fragment = nil
+-    components?.queryItems = nil
+-    guard let cleanedURL = components?.url,
+-      let selectedTab = tabManager.selectedTab,
+-      let webcompatReporter = WebcompatReporter.ServiceFactory.get(
+-        profile: selectedTab.profile
+-      )
+-    else { return }
+-
+-    let viewController = UIHostingController(
+-      rootView: SubmitReportView(
+-        url: cleanedURL,
+-        webcompatReporter: webcompatReporter,
+-        tab: selectedTab
+-      )
+-    )
+-
+-    viewController.modalPresentationStyle = .popover
+-    viewController.preferredContentSize = CGSize(width: 400, height: 600)
+-
+-    if let popover = viewController.popoverPresentationController {
+-      popover.sourceView = topToolbar.shieldsButton
+-      popover.sourceRect = topToolbar.shieldsButton.bounds
+-
+-      let sheet = popover.adaptiveSheetPresentationController
+-      sheet.largestUndimmedDetentIdentifier = .medium
+-      sheet.prefersEdgeAttachedInCompactHeight = true
+-      sheet.widthFollowsPreferredContentSizeWhenEdgeAttached = true
+-      sheet.prefersGrabberVisible = true
++  func shredData(for url: URL, in tab: some TabState) {
++    LottieAnimationView.showShredAnimation(on: view) {
++      self.tabManager.shredData(for: url, in: tab)
+     }
+-    navigationController?.present(viewController, animated: true)
+   }
+ 
+   // TODO: This logic should be fully abstracted away and share logic from current MenuViewController
+@@ -735,19 +556,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     NavigationPath.handleWidgetShortcut(shortcut, with: self)
+   }
+ 
+-  func topToolbarAvailableShortcutButtons(
+-    _ topToolbar: TopToolbarView
+-  ) -> OrderedSet<WidgetShortcut> {
+-    return WidgetShortcut.eligibleButtonShortcuts(
+-      prefs: profileController.profile.prefs,
+-      isWalletAvailable: profileController.sumoWalletAPI.isAllowed
+-    )
+-  }
+-
+-  func topToolbarDidTapSumoRewardsButton(_ topToolbar: TopToolbarView) {
+-    showSumoRewardsPanel()
+-  }
+-
+   func topToolbarDidTapMenuButton(_ topToolbar: TopToolbarView) {
+     tabToolbarDidPressMenu(topToolbar)
+   }
+@@ -780,11 +588,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     }
+ 
+     func openVoiceSearch(speechRecognizer: SpeechRecognizer) {
+-      // Pause active playing in PiP when Audio Search is enabled
+-      if PlaylistCoordinator.shared.isPictureInPictureActive {
+-        PlaylistCoordinator.shared.pauseAllPlayback()
+-      }
+-
+       voiceSearchViewController = PopupViewController(
+         rootView: SpeechToTextInputView(
+           speechModel: speechRecognizer,
+@@ -847,18 +650,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+     }
+   }
+ 
+-  func topToolbarDidTapWalletButton(_ urlBar: TopToolbarView) {
+-    guard let selectedTab = tabManager.selectedTab,
+-      let tabDappStore = selectedTab.wallet?.tabDappStore,
+-      let origin = selectedTab.lastCommittedURL?.origin
+-    else {
+-      return
+-    }
+-    // System components sit on top so we want to dismiss it
+-    selectedTab.dismissFindInteraction()
+-    presentWalletPanel(from: origin, with: tabDappStore)
+-  }
+-
+   /// Handles selection of a recent search in the favorites screen: seeds the input field and, when
+   /// requested, navigates. Passed to the search container as its favorites `recentSearchAction`.
+   private func handleRecentSearch(_ recentSearch: RecentSearch?, shouldSubmitSearch: Bool) {
+@@ -991,8 +782,6 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+         tab: tab,
+         syncAPI: profileController.syncAPI,
+         sendTabAPI: profileController.sendTabAPI,
+-        feedDataSource: feedDataSource,
+-        isSumoNewsAvailable: profileController.profile.prefs.isSumoNewsAvailable,
+         source: .init(
+           view: view,
+           rect: view.convert(
+@@ -1010,7 +799,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
+             self.addCustomSearchEngineForFocusedElement()
+           },
+           onDisplayCertificate: { [weak self] in self?.displayPageCertificateInfo() },
+-          onShowSubmitReport: { [weak self] url in self?.showSubmitReportView(for: url) },
++          onShowSubmitReport: { [weak self] url in self?.reportBrokenSite(url) },
+           onCleanUp: { [weak self] in self?.showQueuedAlertIfAvailable() }
+         )
+       )
+@@ -1034,7 +823,8 @@ extension BrowserViewController: ToolbarDelegate {
+     let openNewTab = { [weak self] in
+       self?.openBlankNewTab(
+         attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
+-        isPrivate: isPrivate
++        isPrivate: isPrivate,
++        joinsSelectedTabGroup: true
+       )
+     }
+     if isPrivate, !privateBrowsingManager.isPrivateBrowsing,
+@@ -1134,7 +924,6 @@ extension BrowserViewController: ToolbarDelegate {
+   func tabToolbarDidPressBack(_ tabToolbar: ToolbarProtocol, button: UIButton) {
+     tabManager.selectedTab?.goBack()
+     tabManager.selectedTab?.externalAppURLHelper?.reset()
+-    recordNavigationActionP3A(isNavigationActionForward: false)
+   }
+ 
+   func tabToolbarDidLongPressBack(_ tabToolbar: ToolbarProtocol, button: UIButton) {
+@@ -1145,22 +934,25 @@ extension BrowserViewController: ToolbarDelegate {
+   func tabToolbarDidPressForward(_ tabToolbar: ToolbarProtocol, button: UIButton) {
+     tabManager.selectedTab?.goForward()
+     tabManager.selectedTab?.externalAppURLHelper?.reset()
+-    recordNavigationActionP3A(isNavigationActionForward: true)
+   }
+ 
+   func tabToolbarDidPressShare() {
+     navigationHelper.openShareSheet()
+   }
+ 
++  func tabToolbarDidPressAssistant() {
++    toggleAssistant()
++  }
++
+   func tabToolbarDidPressMenu(_ tabToolbar: ToolbarProtocol) {
+     presentMenu(from: tabToolbar)
+   }
+ 
+   func tabToolbarDidPressAddTab(_ tabToolbar: ToolbarProtocol, button: UIButton) {
+-    recordCreateTabAction(location: .toolbar)
+     self.openBlankNewTab(
+       attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
+-      isPrivate: privateBrowsingManager.isPrivateBrowsing
++      isPrivate: privateBrowsingManager.isPrivateBrowsing,
++      joinsSelectedTabGroup: true
+     )
+   }
+ 
+@@ -1252,8 +1044,6 @@ extension BrowserViewController: ToolbarDelegate {
+ 
+   func stopTabToolbarLoading() {
+     tabManager.selectedTab?.stopLoading()
+-    processAddressBarTask?.cancel()
+-    topToolbarDidPressReloadTask?.cancel()
+   }
+ }
+ 

@@ -1,0 +1,31 @@
+# Copyright 2026 Amplified Architect
+#
+# gn args on top of Brave's own; Brave applies them last, so they win.
+
+# Brave's products that use Brave's servers. Brave Search is not one of them: its address is fixed in the code.
+enable_brave_rewards:false
+enable_brave_ads:false
+enable_brave_wallet:false
+enable_brave_vpn_v1:false
+enable_brave_vpn_v2:false
+enable_brave_news:false
+enable_brave_talk:false
+enable_ai_chat:false
+enable_brave_stats_updater:false
+# Sync goes to the Sumo Link helper on the phone, which carries it over Tor to the user's own PC. It listens on this port.
+brave_sync_endpoint:http://127.0.0.1:47830/v2
+# No Brave address in the binary. no-thanks.invalid is the never-resolving host Brave itself uses to block a request
+# (official builds refuse an empty value for some of these).
+brave_variations_server_url:https://no-thanks.invalid/seed
+updater_prod_endpoint:https://no-thanks.invalid/extensions
+updater_dev_endpoint:https://no-thanks.invalid/extensions
+safebrowsing_api_endpoint:no-thanks.invalid
+brave_google_api_endpoint:https://no-thanks.invalid/v1/geolocate?key=
+webcompat_report_api_endpoint:https://no-thanks.invalid/1/webcompat
+psst_report_api_endpoint:https://no-thanks.invalid/1/privacy-toggle/feedback
+brave_services_production_domain:no-thanks.invalid
+brave_services_staging_domain:no-thanks.invalid
+brave_services_dev_domain:no-thanks.invalid
+# Faster to link.
+symbol_level:0
+blink_symbol_level:0

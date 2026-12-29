@@ -1,0 +1,17 @@
+diff --git a/ios/sumo-ios/Sources/Shared/SharedStrings.swift b/ios/sumo-ios/Sources/Shared/SharedStrings.swift
+index 9563a34d16e2139c39ebceb5dcff4f49229da2f8..a6bdd69372faaf9a23ebdb7058574eaf8f0caa42 100644
+--- a/ios/sumo-ios/Sources/Shared/SharedStrings.swift
++++ b/ios/sumo-ios/Sources/Shared/SharedStrings.swift
+@@ -263,12 +263,6 @@ extension Strings {
+     value: "Scan QR Code",
+     comment: "Title for the QR code scanner view."
+   )
+-  public static let scanQRCodeInvalidDataErrorMessage = NSLocalizedString(
+-    "ScanQRCodeInvalidDataErrorMessage",
+-    bundle: .module,
+-    value: "The data is invalid",
+-    comment: "Text of the prompt that is shown to the user when the data is invalid"
+-  )
+   public static let scanQRCodePermissionErrorMessage = NSLocalizedString(
+     "ScanQRCodePermissionErrorMessage",
+     bundle: .module,

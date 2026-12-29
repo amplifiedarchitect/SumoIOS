@@ -1,0 +1,71 @@
+diff --git a/ios/sumo-ios/Sources/SumoShields/ShieldPreferences.swift b/ios/sumo-ios/Sources/SumoShields/ShieldPreferences.swift
+index 50401e9a425d07d47cc2c8534b21e03637479ddd..85ccbee73632af4fbfdd539333a6c6c4afb731d2 100644
+--- a/ios/sumo-ios/Sources/SumoShields/ShieldPreferences.swift
++++ b/ios/sumo-ios/Sources/SumoShields/ShieldPreferences.swift
+@@ -8,21 +8,13 @@ import Preferences
+ 
+ extension Preferences {
+   public final class Shields {
+-    public struct Migration {
+-      /// If shields have been migrated from Domain CoreData object to chromium
+-      /// content settings.
+-      public static let shieldsCoreDataToContentSettingsCompleted = Preferences.Option<Bool>(
+-        key: "migration.shields-coredata-to-content-settings-completed",
+-        default: false
+-      )
+-    }
+     public static let allShields = [
+       googleSafeBrowsing, blockScripts, fingerprintingProtection, blockImages,
+     ]
+-    /// Enable Google Safe Browsing
++    /// Asks Google whether a page is dangerous. Off until the user turns it on.
+     public static let googleSafeBrowsing = Option<Bool>(
+       key: "shields.google-safe-browsing",
+-      default: true
++      default: false
+     )
+     /// Disables JavaScript execution in the browser
+     public static let blockScripts = Option<Bool>(key: "shields.block-scripts", default: false)
+@@ -31,16 +23,6 @@ extension Preferences {
+       key: "shields.fingerprinting-protection",
+       default: true
+     )
+-    /// Enable redirecting of Google's AMP (Accelerated Mobile Page) to the original (non-AMP) pages
+-    public static let autoRedirectAMPPagesDeprecated = Option<Bool?>(
+-      key: "shields.auto-redirect-amp-pages",
+-      default: nil
+-    )
+-    /// Enable redirecting of tracking urls (i.e. debouncing)
+-    public static let autoRedirectTrackingURLsDeprecated = Option<Bool?>(
+-      key: "shields.auto-redirect-tracking-urls",
+-      default: nil
+-    )
+     /// Disables image loading in the browser
+     public static let blockImages = Option<Bool>(key: "shields.block-images", default: false)
+     /// In addition to global adblocking rules, adds custom country based rules.
+@@ -49,22 +31,11 @@ extension Preferences {
+       key: "shields.regional-adblock",
+       default: true
+     )
+-    /// Version of downloaded data file for adblock stats.
+-    public static let adblockStatsDataVersion = Option<Int?>(
+-      key: "stats.adblock-data-version",
++    /// When Sumo's feed was last asked for newer lists
++    public static let lastFilterListsCheck = Option<Date?>(
++      key: "shields.last-filter-lists-check",
+       default: nil
+     )
+-    /// Whether or not advanced controls in the shields UI are visible by default
+-    public static let advancedControlsVisible = Option<Bool>(
+-      key: "shields.advanced-controls-visible",
+-      default: false
+-    )
+-    /// Whether or not we've enabled the regional filter lists that match the user's language.
+-    /// This is only done once so the user may disable them afterwards.
+-    public static let checkedDefaultRegionalFilterLists = Option<Bool>(
+-      key: "shields.checked-default-regional-filter-lists",
+-      default: false
+-    )
+ 
+     private static let defaultBlockAdsAndTrackingLevel: ShieldLevel = .standard
+     private static let defaultHTTPsUpgradeLevel: HTTPSUpgradeLevel = .standard

@@ -1,0 +1,26 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/SearchEngines/SearchSettingsViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/SearchEngines/SearchSettingsViewController.swift
+index 6772cf5128270d1d41d35367b3e697e0faf75429..8ef0b9409c6b3ca74931f23fe836cb78ef45e3fa 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/SearchEngines/SearchSettingsViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/General/SearchEngines/SearchSettingsViewController.swift
+@@ -65,19 +65,9 @@ class SearchSettingsViewController: UITableViewController {
+   private var showDeletion = false
+ 
+   private func searchPickerEngines(type: DefaultEngineType) -> [OpenSearchEngine] {
+-    var orderedEngines = searchEngines.orderedEngines
++    searchEngines.orderedEngines
+       .sorted { $0.shortName < $1.shortName }
+-      .sorted { engine, _ in engine.shortName == OpenSearchEngine.EngineNames.sumo }
+-
+-    if let priorityEngine = InitialSearchEngines().priorityEngine?.rawValue {
+-      orderedEngines =
+-        orderedEngines
+-        .sorted { engine, _ in
+-          engine.engineID == priorityEngine
+-        }
+-    }
+-
+-    return orderedEngines
++      .sorted { engine, _ in engine.shortName == OpenSearchEngine.EngineNames.braveSearch }
+   }
+ 
+   private var customSearchEngines: [OpenSearchEngine] {

@@ -1,0 +1,331 @@
+diff --git a/ios/sumo-ios/App/iOS/Delegates/SceneDelegate.swift b/ios/sumo-ios/App/iOS/Delegates/SceneDelegate.swift
+index 6bf030ecaf08043ad0e0be68fb697d197d5f2577..899bd546a68acce2a0644912b5a3331240784c0c 100644
+--- a/ios/sumo-ios/App/iOS/Delegates/SceneDelegate.swift
++++ b/ios/sumo-ios/App/iOS/Delegates/SceneDelegate.swift
+@@ -6,17 +6,14 @@
+ import AppIntents
+ import Sumo
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import SumoShields
+-import SumoVPN
+ import SumoWidgetsModels
+ import BrowserIntentsModels
+ import Combine
+ import CoreSpotlight
+ import Data
+ import DesignSystem
+-import Growth
+ import Preferences
+ import Shared
+ import SwiftUI
+@@ -36,41 +33,12 @@ extension Logger {
+ /// State that must be associated with a profile-specific data
+ @MainActor
+ struct ProfileState {
+-  var rewards: Sumo.SumoRewards
+-  var migrations: SumoProfileMigrations
+-  var dau: DAU
+-  var attributionManager: AttributionManager
+   let shieldStats: SumoGlobalShieldStats
+   let profile: any Profile
+ 
+   init(profileController: SumoProfileController) {
+     profile = profileController.profile
+ 
+-    // Setup DAU
+-    let serpMetrics = SerpMetricsServiceFactory.get(profile: profileController.profile)
+-    dau = DAU(
+-      sumoCoreStats: profileController.braveStats,
+-      serpMetrics: serpMetrics
+-    )
+-
+-    // Setup Attribution manager
+-    attributionManager = AttributionManager(
+-      dau: dau,
+-      urp: UserReferralProgram(
+-        sumoCoreStats: profileController.braveStats
+-      )
+-    )
+-
+-    // Setup Rewards & Ads
+-    let configuration = SumoRewards.Configuration.current()
+-    Migration.migrateAdsConfirmations(for: configuration)
+-    rewards = SumoRewards(configuration: configuration, profile: profileController.profile)
+-
+-    // Setup SumoCore profile migrations
+-    migrations = SumoProfileMigrations(profileController: profileController)
+-    migrations.launchMigrations()
+-
+-    // Must be after migration so we read stats from prefs
+     shieldStats = SumoGlobalShieldStats(prefs: profileController.profile.prefs)
+   }
+ }
+@@ -107,8 +75,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+   // Chromium force unwraps it and uses it. For this reason, we always set this window property to the scene's main window.
+   var window: UIWindow?
+   private var windowProtection: WindowProtection?
+-  static var shouldHandleUrpLookup = false
+-  static var shouldHandleInstallAttributionFetch = false
+ 
+   // We currently only load a single (default) profile, so no need to create multiple states per
+   // window/scene created.
+@@ -159,8 +125,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+       guard windowScene.session.scene != nil else { return }
+ 
+       Self.profileState = profileState
+-      PlaylistCoordinator.shared.isPlaylistAvailable =
+-        profileController.profile.prefs.isPlaylistAvailable
+ 
+       // Create WindowProtection early so we can use it for launch auth when launching in private mode
+       let windowProtection = WindowProtection(windowScene: windowScene)
+@@ -210,28 +174,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+       SessionWindow.setSelected(windowId: windowUUID)
+     }
+ 
+-    AppState.shared.uptimeMonitor.beginMonitoring()
+-
+     appDelegate.receivedURLs = nil
+     UNUserNotificationCenter.current().setBadgeCount(0)
+ 
+     if let browserViewController = scene.browserViewController {
+       Preferences.AppState.backgroundedCleanly.value = false
+-      sendDAUPingIfNeeded()
+-      refreshSKUsCredentials(in: scene)
+       handleQuickActionsIfNeeded(browserViewController: browserViewController)
+     }
+   }
+ 
+   func sceneWillResignActive(_ scene: UIScene) {
+     Preferences.AppState.backgroundedCleanly.value = true
+-    Preferences.AppState.shouldDeferPromotedPurchase.value = false
+     scene.userActivity?.resignCurrent()
+-    AppState.shared.uptimeMonitor.pauseMonitoring()
+-  }
+-
+-  func sceneDidEnterBackground(_ scene: UIScene) {
+-    SumoVPN.sendVPNWorksInBackgroundNotification()
+   }
+ 
+   func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+@@ -368,23 +322,11 @@ extension SceneDelegate {
+       sumoCore: AppState.shared.sumoCore,
+       profileController: profileController,
+       profile: AppState.shared.profile,
+-      attributionManager: profileState.attributionManager,
+-      rewards: profileState.rewards,
+       shieldStats: profileState.shieldStats,
+-      newsFeedDataSource: AppState.shared.newsFeedDataSource,
+       userActivity: sceneState.connectionOptions.userActivities.first,
+       downloadBackgroundTaskModel: AppState.shared.downloadBackgroundTaskModel
+     )
+ 
+-    // Setup Playlist Car-Play
+-    // TODO: Decide what to do if we have multiple windows
+-    // as it is only possible to have a single car-play instance.
+-    // Once we move to iOS 14+, this is easy to fix as we just pass car-play a `MediaStreamer`
+-    // instance instead of a `BrowserViewController`.
+-    PlaylistCoordinator.shared.do {
+-      $0.browserController = browserViewController
+-    }
+-
+     return browserViewController
+   }
+ 
+@@ -419,42 +361,6 @@ extension SceneDelegate {
+       }
+     }
+ 
+-    // Handle URP Lookup at first launch
+-    if SceneDelegate.shouldHandleUrpLookup {
+-      SceneDelegate.shouldHandleUrpLookup = false
+-
+-      profileState.attributionManager.handleReferralLookup { [weak browserViewController] url in
+-        browserViewController?.openReferralLink(url: url)
+-      }
+-    }
+-
+-    // Handle Install Attribution Fetch at first launch
+-    if SceneDelegate.shouldHandleInstallAttributionFetch {
+-      SceneDelegate.shouldHandleInstallAttributionFetch = false
+-      let attributionManager = profileState.attributionManager
+-
+-      // First time user should send dau ping after onboarding last stage _ p3a consent screen
+-      // The reason p3a user consent is necesserray to call search ad install attribution API methods
+-      if !Preferences.AppState.dailyUserPingAwaitingUserConsent.value {
+-        // If P3A is not enabled, send the organic install code at daily pings which is BRV001
+-        // User has not opted in to share private and anonymous product insights
+-        if AppState.shared.sumoCore.p3aUtils.isP3AEnabled {
+-          Task { @MainActor in
+-            do {
+-              try await attributionManager.handleSearchAdsInstallAttribution()
+-            } catch {
+-              Logger.module.debug("Error fetching ads attribution default code is sent \(error)")
+-              // Sending default organic install code for dau
+-              attributionManager.setupReferralCodeAndPingServer()
+-            }
+-          }
+-        } else {
+-          // Sending default organic install code for dau
+-          attributionManager.setupReferralCodeAndPingServer()
+-        }
+-      }
+-    }
+-
+     // Adding Observer to enable sync types
+     NotificationCenter.default.addObserver(
+       self,
+@@ -463,22 +369,11 @@ extension SceneDelegate {
+       object: nil
+     )
+ 
+-    let originService = BraveOriginServiceFactory.get(profile: profileState.profile)
+-    Task {
+-      // This is early enough in the app lifetime that we need to explicitly call
+-      // `checkPurchaseState` rather than simply read `isPurchased` as it wont yet be cached.
+-      let isOriginPurchased = await originService?.checkPurchaseState() ?? false
+-      if isOriginPurchased {
+-        PrivacyReportsManager.cancelNotification()
+-      } else {
+-        PrivacyReportsManager.scheduleNotification(debugMode: !AppConstants.isOfficialBuild)
+-      }
+-    }
++    PrivacyReportsManager.scheduleNotification(debugMode: !AppConstants.isOfficialBuild)
+     PrivacyReportsManager.consolidateData()
+     PrivacyReportsManager.scheduleProcessingBlockedRequests(
+       isPrivateBrowsing: browserViewController.privateBrowsingManager.isPrivateBrowsing
+     )
+-    PrivacyReportsManager.scheduleVPNAlertsTask()
+ 
+     // Handle Custom Activity and Intents
+     if let currentActivity = sceneState.connectionOptions.userActivities.first {
+@@ -492,8 +387,6 @@ extension SceneDelegate {
+     if sceneState.windowScene.activationState == .foregroundActive {
+       // Perform any actions that would also execute in sceneDidBecomeActive
+       Preferences.AppState.backgroundedCleanly.value = false
+-      sendDAUPingIfNeeded()
+-      refreshSKUsCredentials(in: sceneState.windowScene)
+       handleQuickActionsIfNeeded(browserViewController: browserViewController)
+     }
+   }
+@@ -516,9 +409,6 @@ extension SceneDelegate {
+   ) {
+     let shortcut: WidgetShortcut? =
+       switch appIntent {
+-      // The static controls carry no parameter, so the intent type alone identifies the shortcut.
+-      case is OpenSumoSearchControlIntent: .search
+-      case is OpenAskSumoControlIntent: .askSumo
+       case let intent as OpenControlWidgetShortcutIntent: intent.shortcutOption.widgetShortcut
+       default: nil
+       }
+@@ -527,24 +417,6 @@ extension SceneDelegate {
+     }
+   }
+ 
+-  private func sendDAUPingIfNeeded() {
+-    guard let profileState = Self.profileState else { return }
+-    // We try to send DAU ping each time the app goes to foreground to work around network edge cases
+-    // (offline, bad connection etc.).
+-    // Also send the ping only after install attribution has processed.
+-    if Preferences.URP.installAttributionLookupOutstanding.value == false {
+-      profileState.dau.sendPingToServer()
+-    }
+-  }
+-
+-  private func refreshSKUsCredentials(in scene: UIWindowScene) {
+-    Task { @MainActor in
+-      if let profile = Self.profileState?.profile {
+-        await Skus.SkusServiceFactory.get(profile: profile)?.refreshSkusCredentials()
+-      }
+-    }
+-  }
+-
+   private func handleCustomUserActivityActions(_ scene: UIScene, userActivity: NSUserActivity) {
+     guard let scene = scene as? UIWindowScene else {
+       return
+@@ -617,34 +489,6 @@ extension SceneDelegate {
+       }
+ 
+       return
+-    case ActivityType.enableSumoVPN.identifier:
+-      if let browserViewController = scene.browserViewController {
+-        ActivityShortcutManager.shared.performShortcutActivity(
+-          type: .enableSumoVPN,
+-          using: browserViewController
+-        )
+-      }
+-
+-      return
+-    case ActivityType.openSumoNews.identifier:
+-      let isNewsAvailable =
+-        AppState.shared.sumoCore.profileController?.profile.prefs.isSumoNewsAvailable ?? true
+-      if isNewsAvailable, let browserViewController = scene.browserViewController {
+-        ActivityShortcutManager.shared.performShortcutActivity(
+-          type: .openSumoNews,
+-          using: browserViewController
+-        )
+-      }
+-
+-      return
+-    case ActivityType.openPlayList.identifier:
+-      if let browserViewController = scene.browserViewController {
+-        ActivityShortcutManager.shared.performShortcutActivity(
+-          type: .openPlayList,
+-          using: browserViewController
+-        )
+-      }
+-
+     case ActivityType.openSyncedTabs.identifier:
+       if let browserViewController = scene.browserViewController {
+         ActivityShortcutManager.shared.performShortcutActivity(
+@@ -658,14 +502,6 @@ extension SceneDelegate {
+     }
+ 
+     if let url = userActivity.webpageURL {
+-      switch UniversalLinkManager.universalLinkType(for: url, checkPath: false) {
+-      case .buyVPN:
+-        scene.browserViewController?.presentCorrespondingVPNViewController()
+-        return
+-      case .none:
+-        break
+-      }
+-
+       let isPrivateBrowsing =
+         scene.browserViewController?.privateBrowsingManager.isPrivateBrowsing == true
+       scene.browserViewController?.switchToTabForURLOrOpen(
+@@ -748,10 +584,7 @@ extension SceneDelegate {
+     sumoCore: SumoCoreMain,
+     profileController: SumoProfileController,
+     profile: LegacyBrowserProfile,
+-    attributionManager: AttributionManager,
+-    rewards: Sumo.SumoRewards,
+     shieldStats: SumoGlobalShieldStats,
+-    newsFeedDataSource: SumoNews.FeedDataSource,
+     userActivity: NSUserActivity?,
+     downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
+   ) -> BrowserViewController {
+@@ -817,13 +650,10 @@ extension SceneDelegate {
+     let browserViewController = BrowserViewController(
+       windowId: windowId,
+       profile: profile,
+-      attributionManager: attributionManager,
+       sumoCore: sumoCore,
+       profileController: profileController,
+-      rewards: rewards,
+       shieldStats: shieldStats,
+       crashedLastSession: crashedLastSession,
+-      newsFeedDataSource: newsFeedDataSource,
+       privateBrowsingManager: privateBrowsingManager,
+       downloadBackgroundTaskModel: downloadBackgroundTaskModel
+     )
+@@ -834,9 +664,6 @@ extension SceneDelegate {
+       // Add restoration class, the factory that will return the ViewController we will restore with.
+       $0.restorationIdentifier = BrowserState.sceneId
+       $0.restorationClass = SceneDelegate.self
+-
+-      // Remove Ad-Grant Reminders
+-      $0.removeScheduledAdGrantReminders()
+     }
+ 
+     if let tabIdString = userActivity?.userInfo?["TabID"] as? String,

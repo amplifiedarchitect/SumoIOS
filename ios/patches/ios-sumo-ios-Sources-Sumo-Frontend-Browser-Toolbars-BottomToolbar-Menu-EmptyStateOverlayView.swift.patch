@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/EmptyStateOverlayView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/EmptyStateOverlayView.swift
+index e7ffb5d8baa4b0a9ed353514afb731cbb6340673..fbb4b880a791053ccaa6dc9d741364249a5e3c50 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/EmptyStateOverlayView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/EmptyStateOverlayView.swift
+@@ -192,10 +192,6 @@ class EmptyStateOverlayView: UIView {
+     informationLabel.text = text
+   }
+ 
+-  func updateDescriptionLabel(with text: String) {
+-    descriptionLabel.text = text
+-  }
+-
+   @objc private func tappedActionButton() {
+     actionHandler?()
+   }

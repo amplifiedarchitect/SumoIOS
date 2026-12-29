@@ -1,0 +1,34 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderTests.swift b/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderTests.swift
+index 5958f0b7391bfce04687805679187ede22960f43..3a71ab2653435e19ff641036cb8fa7a78b429bac 100644
+--- a/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderTests.swift
+@@ -11,15 +11,15 @@ class ResourceDownloaderTests: XCTestCase {
+   func testSuccessfulResourceDownload() throws {
+     // Given
+     let expectation = XCTestExpectation(description: "Test downloading resources")
+-    let resource = SumoS3Resource.slimList
+-    let firstDownloader = ResourceDownloader<SumoS3Resource>(
++    let resource = testResource
++    let firstDownloader = ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>(
+       networkManager: NetworkManager.makeNetworkManager(
+         for: [resource],
+         statusCode: 200,
+         etag: "123"
+       )
+     )
+-    let secondDownloader = ResourceDownloader<SumoS3Resource>(
++    let secondDownloader = ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>(
+       networkManager: NetworkManager.makeNetworkManager(
+         for: [resource],
+         statusCode: 304,
+@@ -67,8 +67,8 @@ class ResourceDownloaderTests: XCTestCase {
+   func testFailedResourceDownload() throws {
+     // Given
+     let expectation = XCTestExpectation(description: "Test downloading resource")
+-    let resource = SumoS3Resource.slimList
+-    let downloader = ResourceDownloader<SumoS3Resource>(
++    let resource = testResource
++    let downloader = ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>(
+       networkManager: NetworkManager.makeNetworkManager(
+         for: [resource],
+         statusCode: 404

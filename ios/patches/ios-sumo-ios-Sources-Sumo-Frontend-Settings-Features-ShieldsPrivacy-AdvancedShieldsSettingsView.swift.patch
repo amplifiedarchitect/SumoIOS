@@ -1,0 +1,12 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldsSettingsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldsSettingsView.swift
+index cb88af053b99527bb886f2e5429ecd6dd4110e22..c8b55e5930c418a7fe732bc77313dd48e4ec7055 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldsSettingsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldsSettingsView.swift
+@@ -4,7 +4,6 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import SumoNews
+ import SumoUI
+ import Preferences
+ import Strings

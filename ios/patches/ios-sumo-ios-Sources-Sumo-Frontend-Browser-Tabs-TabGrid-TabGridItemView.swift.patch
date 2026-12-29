@@ -1,0 +1,54 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridItemView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridItemView.swift
+index e1cd8d8eec2f085c6f8b48d54b52d56bca09663a..349b343d80f3c87b04a07377e3953e365cfac151 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridItemView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridItemView.swift
+@@ -3,6 +3,7 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
++import DesignSystem
+ import SumoStrings
+ import Favicon
+ import Foundation
+@@ -17,11 +18,7 @@ class TabGridItemViewModel: TabObserver {
+   private(set) var isVisible: Bool = false
+   var isSelectedInEditMode: Bool = false
+   var isPrivateBrowsing: Bool = false
+-  var swipeToDeleteGestureState: GestureState?
+-
+-  struct GestureState {
+-    var initialCenter: CGPoint = .zero
+-  }
++  var isSwipingToClose: Bool = false
+ 
+   @ObservationIgnored
+   private weak var tab: (any TabState)?
+@@ -56,7 +53,7 @@ class TabGridItemViewModel: TabObserver {
+     favicon = nil
+     snapshot = nil
+     isVisible = false
+-    swipeToDeleteGestureState = nil
++    isSwipingToClose = false
+     isSelectedInEditMode = false
+   }
+ 
+@@ -125,6 +122,7 @@ struct TabGridItemView: View {
+               Label(Strings.TabGrid.closeTab, sumoSystemImage: "leo.close")
+                 .labelStyle(.iconOnly)
+             }
++            .buttonStyle(.bare)
+           }
+         }
+         .imageScale(.large)
+@@ -171,9 +169,9 @@ struct TabGridItemView: View {
+           Color(uiColor: browserColors.tabSwitcherCellBackground)
+             .shadow(
+               .drop(
+-                color: viewModel.swipeToDeleteGestureState != nil
++                color: viewModel.isSwipingToClose
+                   ? Color.black.opacity(0.25) : Color(sumoSystemName: .elevationSecondary),
+-                radius: viewModel.swipeToDeleteGestureState != nil ? 15 : 4,
++                radius: viewModel.isSwipingToClose ? 15 : 4,
+                 x: 0,
+                 y: 1
+               )

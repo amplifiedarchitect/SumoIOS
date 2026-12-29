@@ -1,0 +1,275 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/TopToolbarView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/TopToolbarView.swift
+index 5c075c49ccf7ff450d1739200f2eae7c7d8122f2..3cc836f874d875d614d4ad4546f852755ce0edfc 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/TopToolbarView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/TopToolbarView.swift
+@@ -19,12 +19,6 @@ import Web
+ protocol TopToolbarDelegate: AnyObject {
+   func topToolbarDidPressTabs(_ topToolbar: TopToolbarView)
+   func topToolbarDidPressReaderMode(_ topToolbar: TopToolbarView)
+-  func topToolbarDidPressPlaylistButton(_ urlBar: TopToolbarView)
+-  func topToolbarDidPressPlaylistMenuAction(
+-    _ urlBar: TopToolbarView,
+-    action: PlaylistURLBarButton.MenuAction
+-  )
+-  func topToolbarDidPressTranslateButton(_ urlBar: TopToolbarView)
+   /// The user tapped the location bar to begin editing the URL. The receiver should present the
+   /// search input rather than mutating the toolbar.
+   func topToolbarDidRequestSearchInput(
+@@ -37,19 +31,14 @@ protocol TopToolbarDelegate: AnyObject {
+   // Returns either (search query, true) or (url, false).
+   func topToolbarDisplayTextForURL(_ url: URL?) -> (String?, Bool)
+   func topToolbarDidBeginDragInteraction(_ topToolbar: TopToolbarView)
+-  func topToolbarAvailableShortcutButtons(
+-    _ topToolbar: TopToolbarView
+-  ) -> OrderedSet<WidgetShortcut>
+   func topToolbarDidTapShortcutButton(_ topToolbar: TopToolbarView)
+   func topToolbarDidTapSumoShieldsButton(_ topToolbar: TopToolbarView)
+-  func topToolbarDidTapSumoRewardsButton(_ topToolbar: TopToolbarView)
+   func topToolbarDidTapMenuButton(_ topToolbar: TopToolbarView)
+   func topToolbarDidPressVoiceSearchButton(_ urlBar: TopToolbarView)
+   func topToolbarDidPressPasteAndGoButton(_ urlBar: TopToolbarView)
+   func topToolbarDidPressStop(_ urlBar: TopToolbarView)
+   func topToolbarDidPressReload(_ urlBar: TopToolbarView)
+   func topToolbarDidPressQrCodeButton(_ urlBar: TopToolbarView)
+-  func topToolbarDidTapWalletButton(_ urlBar: TopToolbarView)
+   func topToolbarDidTapSecureContentState(_ urlBar: TopToolbarView)
+   func topToolbarIsShieldsEnabled(_ topToolbar: TopToolbarView, for url: URL?) -> Bool
+ }
+@@ -64,14 +53,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     static let textFieldCornerRadius: CGFloat = 10
+   }
+ 
+-  // MARK: URLBarButton
+-
+-  enum URLBarButton {
+-    case wallet
+-    case playlist
+-    case translate
+-  }
+-
+   // MARK: Internal
+ 
+   var helper: ToolbarHelper?
+@@ -123,7 +104,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+   ).then {
+     $0.translatesAutoresizingMaskIntoConstraints = false
+     $0.readerModeState = .unavailable
+-    $0.translationState = .unavailable
+     $0.delegate = self
+     $0.layer.cornerRadius = UX.textFieldCornerRadius
+     $0.layer.cornerCurve = .continuous
+@@ -144,15 +124,10 @@ class TopToolbarView: UIView, ToolbarProtocol {
+       $0.size.greaterThanOrEqualTo(32)
+     }
+     $0.menu = .init(children: [
+-      UIDeferredMenuElement.uncached { [weak self] handler in
+-        guard let self, let availableShortcuts = delegate?.topToolbarAvailableShortcutButtons(self)
+-        else {
+-          handler([])
+-          return
+-        }
++      UIDeferredMenuElement.uncached { handler in
+         let options = UIMenu(
+           options: [.singleSelection, .displayInline],
+-          children: availableShortcuts.map { shortcut in
++          children: WidgetShortcut.buttonShortcuts.map { shortcut in
+             UIAction(
+               title: shortcut.displayString,
+               image: shortcut.image,
+@@ -186,6 +161,7 @@ class TopToolbarView: UIView, ToolbarProtocol {
+   var shareButton = ToolbarButton()
+   var addTabButton = ToolbarButton()
+   var searchButton = ToolbarButton()
++  let assistantButton: ToolbarButton = AssistantButton()
+   lazy var menuButton = ToolbarButton().then {
+     $0.accessibilityIdentifier = "topToolbarView-menuButton"
+   }
+@@ -199,7 +175,7 @@ class TopToolbarView: UIView, ToolbarProtocol {
+   lazy var actionButtons: [UIButton] = [
+     shareButton, tabsButton, shortcutButton,
+     forwardButton, backButton, menuButton,
+-    shieldsButton, rewardsButton, addTabButton,
++    shieldsButton, addTabButton, assistantButton,
+   ].compactMap { $0 }
+ 
+   private let mainStackView = UIStackView().then {
+@@ -220,24 +196,9 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     $0.spacing = 8
+   }
+ 
+-  private let shieldsRewardsStack = UIStackView().then {
+-    $0.distribution = .fillEqually
+-    $0.spacing = 8
+-    $0.setContentHuggingPriority(.required, for: .horizontal)
+-  }
+-
+-  /// The currently visible URL bar button beside the refresh button.
+-  private(set) var currentURLBarButton: URLBarButton? {
+-    didSet {
+-      locationView.walletButton.stackViewAnimationSafeIsHidden = currentURLBarButton != .wallet
+-      locationView.playlistButton.stackViewAnimationSafeIsHidden =
+-        currentURLBarButton != .playlist
+-    }
+-  }
+-
+   private(set) lazy var shieldsButton: ToolbarButton = {
+     let button = ToolbarButton()
+-    button.setImage(UIImage(sharedNamed: "sumo.logo"), for: .normal)
++    button.setImage(UIImage(sharedNamed: "sumo.shields"), for: .normal)
+     button.addTarget(self, action: #selector(didTapSumoShieldsButton), for: .touchUpInside)
+     button.imageView?.contentMode = .scaleAspectFit
+     button.accessibilityLabel = Strings.sumoPanel
+@@ -248,12 +209,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     return button
+   }()
+ 
+-  private(set) lazy var rewardsButton: RewardsButton = {
+-    let button = RewardsButton()
+-    button.addTarget(self, action: #selector(didTapSumoRewardsButton), for: .touchUpInside)
+-    return button
+-  }()
+-
+   lazy var locationContainer = LocationContainerView().then {
+     $0.translatesAutoresizingMaskIntoConstraints = false
+   }
+@@ -306,13 +261,11 @@ class TopToolbarView: UIView, ToolbarProtocol {
+ 
+     trailingItemsStackView.addArrangedSubview(tabsButton)
+     trailingItemsStackView.addArrangedSubview(addTabButton)
++    trailingItemsStackView.addArrangedSubview(assistantButton)
+     trailingItemsStackView.addArrangedSubview(menuButton)
+ 
+-    shieldsRewardsStack.addArrangedSubview(shieldsButton)
+-    shieldsRewardsStack.addArrangedSubview(rewardsButton)
+-
+     [
+-      leadingItemsStackView, locationContainer, shieldsRewardsStack, trailingItemsStackView,
++      leadingItemsStackView, locationContainer, shieldsButton, trailingItemsStackView,
+     ].forEach {
+       mainStackView.addArrangedSubview($0)
+     }
+@@ -338,7 +291,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+       })
+       .store(in: &cancellables)
+ 
+-    updateURLBarButtonsVisibility()
+     helper?.updateForTraitCollection(
+       traitCollection,
+       browserColors: privateBrowsingManager.browserColors,
+@@ -402,9 +354,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     shieldsButton.snp.remakeConstraints {
+       $0.size.equalTo(pointSize)
+     }
+-    rewardsButton.snp.remakeConstraints {
+-      $0.size.equalTo(pointSize)
+-    }
+   }
+ 
+   private func setupConstraints() {
+@@ -507,19 +456,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     if locationView.readerModeState != readerModeState {
+       locationView.readerModeState = readerModeState
+     }
+-    let translationState = toolbarState.translationState
+-    if locationView.translationState != translationState {
+-      locationView.translationState = translationState
+-    }
+-    let playlistButtonState = toolbarState.playlistButtonState
+-    if locationView.playlistButton.buttonState != playlistButtonState {
+-      locationView.playlistButton.buttonState = playlistButtonState
+-    }
+-    let walletButtonState = toolbarState.walletButtonState
+-    if locationView.walletButton.buttonState != walletButtonState {
+-      locationView.walletButton.buttonState = walletButtonState
+-    }
+-    updateURLBarButtonsVisibility()
+   }
+ 
+   @available(iOS, introduced: 18, obsoleted: 26, message: "Use updateProperties directly")
+@@ -546,32 +482,14 @@ class TopToolbarView: UIView, ToolbarProtocol {
+     locationView.progressBar.setProgress(0, animated: false)
+   }
+ 
+-  /// Updates the `currentURLBarButton` based on priority: 1) Wallet 2) Playlist 3) ReaderMode.
+-  private func updateURLBarButtonsVisibility() {
+-    if locationView.walletButton.buttonState != .inactive {
+-      currentURLBarButton = .wallet
+-    } else if locationView.playlistButton.buttonState != .none {
+-      currentURLBarButton = .playlist
+-    } else {
+-      currentURLBarButton = nil
+-    }
+-  }
+-
+   func updateViewsForToolbarChanges() {
+     backButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
+     forwardButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
+     shareButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
+     trailingItemsStackView.stackViewAnimationSafeIsHidden = toolbarIsShowing
+ 
+-    let selectedShortcut: WidgetShortcut? = {
+-      let shortcut = Preferences.General.toolbarShortcutButton.value.flatMap(WidgetShortcut.init)
+-      if let delegate, let shortcut,
+-        !delegate.topToolbarAvailableShortcutButtons(self).contains(shortcut)
+-      {
+-        return nil
+-      }
+-      return shortcut
+-    }()
++    let selectedShortcut = Preferences.General.toolbarShortcutButton.value
++      .flatMap(WidgetShortcut.init)
+     shortcutButton.stackViewAnimationSafeIsHidden = selectedShortcut == nil
+     if let selectedShortcut {
+       shortcutButton.setImage(selectedShortcut.image, for: .normal)
+@@ -584,8 +502,8 @@ class TopToolbarView: UIView, ToolbarProtocol {
+   /// Update the shields icon based on whether or not shields are enabled for this site
+   func refreshShieldsStatus() {
+     // Default on
+-    var shieldIcon = "sumo.logo"
+-    let shieldsOffIcon = "sumo.logo.greyscale"
++    var shieldIcon = "sumo.shields"
++    let shieldsOffIcon = "sumo.shields.off"
+     if let currentURL = locationView.url, currentURL.isWebPage(includeDataURIs: false) {
+       let isShieldsEnabled =
+         delegate?.topToolbarIsShieldsEnabled(self, for: currentURL) ?? true
+@@ -647,10 +565,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
+   @objc private func didTapSumoShieldsButton() {
+     delegate?.topToolbarDidTapSumoShieldsButton(self)
+   }
+-
+-  @objc private func didTapSumoRewardsButton() {
+-    delegate?.topToolbarDidTapSumoRewardsButton(self)
+-  }
+ }
+ 
+ // MARK:  PreferencesObserver
+@@ -702,29 +616,10 @@ extension TopToolbarView: TabLocationViewDelegate {
+     delegate?.topToolbarDidPressReaderMode(self)
+   }
+ 
+-  func tabLocationViewDidTapPlaylist(_ tabLocationView: TabLocationView) {
+-    delegate?.topToolbarDidPressPlaylistButton(self)
+-  }
+-
+-  func tabLocationViewDidTapPlaylistMenuAction(
+-    _ tabLocationView: TabLocationView,
+-    action: PlaylistURLBarButton.MenuAction
+-  ) {
+-    delegate?.topToolbarDidPressPlaylistMenuAction(self, action: action)
+-  }
+-
+-  func tabLocationViewDidTapTranslateButton(_ tabLocationView: TabLocationView) {
+-    delegate?.topToolbarDidPressTranslateButton(self)
+-  }
+-
+   func tabLocationViewDidBeginDragInteraction(_ tabLocationView: TabLocationView) {
+     delegate?.topToolbarDidBeginDragInteraction(self)
+   }
+ 
+-  func tabLocationViewDidTapWalletButton(_ urlBar: TabLocationView) {
+-    delegate?.topToolbarDidTapWalletButton(self)
+-  }
+-
+   func tabLocationViewDidTapSecureContentState(_ urlBar: TabLocationView) {
+     delegate?.topToolbarDidTapSecureContentState(self)
+   }

@@ -1,0 +1,24 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Widgets.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Widgets.swift
+index 7f20abc3f307125f637018a344d9bd4f02580e9f..0da62a00fbca1be0d67dc08f1bb4cfe5066ab4f7 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Widgets.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Widgets.swift
+@@ -16,19 +16,6 @@ extension BrowserViewController: NSFetchedResultsControllerDelegate {
+     updateWidgetFavoritesData()
+   }
+ 
+-  /// Writes the set of shortcuts that are currently unavailable (e.g. disabled
+-  /// by a Sumo Origin policy) to shared storage so the Shortcuts widgets can
+-  /// hide them from both the configuration picker and installed widgets.
+-  func updateWidgetShortcutsData() {
+-    let disabled = WidgetShortcut.disabledWidgetShortcuts(
+-      prefs: profileController.profile.prefs,
+-      isWalletAvailable: profileController.sumoWalletAPI.isAllowed
+-    )
+-    Task {
+-      await DisabledShortcutsWidgetData.updateDisabledShortcuts(disabled)
+-    }
+-  }
+-
+   func updateWidgetFavoritesData() {
+     guard let frc = widgetBookmarksFRC else { return }
+     try? frc.performFetch()

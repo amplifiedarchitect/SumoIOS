@@ -1,0 +1,381 @@
+diff --git a/ios/sumo-ios/Tests/UserAgentTests/UserAgentBuilderTests.swift b/ios/sumo-ios/Tests/UserAgentTests/UserAgentBuilderTests.swift
+index 1a5f709856eea564035bc490f053565f2f365d5e..7a8e157cdcbd571ba3d309086e0e7b15f49e32fc 100644
+--- a/ios/sumo-ios/Tests/UserAgentTests/UserAgentBuilderTests.swift
++++ b/ios/sumo-ios/Tests/UserAgentTests/UserAgentBuilderTests.swift
+@@ -24,66 +24,7 @@ class UserAgentBuilderTests: XCTestCase {
+   private let iPhone = MockPhoneDevice()
+   private let iPad = MockPadDevice()
+ 
+-  // test bundles have a different major version than the app will have
+-  private var bundleMajorVersion: String {
+-    guard
+-      let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+-        as? String,
+-      let majorVersion = version.components(separatedBy: ".").first
+-    else {
+-      return ""
+-    }
+-    return majorVersion
+-  }
+-
+-  // Test SumoUserAgentBuilder for desktop with `useAppIdentifierEnabled` enabled
+-  func testDesktopSumoUA() {
+-    let iOS16 = OperatingSystemVersion(majorVersion: 16, minorVersion: 0, patchVersion: 0)
+-    let iOS16DesktopSumoUA =
+-      """
+-      Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Version/16.0 \
+-      Safari/605.1.15
+-      """
+-
+-    XCTAssertEqual(
+-      iOS16DesktopSumoUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS16).build(desktopMode: true),
+-      "iOS 16 desktop Sumo User Agent on iPhone doesn't match"
+-    )
+-
+-    XCTAssertEqual(
+-      iOS16DesktopSumoUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS16, useAppIdentifierEnabled: true).build(desktopMode: true),
+-      "iOS 16 desktop Sumo User Agent on iPad doesn't match"
+-    )
+-
+-    let iOS17 = OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 1)
+-    let iOS17DesktopSumoUA =
+-      """
+-      Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Version/17.0.1 \
+-      Safari/605.1.15
+-      """
+-
+-    XCTAssertEqual(
+-      iOS17DesktopSumoUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS17, useAppIdentifierEnabled: true).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPhone doesn't match"
+-    )
+-
+-    XCTAssertEqual(
+-      iOS17DesktopSumoUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS17, useAppIdentifierEnabled: true).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPad doesn't match"
+-    )
+-  }
+-
+-  // Test SumoUserAgentBuilder for desktop with `useAppIdentifierEnabled` disabled or masked
++  // Test UserAgentBuilder for desktop
+   func testDesktopUA() {
+     let iOS16 = OperatingSystemVersion(majorVersion: 16, minorVersion: 0, patchVersion: 0)
+     let iOS16DesktopUA =
+@@ -96,23 +37,13 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iOS16DesktopUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS16, useAppIdentifierEnabled: false).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPhone doesn't match"
+-    )
+-    XCTAssertEqual(
+-      iOS16DesktopUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS16, useAppIdentifierEnabled: true).build(desktopMode: true, useSafariUA: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: iOS16).build(desktopMode: true),
+       "iOS 16 desktop User Agent on iPhone doesn't match"
+     )
+ 
+     XCTAssertEqual(
+       iOS16DesktopUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS16, useAppIdentifierEnabled: false).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPad doesn't match"
+-    )
+-    XCTAssertEqual(
+-      iOS16DesktopUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS16, useAppIdentifierEnabled: true).build(desktopMode: true, useSafariUA: true),
++      UserAgentBuilder(device: iPad, iOSVersion: iOS16).build(desktopMode: true),
+       "iOS 16 desktop User Agent on iPad doesn't match"
+     )
+ 
+@@ -127,105 +58,18 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iOS17DesktopUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS17, useAppIdentifierEnabled: false).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPhone doesn't match"
+-    )
+-    XCTAssertEqual(
+-      iOS17DesktopUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS17, useAppIdentifierEnabled: true).build(desktopMode: true, useSafariUA: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: iOS17).build(desktopMode: true),
+       "iOS 16 desktop User Agent on iPhone doesn't match"
+     )
+ 
+     XCTAssertEqual(
+       iOS17DesktopUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS17, useAppIdentifierEnabled: false).build(desktopMode: true),
+-      "iOS 16 desktop User Agent on iPad doesn't match"
+-    )
+-    XCTAssertEqual(
+-      iOS17DesktopUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS17, useAppIdentifierEnabled: true).build(desktopMode: true, useSafariUA: true),
++      UserAgentBuilder(device: iPad, iOSVersion: iOS17).build(desktopMode: true),
+       "iOS 16 desktop User Agent on iPad doesn't match"
+     )
+   }
+ 
+-  // Test SumoUserAgentBuilder for specific mobile version with `useAppIdentifierEnabled` enabled
+-  func testSpecificMobileSumoUA() {
+-    // Put specific devices here, look how mobile UA looks like on your device and do hardcoded compare
+-    // For general UA tests there is another regex based test.
+-    //
+-    // For iPads please remember that desktop UA is used by default on 13+,
+-    // switch to mobile UA in safari before pasting the results here.
+-    //
+-    // At the moment each iOS version has one corresponding Safari UA attached
+-    // so for example 13.1 and 13.3 have the same UA.
+-
+-    // MARK: - iOS 17
+-    let iPhone_safari_17_UA = """
+-      Mozilla/5.0 (iPhone; CPU iPhone OS 17_0_1 like Mac OS X) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    let iPad_safari_17_UA = """
+-      Mozilla/5.0 (iPad; CPU OS 17_0_1 like Mac OS X) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    // MARK: 17.0.1
+-    let ios17_0_1 = OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 1)
+-
+-    XCTAssertEqual(
+-      iPhone_safari_17_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios17_0_1, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "Sumo user agent for iOS 17.0.1 iPhone doesn't match."
+-    )
+-
+-    XCTAssertEqual(
+-      iPad_safari_17_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios17_0_1, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "Sumo user agent for iOS 17.0.1 iPad doesn't match."
+-    )
+-
+-    // MARK: - iOS 16
+-    let iPhone_safari_16_UA = """
+-      Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    let iPad_safari_16_UA = """
+-      Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    // MARK: 16.1
+-
+-    let ios16_6 = OperatingSystemVersion(majorVersion: 16, minorVersion: 6, patchVersion: 0)
+-
+-    XCTAssertEqual(
+-      iPhone_safari_16_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios16_6, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "Sumo user agent for iOS 16.6 iPhone doesn't match."
+-    )
+-
+-    XCTAssertEqual(
+-      iPad_safari_16_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios16_6, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "Sumo user agent for iOS 16.6 iPad doesn't match."
+-    )
+-  }
+-
+-  // Test SumoUserAgentBuilder for specific mobile version with `useAppIdentifierEnabled` disabled or masked
++  // Test UserAgentBuilder for specific mobile version
+   func testSpecificMobileUA() {
+     // Put specific devices here, look how mobile UA looks like on your device and do hardcoded compare
+     // For general UA tests there is another regex based test.
+@@ -233,7 +77,7 @@ class UserAgentBuilderTests: XCTestCase {
+     // For iPads please remember that desktop UA is used by default on 13+,
+     // switch to mobile UA in safari before pasting the results here.
+     //
+-    // At the moment, unlike when using Sumo user agent, each iOS version has one corresponding
++    // Each iOS version has one corresponding
+     // Safari UA attached so for example 13.1 and 13.3 won't have the same UA.
+ 
+     // MARK: - iOS 17
+@@ -258,23 +102,13 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iPhone_safari_17_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios17_0_1, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 17.0.1 iPhone doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPhone_safari_17_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios17_0_1, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: ios17_0_1).build(desktopMode: false),
+       "User agent for iOS 17.0.1 iPhone doesn't match."
+     )
+ 
+     XCTAssertEqual(
+       iPad_safari_17_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios17_0_1, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 17.0.1 iPad doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPad_safari_17_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios17_0_1, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPad, iOSVersion: ios17_0_1).build(desktopMode: false),
+       "User agent for iOS 17.0.1 iPad doesn't match."
+     )
+ 
+@@ -301,54 +135,18 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iPhone_safari_16_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios16_6, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 16.6 iPhone doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPhone_safari_16_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios16_6, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: ios16_6).build(desktopMode: false),
+       "User agent for iOS 16.6 iPhone doesn't match."
+     )
+ 
+     XCTAssertEqual(
+       iPad_safari_16_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios16_6, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 16.6 iPad doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPad_safari_16_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios16_6, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPad, iOSVersion: ios16_6).build(desktopMode: false),
+       "User agent for iOS 16.6 iPad doesn't match."
+     )
+   }
+ 
+-  // Test SumoUserAgentBuilder for specific desktop version with `useAppIdentifierEnabled` enabled
+-  func testFutureProofDesktopSumoUA() {
+-    let iOS34DesktopSumoUA =
+-      """
+-      Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) \
+-      AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Version/34.0 \
+-      Safari/605.1.15
+-      """
+-
+-    let iOS34 = OperatingSystemVersion(majorVersion: 34, minorVersion: 0, patchVersion: 0)
+-
+-    XCTAssertEqual(
+-      iOS34DesktopSumoUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS34, useAppIdentifierEnabled: true).build(desktopMode: true),
+-      "iOS 17 fallback desktop Sumo User Agent on iPhone doesn't match"
+-    )
+-
+-    XCTAssertEqual(
+-      iOS34DesktopSumoUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS34, useAppIdentifierEnabled: true).build(desktopMode: true),
+-      "iOS 17 fallback desktop Sumo User Agent on iPad doesn't match"
+-    )
+-  }
+-
+-  // Test SumoUserAgentBuilder for future desktop version with `useAppIdentifierEnabled` disabled or masked
++  // Test UserAgentBuilder for future desktop version
+   func testFutureProofDesktopUA() {
+     let iOS34DesktopUA =
+       """
+@@ -362,49 +160,18 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iOS34DesktopUA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: iOS34, useAppIdentifierEnabled: false).build(desktopMode: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: iOS34).build(desktopMode: true),
+       "iOS 17 fallback desktop User Agent on iPhone doesn't match"
+     )
+ 
+     XCTAssertEqual(
+       iOS34DesktopUA,
+-      UserAgentBuilder(device: iPad, iOSVersion: iOS34, useAppIdentifierEnabled: false).build(desktopMode: true),
++      UserAgentBuilder(device: iPad, iOSVersion: iOS34).build(desktopMode: true),
+       "iOS 17 fallback desktop User Agent on iPad doesn't match"
+     )
+   }
+ 
+-  // Test SumoUserAgentBuilder for future mobile version with `useAppIdentifierEnabled` enabled
+-  func testFutureProofMobileSumoUA() {
+-    // MARK: - iPhone iOS 34
+-    let ios34 = OperatingSystemVersion(majorVersion: 34, minorVersion: 0, patchVersion: 0)
+-    let iPhone_safari_34_Sumo_UA = """
+-      Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    XCTAssertEqual(
+-      iPhone_safari_34_Sumo_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios34, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "User agent for iOS 34.0 iPhone doesn't match."
+-    )
+-
+-    let iPad_safari_34_Sumo_UA = """
+-      Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) \
+-      Sumo/\(bundleMajorVersion) \
+-      Mobile/15E148 \
+-      Safari/604.1
+-      """
+-
+-    XCTAssertEqual(
+-      iPad_safari_34_Sumo_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios34, useAppIdentifierEnabled: true).build(desktopMode: false),
+-      "User agent for iOS 34.0 iPad doesn't match."
+-    )
+-  }
+-
+-  // Test SumoUserAgentBuilder for future mobile version with `useAppIdentifierEnabled` disabled or masked
++  // Test UserAgentBuilder for future mobile version
+   func testFutureProofMobileUA() {
+     // MARK: - iPhone iOS 34
+     let ios34 = OperatingSystemVersion(majorVersion: 34, minorVersion: 0, patchVersion: 0)
+@@ -418,12 +185,7 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iPhone_safari_34_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios34, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 34.0 iPhone doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPhone_safari_34_UA,
+-      UserAgentBuilder(device: iPhone, iOSVersion: ios34, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPhone, iOSVersion: ios34).build(desktopMode: false),
+       "User agent for iOS 34.0 iPhone doesn't match."
+     )
+ 
+@@ -437,12 +199,7 @@ class UserAgentBuilderTests: XCTestCase {
+ 
+     XCTAssertEqual(
+       iPad_safari_34_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios34, useAppIdentifierEnabled: false).build(desktopMode: false),
+-      "User agent for iOS 34.0 iPad doesn't match."
+-    )
+-    XCTAssertEqual(
+-      iPad_safari_34_UA,
+-      UserAgentBuilder(device: iPad, iOSVersion: ios34, useAppIdentifierEnabled: true).build(desktopMode: false, useSafariUA: true),
++      UserAgentBuilder(device: iPad, iOSVersion: ios34).build(desktopMode: false),
+       "User agent for iOS 34.0 iPad doesn't match."
+     )
+   }

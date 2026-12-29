@@ -1,0 +1,127 @@
+diff --git a/ios/browser/application_context/sumo_application_context_impl.mm b/ios/browser/application_context/sumo_application_context_impl.mm
+index 96061087ff886d6a6285f0d52654dae3ec2d527b..ce0f9c77d71e0be4eb29fbe869600f347998ef4b 100644
+--- a/ios/browser/application_context/sumo_application_context_impl.mm
++++ b/ios/browser/application_context/sumo_application_context_impl.mm
+@@ -10,24 +10,13 @@
+ #import "base/command_line.h"
+ #import "base/task/sequenced_task_runner.h"
+ #include "base/task/single_thread_task_runner.h"
+-#include "brave/components/brave_component_updater/browser/brave_component.h"
+-#include "brave/components/brave_component_updater/browser/brave_component_updater_delegate.h"
+-#include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+ #include "brave/components/brave_sync/network_time_helper.h"
+-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+ #include "brave/components/debounce/core/browser/debounce_component_installer.h"
+ #include "brave/components/https_upgrade_exceptions/browser/https_upgrade_exceptions_service.h"
+-#include "brave/components/sponsored_content/sponsored_content_service.h"
+ #include "brave/components/url_sanitizer/core/browser/url_sanitizer_component_installer.h"
+-#include "components/application_locale_storage/application_locale_storage.h"
+ #include "ios/chrome/browser/application_context/model/application_context_impl.h"
+ #include "ios/chrome/browser/shared/model/application_context/application_context.h"
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-#include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
+-#include "brave/ios/browser/brave_wallet/wallet_data_files_installer_delegate_impl.h"
+-#endif
+-
+ SumoApplicationContextImpl::SumoApplicationContextImpl(
+     base::SequencedTaskRunner* local_state_task_runner,
+     const base::CommandLine& command_line,
+@@ -58,47 +47,14 @@ void SumoApplicationContextImpl::PreMainMessageLoopRun() {
+       base::SingleThreadTaskRunner::GetCurrentDefault());
+ }
+ 
+-void SumoApplicationContextImpl::StartTearDown() {
+-  if (sponsored_content_service_) {
+-    // Must run before `ApplicationContextImpl::StartTearDown()` below resets
+-    // `metrics_services_manager_`, which owns `VariationsService`, so the
+-    // raw pointer to it cannot dangle.
+-    sponsored_content_service_->StartTearDown();
+-  }
+-
+-  ApplicationContextImpl::StartTearDown();
+-}
+-
+ // MARK: - SumoApplicationContextImpl
+ 
+-brave_component_updater::BraveComponent::Delegate*
+-SumoApplicationContextImpl::brave_component_updater_delegate() {
+-  if (!brave_component_updater_delegate_) {
+-    brave_component_updater_delegate_ = std::make_unique<
+-        brave_component_updater::BraveComponentUpdaterDelegate>(
+-        GetComponentUpdateService(), GetLocalState(),
+-        std::string(GetApplicationLocaleStorage()->GetTag().tag_string()));
+-  }
+-
+-  return brave_component_updater_delegate_.get();
+-}
+-
+-brave_component_updater::LocalDataFilesService*
+-SumoApplicationContextImpl::local_data_files_service() {
+-  if (!local_data_files_service_) {
+-    local_data_files_service_ =
+-        brave_component_updater::LocalDataFilesServiceFactory(
+-            brave_component_updater_delegate());
+-  }
+-  return local_data_files_service_.get();
+-}
+-
+ brave::URLSanitizerComponentInstaller*
+ SumoApplicationContextImpl::url_sanitizer_component_installer() {
+   if (!url_sanitizer_component_installer_) {
+     url_sanitizer_component_installer_ =
+         std::make_unique<brave::URLSanitizerComponentInstaller>(
+-            local_data_files_service());
++            &bundled_shields_data_);
+   }
+   return url_sanitizer_component_installer_.get();
+ }
+@@ -108,7 +64,7 @@ SumoApplicationContextImpl::debounce_component_installer() {
+   if (!debounce_component_installer_) {
+     debounce_component_installer_ =
+         std::make_unique<debounce::DebounceComponentInstaller>(
+-            local_data_files_service());
++            &bundled_shields_data_);
+   }
+   return debounce_component_installer_.get();
+ }
+@@ -118,36 +74,15 @@ SumoApplicationContextImpl::https_upgrade_exceptions_service() {
+   if (!https_upgrade_exceptions_service_) {
+     https_upgrade_exceptions_service_ =
+         https_upgrade_exceptions::HttpsUpgradeExceptionsServiceFactory(
+-            local_data_files_service());
++            &bundled_shields_data_);
+   }
+   return https_upgrade_exceptions_service_.get();
+ }
+ 
+-sponsored_content::SponsoredContentService*
+-SumoApplicationContextImpl::sponsored_content_service() {
+-  if (!sponsored_content_service_) {
+-    sponsored_content_service_ =
+-        std::make_unique<sponsored_content::SponsoredContentService>(
+-            GetVariationsService(), GetComponentUpdateService(),
+-            *GetLocalState());
+-  }
+-  return sponsored_content_service_.get();
+-}
+-
+ void SumoApplicationContextImpl::StartBraveServices() {
+-  // We need to Initialize the component installers
+-  // before calling Start on the local_data_files_service
++  // These observe the data, so they come first.
+   url_sanitizer_component_installer();
+   debounce_component_installer();
+-
+-  // eagerly initialize for component updater
+   https_upgrade_exceptions_service();
+-
+-  // Start the local data file service
+-  local_data_files_service()->Start();
+-
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-  brave_wallet::WalletDataFilesInstaller::GetInstance().SetDelegate(
+-      std::make_unique<brave_wallet::WalletDataFilesInstallerDelegateImpl>());
+-#endif
++  bundled_shields_data_.Load();
+ }

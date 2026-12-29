@@ -1,0 +1,267 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TabManager.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TabManager.swift
+index f082d6720bd57d488941143755031e4ea0212ed3..b6385db20bd0b8508e6057fe1d6dc4e721ea65aa 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TabManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TabManager.swift
+@@ -4,12 +4,10 @@
+ 
+ import SumoCore
+ import SumoShields
+-import BraveWallet
+ import CoreData
+ import Data
+ import Favicon
+ import Foundation
+-import Growth
+ import Preferences
+ import Shared
+ import Web
+@@ -96,13 +94,10 @@ class TabManager: NSObject {
+   var normalTabSelectedIndex: Int?
+   var privateTabSelectedIndex: Int?
+   var tempTabs: [any TabState]?
+-  private weak var rewards: SumoRewards?
+   private let profile: any Profile
+   private weak var tabGeneratorAPI: SumoTabGeneratorAPI?
+-  private var domainFrc = Domain.frc()
+   private let syncedTabsQueue = DispatchQueue(label: "synced-tabs-queue")
+   private var syncTabsTask: DispatchWorkItem?
+-  private var metricsHeartbeat: Timer?
+   private let historyAPI: SumoHistoryAPI?
+   public let privateBrowsingManager: PrivateBrowsingManager
+   private var forgetTasks: [Bool: [String: Task<Void, Error>]] = [:]
+@@ -124,7 +119,6 @@ class TabManager: NSObject {
+ 
+   init(
+     windowId: UUID,
+-    rewards: SumoRewards?,
+     sumoCore: SumoProfileController?,
+     profile: any Profile,
+     privateBrowsingManager: PrivateBrowsingManager,
+@@ -133,7 +127,6 @@ class TabManager: NSObject {
+     assert(Thread.isMainThread)
+ 
+     self.windowId = windowId
+-    self.rewards = rewards
+     self.profile = profile
+     self.tabGeneratorAPI = sumoCore?.tabGeneratorAPI
+     self.historyAPI = sumoCore?.historyAPI
+@@ -142,24 +135,6 @@ class TabManager: NSObject {
+     super.init()
+ 
+     Preferences.Chromium.syncOpenTabsEnabled.observe(from: self)
+-
+-    domainFrc.delegate = self
+-    do {
+-      try domainFrc.performFetch()
+-    } catch {
+-      Logger.module.error(
+-        "Failed to perform fetch of Domains for observing dapps permission changes: \(error.localizedDescription, privacy: .public)"
+-      )
+-    }
+-
+-    // Initially fired and set up after tabs are restored
+-    metricsHeartbeat = Timer(
+-      timeInterval: 5.minutes,
+-      repeats: true,
+-      block: { [weak self] _ in
+-        self?.recordTabCountP3A()
+-      }
+-    )
+   }
+ 
+   deinit {
+@@ -429,30 +404,6 @@ class TabManager: NSObject {
+     if let tabID = tab?.id {
+       SessionTab.touch(tabId: tabID)
+     }
+-
+-    guard let newSelectedTab = tab, let previousTab = previous,
+-      let newTabUrl = newSelectedTab.visibleURL
+-    else { return }
+-
+-    if !privateBrowsingManager.isPrivateBrowsing {
+-      if previousTab.faviconTabHelper?.displayFavicon == nil {
+-        adsRewardsLog.warning("No favicon found in tab to report to rewards panel")
+-      }
+-      rewards?.reportTabUpdated(
+-        tab: previousTab,
+-        isSelected: false,
+-        isPrivate: previousTab.isPrivate
+-      )
+-
+-      if newSelectedTab.faviconTabHelper?.displayFavicon == nil && !newTabUrl.isLocal {
+-        adsRewardsLog.warning("No favicon found in tab to report to rewards panel")
+-      }
+-      rewards?.reportTabUpdated(
+-        tab: newSelectedTab,
+-        isSelected: true,
+-        isPrivate: newSelectedTab.isPrivate
+-      )
+-    }
+   }
+ 
+   // Called by other classes to signal that they are entering/exiting private mode
+@@ -1502,10 +1453,9 @@ class TabManager: NSObject {
+   @MainActor fileprivate var restoreTabsInternal: (any TabState)? {
+     var savedTabs = [SessionTab]()
+ 
+-    if let autocloseTime = Preferences.Debug.autocloseTabsMinutesOverride.value?.minutes
+-      ?? Preferences.AutoCloseTabsOption(
+-        rawValue: Preferences.General.autocloseTabs.value
+-      )?.timeInterval
++    if let autocloseTime = Preferences.AutoCloseTabsOption(
++      rawValue: Preferences.General.autocloseTabs.value
++    )?.timeInterval
+     {
+       // To avoid db problems, we first retrieve fresh tabs(on main thread context)
+       // then delete old tabs(background thread context)
+@@ -1651,11 +1601,6 @@ class TabManager: NSObject {
+   /// Restores all tabs.
+   /// Returns the tab that has to be selected after restoration.
+   @MainActor var restoreAllTabs: any TabState {
+-    defer {
+-      metricsHeartbeat?.fire()
+-      RunLoop.current.add(metricsHeartbeat!, forMode: .default)
+-    }
+-
+     isRestoring = true
+     let tabToSelect = self.restoreTabsInternal
+     isRestoring = false
+@@ -1677,24 +1622,6 @@ class TabManager: NSObject {
+     isRestoring = false
+   }
+ 
+-  // MARK: - P3A
+-
+-  private func recordTabCountP3A() {
+-    // Q7 How many open tabs do you have?
+-    let count = allTabs.count
+-    UmaHistogramRecordValueToBucket(
+-      "Sumo.Core.TabCount",
+-      buckets: [
+-        .r(0...1),
+-        .r(2...5),
+-        .r(6...10),
+-        .r(11...50),
+-        .r(51...),
+-      ],
+-      value: count
+-    )
+-  }
+-
+   // MARK: - Recently Closed
+ 
+   /// Function used to add the tab information to Recently Closed when it is removed
+@@ -1825,13 +1752,18 @@ extension TabManager {
+   }
+ 
+   /// Creates a group out of the given tabs, moving them out of any group they are in.
+-  /// - Returns: The new group, or nil if none of the tabs can be grouped.
++  /// - Parameter id: The id of a group that was shown before it was created
++  /// - Returns: The new group, or nil if none of the tabs can be grouped or the id is taken.
+   @discardableResult
+-  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
++  func createTabGroup(
++    id: TabGroup.ID = UUID(),
++    title: String,
++    adding tabs: [any TabState]
++  ) -> TabGroup? {
+     let tabs = groupableTabs(from: tabs)
+-    guard !tabs.isEmpty else { return nil }
++    guard !tabs.isEmpty, !tabGroups.contains(where: { $0.id == id }) else { return nil }
+ 
+-    let group = TabGroup(id: UUID(), title: title)
++    let group = TabGroup(id: id, title: title)
+     tabGroups.append(group)
+     assign(tabs, to: group)
+     SessionTabGroup.create(
+@@ -1869,18 +1801,37 @@ extension TabManager {
+   /// Adds a new tab right after the last tab of the group, and selects it. The tab joins the group
+   /// as it's created, so it is never seen outside of it.
+   @discardableResult
+-  @MainActor func addTabAndSelect(in group: TabGroup) -> (any TabState)? {
++  @MainActor func addTabAndSelect(
++    _ request: URLRequest? = nil,
++    in group: TabGroup
++  ) -> (any TabState)? {
+     guard canGroupTabsForCurrentMode, tabGroups.contains(group) else { return nil }
+ 
+     let tabID = UUID()
+     groupIDsByTabID[tabID] = group.id
+-    let tab = addTab(afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
++    let tab = addTab(request, afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
+     SessionTabGroup.add(tabIds: [tab.id], toGroup: group.id)
+     selectTab(tab)
+     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+     return tab
+   }
+ 
++  /// Takes the tabs out of the group, keeping them open. The group goes away if none remain.
++  func ungroupTabs(_ tabs: [any TabState], from group: TabGroup) {
++    guard tabGroups.contains(group) else { return }
++    let tabs = tabs.filter { groupIDsByTabID[$0.id] == group.id }
++    guard !tabs.isEmpty else { return }
++
++    for tab in tabs {
++      groupIDsByTabID.removeValue(forKey: tab.id)
++    }
++    if !groupIDsByTabID.values.contains(group.id) {
++      tabGroups.removeAll(where: { $0.id == group.id })
++    }
++    SessionTabGroup.remove(tabIds: tabs.map(\.id))
++    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
++  }
++
+   /// Dissolves the group. Its tabs are kept.
+   func ungroupTabs(in group: TabGroup) {
+     guard tabGroups.contains(group) else { return }
+@@ -1954,49 +1905,6 @@ extension TabManager: PreferencesObserver {
+   }
+ }
+ 
+-extension TabManager: NSFetchedResultsControllerDelegate {
+-  func controller(
+-    _ controller: NSFetchedResultsController<NSFetchRequestResult>,
+-    didChange anObject: Any,
+-    at indexPath: IndexPath?,
+-    for type: NSFetchedResultsChangeType,
+-    newIndexPath: IndexPath?
+-  ) {
+-    if let domain = anObject as? Domain, let domainURL = domain.url {
+-      // if `wallet_permittedAccounts` changes on a `Domain` from
+-      // wallet settings / manage web3 site connections, we need to
+-      // fire `accountsChanged` event on open tabs for this `Domain`
+-      let tabsForDomain = self.allTabs.filter {
+-        $0.lastCommittedURL.flatMap { URLOrigin(url: $0).serialized }?.caseInsensitiveCompare(
+-          domainURL
+-        )
+-          == .orderedSame
+-      }
+-      tabsForDomain.forEach { tab in
+-        Task { @MainActor in
+-          guard let keyringService = BraveWallet.KeyringServiceFactory.get(profile: tab.profile)
+-          else {
+-            return
+-          }
+-          let allAccounts = await keyringService.allAccounts()
+-          // iOS does not have `HostContentSettingsMap`, so we must
+-          // implement `SolanaProviderImpl::OnContentSettingChanged`
+-          if let selectedSolAccount = allAccounts.solDappSelectedAccount,
+-            tab.wallet?.isAccountAllowed(.sol, account: selectedSolAccount.address) == false
+-          {  // user revoked access
+-            tab.wallet?.walletSolProvider?.disconnect()
+-          }
+-
+-          let ethAccountAddresses = allAccounts.accounts.filter { $0.coin == .eth }.map(\.address)
+-          let allowedEthAccountAddresses =
+-            tab.wallet?.getAllowedAccounts(.eth, accounts: ethAccountAddresses) ?? []
+-          tab.wallet?.accountsChangedEvent(accounts: Array(allowedEthAccountAddresses))
+-        }
+-      }
+-    }
+-  }
+-}
+-
+ extension WKWebViewConfiguration {
+   /// Updates a WebKit configuration with Sumo's defaults and preferences that can't be done
+   /// from inside Chromium's `WKWebViewConfigurationProvider::ResetWithWebViewConfiguration`

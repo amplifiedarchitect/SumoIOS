@@ -1,0 +1,62 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/TabBrowserData.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/TabBrowserData.swift
+index 7eada268de74d540cc3bf095894d3e4ada1514b1..76e83dda8fd8b8364ae87019c0c2d7135a7f8bca 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/TabBrowserData.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/TabBrowserData.swift
+@@ -71,15 +71,19 @@ class TabBrowserData: NSObject, TabObserver {
+     }
+   }
+ 
+-  let rewardsId: UInt32 = .random(in: 1...UInt32.max)
+-
+   var pendingScreenshot = false
+   fileprivate(set) var screenshot: UIImage?
+   func setScreenshot(_ screenshot: UIImage?) {
+     self.screenshot = screenshot
+     onScreenshotUpdated?()
++    NotificationCenter.default.post(name: Self.screenshotDidChangeNotification, object: tab)
+   }
+   var onScreenshotUpdated: (() -> Void)?
++  /// Posted with the tab as its object. Unlike `onScreenshotUpdated`, any number of observers can
++  /// listen for it.
++  static let screenshotDidChangeNotification = Notification.Name(
++    "com.sumo.tab-screenshot-did-change"
++  )
+ 
+   var alertShownCount: Int = 0
+   var blockAllAlerts: Bool = false
+@@ -103,18 +107,11 @@ class TabBrowserData: NSObject, TabObserver {
+   /// one currently visible
+   var isDisplayingCrossOriginBasicAuthPrompt = false
+ 
+-  // This variable is used to keep track of current page. It is used to detect
+-  // and report same document navigations to Sumo Rewards library.
+-  var rewardsXHRLoadURL: URL?
+-
+   /// This object holds on to information regarding the current web page
+   ///
+   /// The page data is cleared when the user leaves the page (i.e. when the main frame url changes)
+   @MainActor var currentPageData: PageData?
+ 
+-  var playlistItem: PlaylistInfo?
+-  var playlistItemState: PlaylistItemAddedState = .none
+-
+   /// This is the url for the current request
+   var currentRequestURL: URL? {
+     willSet {
+@@ -172,8 +169,6 @@ class TabBrowserData: NSObject, TabObserver {
+   fileprivate var alertQueue = [JSAlertInfo]()
+   weak var shownPromptAlert: UIAlertController?
+ 
+-  private(set) lazy var leoTabHelper = SumoLeoScriptTabHelper(tab: tab)
+-
+   /// A list of domains that we want to proceed to anyways regardless of any ad-blocking
+   var proceedAnywaysDomainList: Set<String> = []
+ 
+@@ -289,7 +284,6 @@ class TabBrowserData: NSObject, TabObserver {
+     let scriptPreferences: [UserScriptManager.ScriptType: Bool] = [
+       .cookieBlocking: tab.profile.prefs.boolean(forPath: kBlockAllCookiesEnabled),
+       .mediaBackgroundPlay: tab.profile.prefs.boolean(forPath: kMediaBackgroundingEnabled),
+-      .sumoTranslate: Preferences.Translate.translateEnabled.value != false,
+     ]
+ 
+     userScripts = Set(scriptPreferences.filter({ $0.value }).map({ $0.key }))

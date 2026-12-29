@@ -1,0 +1,118 @@
+diff --git a/ios/sumo-ios/Sources/SumoShared/Extensions/URLExtensions.swift b/ios/sumo-ios/Sources/SumoShared/Extensions/URLExtensions.swift
+index a88d6dfb7102dc9243e94093822ec5854afc58d5..8715d56a7843e22f6b1fcd055371224213f46596 100644
+--- a/ios/sumo-ios/Sources/SumoShared/Extensions/URLExtensions.swift
++++ b/ios/sumo-ios/Sources/SumoShared/Extensions/URLExtensions.swift
+@@ -38,8 +38,6 @@ extension URL {
+   public var strippedInternalURL: URL? {
+     if let internalURL = InternalURL(self) {
+       switch internalURL.urlType {
+-      case .web3Page:
+-        return internalURL.extractedUrlParam
+       case .blockedPage:
+         return decodeEmbeddedInternalURL(for: .blocked)
+       case .httpBlockedPage:
+@@ -70,8 +68,7 @@ extension URL {
+     }
+ 
+     if let internalUrl = InternalURL(self),
+-      internalUrl.isWeb3URL || internalUrl.isHTTPBlockedPage
+-        || internalUrl.isBlockedPage
++      internalUrl.isHTTPBlockedPage || internalUrl.isBlockedPage
+     {
+       return internalUrl.extractedUrlParam?.displayURL
+     }
+@@ -254,48 +251,6 @@ extension URL {
+     return youTubeDomains.contains(baseDomain)
+   }
+ 
+-  // Check if the website is supporting showing Add To playlist toast
+-  public var isPlaylistSupportedSiteURL: Bool {
+-    let urlHost = self.host ?? self.hostSLD
+-
+-    var siteList = Set<String>([
+-      "youtube.com", "vimeo.com", "twitch.tv",
+-      "soundcloud.com", "dailymotion.com", "udemy.com",
+-      "floatplane.com", "newness.com", "ted.com",
+-      "pandora.tv", "watchnebula.com", "pbs.org",
+-      "curiositystream.com", "soccer-douga.com", "bitchute.com",
+-      "rumble.com", "gorf.tv", "odysee.com", "brighteon.com",
+-      "lbry.tv", "luminarypodcasts.com", "marthastewart.com",
+-      "bbcgoodfood.com", "bt.com", "skysports.com", "sky.co.nz",
+-      "kayosports.com.au", "listennotes.com", "vid.puffyan.us",
+-      "twitter.com", "x.com",
+-    ])
+-
+-    /// Additional sites for Japanese locale
+-    if Locale.current.region?.identifier == "JP" {
+-      let japanList = Set<String>([
+-        "nicovideo.jp", "video.fc2.com", "musicpv.jp",
+-        "openrec.tv", "mirrativ.com", "mildom.com",
+-        "twitcasting.tv", "creators.yahoo.co.jp",
+-        "jp.voicetube.com", "openclassrooms.com",
+-        "udacity.com", "coursera.org", "edx.org",
+-        "3mcompany.jp", "eikoh-lms.com", "eikoh-http.akamaized.net",
+-        "asuka-academy.com", "chugakujuken.com", "ic0.tv",
+-        "aoi-zemi.com", "prog-8.com", "jmooc.jp", "schoo.jp",
+-        "nlp.netlearning.co.jp", "gacco.org", "dic.okedou.app",
+-        "okedou.app", "sports.yahoo.co.jp", "soccer.skyperfectv.co.jp",
+-      ])
+-      siteList.formUnion(japanList)
+-    }
+-
+-    return siteList.contains(where: urlHost.contains)
+-  }
+-
+-  public var isPlaylistBlockedSiteURL: Bool {
+-    let urlHost = self.host ?? self.hostSLD
+-    return urlHost == "talk.brave.com"
+-  }
+-
+   /// Returns true if we should show Shred option for the given URL.
+   public var isShredAvailable: Bool {
+     urlToShred != nil
+@@ -371,10 +326,10 @@ extension URL {
+   ///
+   /// ## Examples
+   /// ```
+-  /// URL(string: "brave.com")!.httpsIfSchemeless      // https://brave.com
+-  /// URL(string: "www.brave.com")!.httpsIfSchemeless  // https://www.brave.com
+-  /// URL(string: "https://brave.com")!.httpsIfSchemeless // https://brave.com
+-  /// URL(string: "http://brave.com")!.httpsIfSchemeless  // http://brave.com
++  /// URL(string: "example.com")!.httpsIfSchemeless      // https://example.com
++  /// URL(string: "www.example.com")!.httpsIfSchemeless  // https://www.example.com
++  /// URL(string: "https://example.com")!.httpsIfSchemeless // https://example.com
++  /// URL(string: "http://example.com")!.httpsIfSchemeless  // http://example.com
+   /// ```
+   public var httpsIfSchemeless: URL {
+     guard scheme == nil else { return self }
+@@ -382,11 +337,6 @@ extension URL {
+     return URL(string: urlWithScheme) ?? self
+   }
+ 
+-  /// Return true if url's scheme is either `chrome` or `sumo` and host is `wallet`
+-  public var isWalletWebUIURL: Bool {
+-    ["chrome", "sumo"].contains(scheme?.lowercased() ?? "") && host?.lowercased() == "wallet"
+-  }
+-
+   /// Return true if the url is a Sumo application page: the new tab page or an `internal`,
+   /// `sumo` or `chrome` scheme url.
+   ///
+@@ -408,7 +358,6 @@ extension InternalURL {
+     case blockedPage
+     case httpBlockedPage
+     case readerModePage
+-    case web3Page
+     case other
+   }
+ 
+@@ -424,10 +373,6 @@ extension InternalURL {
+       return .blockedPage
+     }
+ 
+-    if isWeb3URL {
+-      return .web3Page
+-    }
+-
+     if isReaderModePage {
+       return .readerModePage
+     }

@@ -1,0 +1,157 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/Helpers/DefaultBrowserHelperTests.swift b/ios/sumo-ios/Tests/ClientTests/Helpers/DefaultBrowserHelperTests.swift
+index 63f3524fa3c8082660b2f5f3c1683f33c8b122af..1c58e499ecc62cc0eeb60c4970376acb967168c2 100644
+--- a/ios/sumo-ios/Tests/ClientTests/Helpers/DefaultBrowserHelperTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/Helpers/DefaultBrowserHelperTests.swift
+@@ -4,6 +4,7 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import Foundation
++import Onboarding
+ import Preferences
+ import XCTest
+ 
+@@ -17,8 +18,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+     Preferences.General.isDefaultAPILastResult.reset()
+     Preferences.General.isDefaultAPILastCheckDate.reset()
+     Preferences.General.isDefaultAPILastResultDate.reset()
+-    Preferences.DAU.appRetentionLaunchDate.reset()
+-    Preferences.DAU.installationDate.reset()
++    Preferences.Onboarding.firstLaunchDate.reset()
+   }
+ 
+   // MARK: - API Availability Tests
+@@ -63,7 +63,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testAPIAvailable_PerformAccurateCheck() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date
++    Preferences.Onboarding.firstLaunchDate.value = date
+ 
+     let helper = DefaultBrowserHelper(
+       // API would return false, but cached is true
+@@ -163,7 +163,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testCheckScheduling_Day0_FirstOpen() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date  // Today is day 0
++    Preferences.Onboarding.firstLaunchDate.value = date  // Today is day 0
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)
+@@ -175,7 +175,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testCheckScheduling_Day2_WithinWindow() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-2)  // Day 2
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-2)  // Day 2
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)
+@@ -187,7 +187,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testCheckScheduling_Day11_AfterWindow() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-11)  // Day 11
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-11)  // Day 11
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)
+@@ -200,7 +200,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+   func testCheckScheduling_AlreadyShownInWindow() {
+     let date = Date()
+     // Day 4 (days 3-6 window)
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-4)
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-4)
+     // Shown yesterday (also day 3)
+     Preferences.General.isDefaultAPILastCheckDate.value = date.addingDays(-1)
+ 
+@@ -214,7 +214,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testCheckScheduling_AlreadyDefault() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-2)  // Day 2
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-2)  // Day 2
+     Preferences.General.isDefaultAPILastResult.value = true
+     Preferences.General.isDefaultAPILastResultDate.value = date.addingDays(-1)
+     Preferences.General.isDefaultAPILastCheckDate.value = date.addingDays(-1)
+@@ -231,7 +231,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testRecordCheckShown_FirstTime() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date
++    Preferences.Onboarding.firstLaunchDate.value = date
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)
+@@ -245,7 +245,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testRecordCheckShown_SubsequentTimes() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date
++    Preferences.Onboarding.firstLaunchDate.value = date
+     Preferences.General.isDefaultAPILastCheckDate.value = date.addingDays(-1)
+ 
+     let helper = DefaultBrowserHelper(
+@@ -291,7 +291,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testRateLimited_PerformAccurateCheck_DoesNotCallAPI() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-2)  // Day 2
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-2)  // Day 2
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .rateLimited(retryDate: date.addingDays(7))
+@@ -311,7 +311,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testPerformAccurateCheck_APIReturnsTrue_UpdatesStatusAndCache() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-2)  // Day 2
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-2)  // Day 2
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: true)
+@@ -335,7 +335,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testPerformAccurateCheck_APIReturnsFalse_UpdatesStatusAndCache() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-5)  // Day 5
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-5)  // Day 5
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)
+@@ -356,7 +356,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testPerformAccurateCheck_APIRateLimited_PreservesCacheAndStatus() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-7)  // Day 7
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-7)  // Day 7
+ 
+     // Set up existing cache
+     let existingCacheDate = date.addingDays(-2)
+@@ -387,7 +387,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testPerformAccurateCheck_APIUnavailable_DoesNotUpdateCache() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-1)  // Day 1
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-1)  // Day 1
+     // Recent activity
+     Preferences.General.lastHTTPURLOpenedDate.value = date.addingHours(-12)
+ 
+@@ -414,7 +414,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+   func testPerformAccurateCheck_NoCheckNeeded_SkipsCheck() {
+     let date = Date()
+     // Day 15 (outside check window)
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-15)
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-15)
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: true)
+@@ -432,7 +432,7 @@ class DefaultBrowserHelperTests: XCTestCase {
+ 
+   func testPerformAccurateCheck_WithHTTPURLOpened_StatusReflectsOverride() {
+     let date = Date()
+-    Preferences.DAU.appRetentionLaunchDate.value = date.addingDays(-8)  // Day 8
++    Preferences.Onboarding.firstLaunchDate.value = date.addingDays(-8)  // Day 8
+ 
+     let helper = DefaultBrowserHelper(
+       isDefaultAppChecker: .available(isDefault: false)

@@ -1,0 +1,12 @@
+diff --git a/ios/sumo-ios/Sources/Data/models/Model.xcdatamodeld/.xccurrentversion b/ios/sumo-ios/Sources/Data/models/Model.xcdatamodeld/.xccurrentversion
+index 2c040d0f7abfa3c37e9eebb8dcf6dfbd03cceac2..6e25a42314cdc694f8a605b8589809798c614b0a 100644
+--- a/ios/sumo-ios/Sources/Data/models/Model.xcdatamodeld/.xccurrentversion
++++ b/ios/sumo-ios/Sources/Data/models/Model.xcdatamodeld/.xccurrentversion
+@@ -3,6 +3,6 @@
+ <plist version="1.0">
+ <dict>
+ 	<key>_XCCurrentVersionName</key>
+-	<string>Model37.xcdatamodel</string>
++	<string>Model.xcdatamodel</string>
+ </dict>
+ </plist>

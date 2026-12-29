@@ -1,0 +1,36 @@
+diff --git a/ios/sumo-ios/Sources/DataImporter/DataImporterStrings.swift b/ios/sumo-ios/Sources/DataImporter/DataImporterStrings.swift
+index ba24e6f32b51dc62742c05849277c43d46d82f17..121dfa2a7f6b03fd176cbbc3046ea24159564363 100644
+--- a/ios/sumo-ios/Sources/DataImporter/DataImporterStrings.swift
++++ b/ios/sumo-ios/Sources/DataImporter/DataImporterStrings.swift
+@@ -8,17 +8,6 @@ import Foundation
+ 
+ extension Strings {
+   public struct DataImporter {
+-    /// Important: Do NOT change the `KEY` parameter without updating it in
+-    /// SumoCore's sumo_bookmarks_importer.mm file.
+-    public static let importFolderName =
+-      NSLocalizedString(
+-        "SyncImportFolderName",
+-        bundle: .module,
+-        value: "Imported Bookmarks",
+-        comment:
+-          "Folder name for where bookmarks are imported into when the root folder is not empty."
+-      )
+-
+     // MARK: - Data Import Internals
+ 
+     // MARK: - Data Import Loading Screen
+@@ -260,13 +249,5 @@ extension Strings {
+   }
+ 
+   public struct DataImportError {
+-    public static let unknownError =
+-      NSLocalizedString(
+-        "unknownError",
+-        bundle: .module,
+-        value: "The zip file does not contain import data.",
+-        comment:
+-          "An unknown error occurred during data importing."
+-      )
+   }
+ }

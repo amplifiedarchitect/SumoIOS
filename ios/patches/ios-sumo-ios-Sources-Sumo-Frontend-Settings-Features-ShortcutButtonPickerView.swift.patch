@@ -1,0 +1,38 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShortcutButtonPickerView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShortcutButtonPickerView.swift
+index 6b133eb39460b5691faf34cf91673864d990a46c..80d53d031415d4484b8ca7084efd59a27c4fcb02 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShortcutButtonPickerView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShortcutButtonPickerView.swift
+@@ -3,11 +3,9 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import SumoCore
+ import SumoStrings
+ import SumoWidgetsModels
+ import DesignSystem
+-import OrderedCollections
+ import Preferences
+ import Strings
+ import SwiftUI
+@@ -16,20 +14,13 @@ struct ShortcutButtonPickerView: View {
+   @ObservedObject private var selectedShortcut = Preferences.General.toolbarShortcutButton
+   @Environment(\.dismiss) var dismiss
+ 
+-  var prefs: any PrefService
+-  var isWalletAvailable: Bool
+-
+   var body: some View {
+-    let eligibleShortcuts = WidgetShortcut.eligibleButtonShortcuts(
+-      prefs: prefs,
+-      isWalletAvailable: isWalletAvailable
+-    )
+     Form {
+       Picker("", selection: $selectedShortcut.value) {
+         Label(Strings.ShortcutButton.hideButtonTitle, sumoSystemImage: "leo.eye.off")
+           .tag(Int?.none)
+           .tint(Color(sumoSystemName: .iconDefault))
+-        ForEach(eligibleShortcuts, id: \.self) { shortcut in
++        ForEach(WidgetShortcut.buttonShortcuts, id: \.self) { shortcut in
+           Label(shortcut.displayString, sumoSystemImage: shortcut.sumoSystemImageName ?? "")
+             .tag(Int?.some(shortcut.rawValue))
+         }

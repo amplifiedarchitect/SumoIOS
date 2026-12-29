@@ -1,0 +1,131 @@
+diff --git a/components/static_redirect_helper/static_redirect_helper.cc b/components/static_redirect_helper/static_redirect_helper.cc
+index 405b6ec003846130c64ebdf269f1f07383366c9b..03eedc453b0b72326478639d4b48031f623f4804 100644
+--- a/components/static_redirect_helper/static_redirect_helper.cc
++++ b/components/static_redirect_helper/static_redirect_helper.cc
+@@ -18,13 +18,8 @@ namespace brave {
+ namespace {
+ 
+ bool g_safebrowsing_api_endpoint_for_testing_ = false;
+-
+-std::string_view GetSafeBrowsingEndpoint() {
+-  if (g_safebrowsing_api_endpoint_for_testing_) {
+-    return kSafeBrowsingTestingEndpoint;
+-  }
+-  return BUILDFLAG(SAFEBROWSING_ENDPOINT);
+-}
++// Sumo: where a request to a Google service is sent instead of a Brave proxy: nowhere (.invalid never resolves).
++constexpr char kSumoBlockedUrl[] = "https://no-thanks.invalid";
+ 
+ }  // namespace
+ 
+@@ -33,7 +28,6 @@ void SetSafeBrowsingEndpointForTesting(bool testing) {
+ }
+ 
+ void StaticRedirectHelper(const GURL& request_url, GURL* new_url) {
+-  GURL::Replacements replacements;
+   static base::NoDestructor<URLPattern> geo_pattern(URLPattern::SCHEME_HTTPS,
+                                                     kGeoLocationsPattern);
+   static base::NoDestructor<URLPattern> safeBrowsing_pattern(
+@@ -74,85 +68,23 @@ void StaticRedirectHelper(const GURL& request_url, GURL* new_url) {
+     return;
+   }
+ 
+-  if (geo_pattern->MatchesURL(request_url)) {
+-    *new_url = GURL(BUILDFLAG(GOOGLEAPIS_URL));
+-    return;
+-  }
+-
+-  auto safebrowsing_endpoint = GetSafeBrowsingEndpoint();
+-  if (!safebrowsing_endpoint.empty() &&
+-      safeBrowsing_pattern->MatchesHost(request_url)) {
+-    replacements.SetHostStr(safebrowsing_endpoint);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (!safebrowsing_endpoint.empty() &&
+-      safebrowsingfilecheck_pattern->MatchesHost(request_url)) {
+-    replacements.SetHostStr(kBraveSafeBrowsingSslProxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (!safebrowsing_endpoint.empty() &&
+-      safebrowsingcrxlist_pattern->MatchesHost(request_url)) {
+-    replacements.SetHostStr(kBraveSafeBrowsing2Proxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (autofill_pattern->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr(kBraveStaticProxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (favicon_pattern->MatchesURL(request_url)) {
+-    replacements.SetHostStr(kBraveFaviconsProxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (crlSet_pattern1->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr("redirector.brave.com");
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (crlSet_pattern2->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr("redirector.brave.com");
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (crlSet_pattern3->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr("redirector.brave.com");
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (crlSet_pattern4->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr("redirector.brave.com");
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (gvt1_pattern->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr(kBraveRedirectorProxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
+-    return;
+-  }
+-
+-  if (googleDl_pattern->MatchesURL(request_url)) {
+-    replacements.SetSchemeStr("https");
+-    replacements.SetHostStr(kBraveRedirectorProxy);
+-    *new_url = request_url.ReplaceComponents(replacements);
++  // Sumo: Brave sends these Google requests to its own proxies (location.brave.com, safebrowsing.brave.com,
++  // static1.brave.com, favicons.proxy.brave.com, redirector.brave.com). Sumo calls no Brave service and sends
++  // nothing to Google by default: each is blocked instead, the way Brave blocks Safe Browsing reports
++  // (brave_block_safebrowsing_urls.cc).
++  if (geo_pattern->MatchesURL(request_url) ||
++      safeBrowsing_pattern->MatchesHost(request_url) ||
++      safebrowsingfilecheck_pattern->MatchesHost(request_url) ||
++      safebrowsingcrxlist_pattern->MatchesHost(request_url) ||
++      autofill_pattern->MatchesURL(request_url) ||
++      favicon_pattern->MatchesURL(request_url) ||
++      crlSet_pattern1->MatchesURL(request_url) ||
++      crlSet_pattern2->MatchesURL(request_url) ||
++      crlSet_pattern3->MatchesURL(request_url) ||
++      crlSet_pattern4->MatchesURL(request_url) ||
++      gvt1_pattern->MatchesURL(request_url) ||
++      googleDl_pattern->MatchesURL(request_url)) {
++    *new_url = GURL(kSumoBlockedUrl);
+     return;
+   }
+ }

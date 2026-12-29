@@ -1,0 +1,12 @@
+diff --git a/ios/browser/web/sumo_web_main_parts.h b/ios/browser/web/sumo_web_main_parts.h
+index 7db6218ce6ec29a4ce43cdf4827a4bbe510fd7fe..9952a9f48e561a305e44f45fd4f2e80da74a3f50 100644
+--- a/ios/browser/web/sumo_web_main_parts.h
++++ b/ios/browser/web/sumo_web_main_parts.h
+@@ -18,7 +18,6 @@ class SumoWebMainParts : public IOSChromeMainParts {
+  private:
+   // web::WebMainParts implementation.
+   void PreCreateMainMessageLoop() override;
+-  void PreMainMessageLoopRun() override;
+ };
+ 
+ #endif  // SUMO_IOS_BROWSER_WEB_SUMO_WEB_MAIN_PARTS_H_

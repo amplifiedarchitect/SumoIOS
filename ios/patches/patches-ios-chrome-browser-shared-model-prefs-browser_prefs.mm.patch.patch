@@ -1,0 +1,24 @@
+diff --git a/patches/ios-chrome-browser-shared-model-prefs-browser_prefs.mm.patch b/patches/ios-chrome-browser-shared-model-prefs-browser_prefs.mm.patch
+index 0783d80868e672674fff4f3f70960add03bf9bd1..ca5c80c60b7ef574ee5d7af95d0ad262d2fd9bff 100644
+--- a/patches/ios-chrome-browser-shared-model-prefs-browser_prefs.mm.patch
++++ b/patches/ios-chrome-browser-shared-model-prefs-browser_prefs.mm.patch
+@@ -18,19 +18,3 @@ index 2fac81144043be7ae58eaecd98ba4b32a4484786..a3956e40aa17b059851c0582bf1d4f44
+  }
+  
+  // This method should be periodically pruned of year+ old migrations.
+-@@ -994,6 +996,7 @@ void MigrateObsoleteLocalStatePrefs(PrefService* prefs) {
+- 
+-   // Added 11/2026.
+-   prefs->ClearPref(kPumaRcClientId);
+-+  brave::MigrateObsoleteLocalStatePrefs(prefs);
+- }
+- 
+- // This method should be periodically pruned of year+ old migrations.
+-@@ -1061,6 +1064,7 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+-   // Added 11/2026.
+-   prefs->ClearPref(kPrefsThemesSearchEnginesAccountStorageEnabled);
+-   prefs->ClearPref(kIosImageFetcherShouldClearCache);
+-+  brave::MigrateObsoleteProfilePrefs(prefs);
+- }
+- 
+- void MigrateObsoleteUserDefault() {

@@ -1,0 +1,81 @@
+diff --git a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuStrings.swift b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuStrings.swift
+index 2cdc7a54478278bf63312b0da1c0d689aa5c593a..33433a4fe9438a87a8b524ad7fb527509d95b515 100644
+--- a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuStrings.swift
++++ b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuStrings.swift
+@@ -28,12 +28,6 @@ extension Strings {
+       comment:
+         "The title of a button that shows a screen that lets the user customize which actions are visible on the menu"
+     )
+-    public static let vpnButtonTitle = NSLocalizedString(
+-      "BrowserMenu.vpnButtonTitle",
+-      bundle: .module,
+-      value: "VPN",
+-      comment: "A title on a button that lets the user switch the active VPN's selected region."
+-    )
+     public static let customizeTitle = NSLocalizedString(
+       "BrowserMenu.customizeTitle",
+       bundle: .module,
+@@ -98,12 +92,6 @@ extension Strings {
+ 
+   /// Action titles that are different when shown in the new menu design
+   enum ActionTitles {
+-    public static let playlist = NSLocalizedString(
+-      "ActionTitles.playlist",
+-      bundle: .module,
+-      value: "Playlist",
+-      comment: "A button title shown on the menu that presents the Sumo Playlist feature"
+-    )
+     public static let pictureInPicture = NSLocalizedString(
+       "ActionTitles.pictureInPicture",
+       bundle: .module,
+@@ -111,30 +99,6 @@ extension Strings {
+       comment:
+         "A button title shown on the menu that when tapped plays the video on the current page in Picture in Picture mode"
+     )
+-    public static let rewards = NSLocalizedString(
+-      "ActionTitles.rewards",
+-      bundle: .module,
+-      value: "Rewards",
+-      comment: "A button title shown on the menu that presents the Sumo Rewards feature."
+-    )
+-    public static let leoAIChat = NSLocalizedString(
+-      "ActionTitles.leoAIChat",
+-      bundle: .module,
+-      value: "AI Chat",
+-      comment: "A button title shown on the menu that presents the Sumo Leo AI feature."
+-    )
+-    public static let sumoTalk = NSLocalizedString(
+-      "ActionTitles.sumoTalk",
+-      bundle: .module,
+-      value: "Sumo Talk",
+-      comment: "A button title shown on the menu that opens a link to the Sumo Talk feature."
+-    )
+-    public static let sumoNews = NSLocalizedString(
+-      "ActionTitles.sumoNews",
+-      bundle: .module,
+-      value: "Sumo News",
+-      comment: "A button title shown on the menu that presents the Sumo News feature."
+-    )
+     public static let share = NSLocalizedString(
+       "ActionTitles.share",
+       bundle: .module,
+@@ -149,19 +113,5 @@ extension Strings {
+       comment:
+         "A button title shown on the menu that when tapped lets the user print the page they're viewing"
+     )
+-    public static let vpn = NSLocalizedString(
+-      "ActionTitles.vpn",
+-      bundle: .module,
+-      value: "VPN",
+-      comment:
+-        "A button title shown on the menu that when tapped presents a Sumo VPN paywall"
+-    )
+-    public static let translate = NSLocalizedString(
+-      "ActionTitles.translate",
+-      bundle: .module,
+-      value: "Translate Page",
+-      comment:
+-        "A button title shown on the menu that translates the page into a different language."
+-    )
+   }
+ }

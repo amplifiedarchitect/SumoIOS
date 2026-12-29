@@ -1,0 +1,616 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchViewController.swift
+index 3cc134f1ceadd0784e8c6952729ae509067ee391..b059b0d42ae1ca92e397d58c31172b3de845d935 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/SearchViewController.swift
+@@ -2,11 +2,9 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import CoreData
+ import Data
+ import DesignSystem
+ import Favicon
+-import Growth
+ import Preferences
+ import Shared
+ import SwiftUI
+@@ -18,22 +16,13 @@ import UIKit
+ protocol SearchViewControllerDelegate: AnyObject {
+   func searchViewController(
+     _ searchViewController: SearchViewController,
+-    didSubmit query: String,
+-    braveSearchPromotion: Bool
+-  )
+-  func searchViewController(
+-    _ searchViewController: SearchViewController,
+-    didSubmitAIChat query: String
++    didSubmit query: String
+   )
+   func searchViewController(_ searchViewController: SearchViewController, didSelectURL url: URL)
+   func searchViewController(
+     _ searchViewController: SearchViewController,
+     didSelectOpenTab tabInfo: (id: UUID?, url: URL)
+   )
+-  func searchViewController(
+-    _ searchViewController: SearchViewController,
+-    didSelectPlaylistItem item: PlaylistItem
+-  )
+   func searchViewController(
+     _ searchViewController: SearchViewController,
+     didLongPressSuggestion suggestion: String
+@@ -49,11 +38,6 @@ protocol SearchViewControllerDelegate: AnyObject {
+     shouldFindInPage query: String
+   )
+   func searchViewControllerAllowFindInPage() -> Bool
+-
+-  /// Whether the selected tab has pending widget search attribution (Brave Search `source=ios-widget`).
+-  func searchViewControllerHasPendingWidgetSearchAttribution(
+-    _ searchViewController: SearchViewController
+-  ) -> Bool
+ }
+ 
+ class SearchCompositionalLayout: UICollectionViewCompositionalLayout {
+@@ -168,8 +152,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+           headerEnabled: section != .searchSuggestions,
+           footerEnabled: section == .openTabsAndHistoryAndBookmarks
+         )
+-      case .braveSearchPromotion:
+-        return self.braveSearchPromotionLayoutSection()
+       }
+     },
+     configuration: layoutConfig
+@@ -195,7 +177,7 @@ public class SearchViewController: UIViewController, LoaderListener {
+ 
+   var isUsingBottomBar: Bool = false {
+     didSet {
+-      if !dataSource.isAIChatAvailable && !dataSource.hasQuickSearchEngines {
++      if !dataSource.hasQuickSearchEngines {
+         layoutCollectionView()
+       } else {
+         layoutQuickSearchView()
+@@ -204,35 +186,14 @@ public class SearchViewController: UIViewController, LoaderListener {
+   }
+ 
+   let dataSource: SearchSuggestionDataSource
+-  let playlistFRC: NSFetchedResultsController<PlaylistItem>?
+   public static var userAgent: String?
+   private var browserColors: any BrowserColors
+-  private var allSiteData = [Site]() {
+-    didSet {
+-      updateAvailableOnYourDeviceItems()
+-    }
+-  }
+   private var showAllSiteData: Bool = false
+   private var isSiteDataShowMoreAvailable: Bool {
+     availableOnYourDeviceItems.count < allOnYourDeviceItems.count
+   }
+-  private struct OnYourDeviceItem {
+-    private(set) var site: Site?
+-    private(set) var playlistItem: PlaylistItem?
+-    var sortReferenceDate: Date? {
+-      return site?.dateAdded ?? playlistItem?.dateAdded ?? nil
+-    }
+-
+-    init(site: Site) {
+-      self.site = site
+-    }
+-
+-    init(playlistItem: PlaylistItem) {
+-      self.playlistItem = playlistItem
+-    }
+-  }
+-  private var allOnYourDeviceItems: [OnYourDeviceItem] = []
+-  private var availableOnYourDeviceItems: [OnYourDeviceItem] {
++  private var allOnYourDeviceItems: [Site] = []
++  private var availableOnYourDeviceItems: [Site] {
+     if showAllSiteData {
+       return allOnYourDeviceItems
+     } else {
+@@ -240,24 +201,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+     }
+   }
+ 
+-  private func updateAvailableOnYourDeviceItems() {
+-    let playlistItems = playlistFRC?.fetchedObjects ?? []
+-    let result =
+-      allSiteData.map { OnYourDeviceItem(site: $0) }
+-      + playlistItems.map { OnYourDeviceItem(playlistItem: $0) }
+-    allOnYourDeviceItems = result.sorted(by: {
+-      if let lhsSortReferenceDate = $0.sortReferenceDate,
+-        let rhsSortReferenceDate = $1.sortReferenceDate
+-      {
+-        return lhsSortReferenceDate > rhsSortReferenceDate
+-      } else if let _ = $0.playlistItem {
+-        return true
+-      }
+-      return false
+-    })
+-    collectionView.reloadData()
+-  }
+-
+   private var availableSections: [SearchSuggestionDataSource.SearchListSection] {
+     var result = [SearchSuggestionDataSource.SearchListSection]()
+ 
+@@ -269,10 +212,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+       result.append(.searchSuggestions)
+     }
+ 
+-    if dataSource.braveSearchPromotionAvailable {
+-      result.append(.braveSearchPromotion)
+-    }
+-
+     if let sd = searchDelegate, sd.searchViewControllerAllowFindInPage() {
+       result.append(.findInPage)
+     }
+@@ -292,7 +231,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+   init(with dataSource: SearchSuggestionDataSource, browserColors: some BrowserColors) {
+     self.dataSource = dataSource
+     self.browserColors = browserColors
+-    self.playlistFRC = dataSource.isPlaylistAvailable ? PlaylistItem.frc() : nil
+ 
+     super.init(nibName: nil, bundle: nil)
+ 
+@@ -334,7 +272,7 @@ public class SearchViewController: UIViewController, LoaderListener {
+ 
+   public override func viewSafeAreaInsetsDidChange() {
+     super.viewSafeAreaInsetsDidChange()
+-    if !dataSource.isAIChatAvailable && !dataSource.hasQuickSearchEngines {
++    if !dataSource.hasQuickSearchEngines {
+       layoutCollectionView()
+     } else {
+       layoutQuickSearchView()
+@@ -357,8 +295,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+ 
+     KeyboardHelper.defaultHelper.addDelegate(self)
+ 
+-    playlistFRC?.delegate = self
+-
+     NotificationCenter.default.addObserver(
+       self,
+       selector: #selector(dynamicFontChanged),
+@@ -408,8 +344,7 @@ public class SearchViewController: UIViewController, LoaderListener {
+   // MARK: Internal
+ 
+   private func setupQuickSearchViewIfNeeded() {
+-    guard dataSource.isAIChatAvailable || dataSource.hasQuickSearchEngines
+-    else {
++    guard dataSource.hasQuickSearchEngines else {
+       layoutCollectionView()
+       return
+     }
+@@ -432,7 +367,7 @@ public class SearchViewController: UIViewController, LoaderListener {
+   }
+ 
+   func layoutQuickSearchView() {
+-    guard dataSource.isAIChatAvailable || dataSource.hasQuickSearchEngines else { return }
++    guard dataSource.hasQuickSearchEngines else { return }
+ 
+     let keyboardHeight =
+       KeyboardHelper.defaultHelper.currentState?.intersectionHeightForView(view) ?? 0
+@@ -504,27 +439,13 @@ public class SearchViewController: UIViewController, LoaderListener {
+     if showSearchSuggestions {
+       dataSource.querySuggestClient()
+     }
+-    // fetch media
+-    if let playlistFRC, !query.isEmpty {
+-      playlistFRC.fetchRequest.predicate = NSPredicate(format: "name CONTAINS[c] %@", query)
+-      try? playlistFRC.performFetch()
+-    }
+-    updateAvailableOnYourDeviceItems()
+   }
+ 
+   private func makeQuickSearchView() -> QuickSearchView {
+     QuickSearchView(
+-      isAiChatAvailable: dataSource.isAIChatAvailable,
+       items: dataSource.quickSearchItems,
+       onSelection: { [weak self] item in
+-        switch item.source {
+-        case .aiChat:
+-          self?.didClickLeoButton()
+-        case .engine(let engine):
+-          self?.didSelectEngine(engine)
+-        case .sumoVertical(let vertical):
+-          self?.didSelectSumoSearchVertical(vertical)
+-        }
++        self?.didSelectEngine(item.engine)
+       },
+       onOpenMore: { [weak self] in
+         self?.searchDelegate?.presentQuickSearchEnginesViewController()
+@@ -548,35 +469,18 @@ public class SearchViewController: UIViewController, LoaderListener {
+   }
+ 
+   public func loader(dataLoaded data: [Site]) {
+-    allSiteData = data
+-    collectionView.reloadData()
+-  }
+-
+-  private func changeSumoSearchPromotionState() {
+-    // The promotion state will changed "maybeLaterUpcomingSession" next launch
+-    if Preferences.BraveSearch.braveSearchPromotionCompletionState.value
+-      != BraveSearchPromotionState.maybeLaterSameSession.rawValue
+-    {
+-      Preferences.BraveSearch.braveSearchPromotionCompletionState.value += 1
++    allOnYourDeviceItems = data.sorted {
++      guard let lhs = $0.dateAdded, let rhs = $1.dateAdded else { return false }
++      return lhs > rhs
+     }
++    collectionView.reloadData()
+   }
+ 
+-  private func submitSeachTemplateQuery(isSumoSearchPromotion: Bool) {
++  private func submitSearchTemplateQuery() {
+     if !dataSource.isPrivate {
+       RecentSearch.addItem(type: .text, text: dataSource.searchQuery, websiteUrl: nil)
+     }
+-    searchDelegate?.searchViewController(
+-      self,
+-      didSubmit: dataSource.searchQuery,
+-      braveSearchPromotion: isSumoSearchPromotion
+-    )
+-  }
+-
+-  private func submitSearchQueryToAIChat() {
+-    searchDelegate?.searchViewController(
+-      self,
+-      didSubmitAIChat: dataSource.searchQuery
+-    )
++    searchDelegate?.searchViewController(self, didSubmit: dataSource.searchQuery)
+   }
+ 
+   private func searchLayoutSection(
+@@ -685,76 +589,19 @@ public class SearchViewController: UIViewController, LoaderListener {
+     return section
+   }
+ 
+-  private func braveSearchPromotionLayoutSection() -> NSCollectionLayoutSection {
+-    let itemSize = NSCollectionLayoutSize(
+-      widthDimension: .fractionalWidth(1),
+-      heightDimension: .estimated(1)
+-    )
+-    let item = NSCollectionLayoutItem(layoutSize: itemSize)
+-    let groupSize = NSCollectionLayoutSize(
+-      widthDimension: .fractionalWidth(1),
+-      heightDimension: .estimated(168)
+-    )
+-    let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
+-    let section = NSCollectionLayoutSection(group: group)
+-    section.contentInsets = .init(top: 4, leading: 12, bottom: 4, trailing: 12)
+-
+-    let backgroundItem = NSCollectionLayoutDecorationItem.background(
+-      elementKind: CollectionLayoutDecorationItemElementKind.backgroundPlain
+-    )
+-    backgroundItem.contentInsets = .init(top: 0, leading: 8, bottom: 0, trailing: 8)
+-    section.decorationItems = [backgroundItem]
+-
+-    return section
+-  }
+-
+   // MARK: Actions
+ 
+-  private func didClickLeoButton() {
+-    submitSearchQueryToAIChat()
+-    recordQuickSearchActionP3A(option: .leo)
+-  }
+-
+-  private var hasPendingWidgetSearchAttribution: Bool {
+-    searchDelegate?.searchViewControllerHasPendingWidgetSearchAttribution(self) ?? false
+-  }
+-
+   private func didSelectEngine(_ engine: OpenSearchEngine) {
+     let localSearchQuery = dataSource.searchQuery.lowercased()
+-    guard
+-      let url = engine.searchURLForQuery(
+-        localSearchQuery,
+-        isWidgetSearchAttribution: hasPendingWidgetSearchAttribution
+-      )
+-    else {
+-      assertionFailure()
+-      return
+-    }
+-
+-    submitQuickSearch(url: url, query: localSearchQuery, p3aOption: .searchEngine(engine))
+-  }
+-
+-  private func didSelectSumoSearchVertical(_ vertical: BraveSearchVertical) {
+-    let localSearchQuery = dataSource.searchQuery.lowercased()
+-    guard
+-      let url = vertical.searchURL(
+-        for: localSearchQuery,
+-        isWidgetSearchAttribution: hasPendingWidgetSearchAttribution
+-      )
+-    else {
++    guard let url = engine.searchURLForQuery(localSearchQuery) else {
+       assertionFailure()
+       return
+     }
+ 
+-    submitQuickSearch(url: url, query: localSearchQuery, p3aOption: .sumoVertical)
+-  }
+-
+-  private func submitQuickSearch(url: URL, query: String, p3aOption: P3AQuickSearchOption) {
+     if !dataSource.isPrivate {
+-      RecentSearch.addItem(type: .website, text: query, websiteUrl: url.absoluteString)
++      RecentSearch.addItem(type: .website, text: localSearchQuery, websiteUrl: url.absoluteString)
+     }
+     searchDelegate?.searchViewController(self, didSelectURL: url)
+-    recordQuickSearchActionP3A(option: p3aOption)
+   }
+ 
+   @objc func onShowMorePressed() {
+@@ -762,16 +609,6 @@ public class SearchViewController: UIViewController, LoaderListener {
+     collectionView.reloadData()
+   }
+ 
+-  @objc func onSumoSearchPromotionOptinButton() {
+-    submitSeachTemplateQuery(isSumoSearchPromotion: true)
+-    collectionView.reloadData()
+-  }
+-
+-  @objc func onSumoSearchPromtionIgnoreButton() {
+-    changeSumoSearchPromotionState()
+-    collectionView.reloadData()
+-  }
+-
+   @objc func onSearchSuggestionEnableButton() {
+     searchSuggestionOptin(enable: true)
+   }
+@@ -815,8 +652,6 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+       return availableOnYourDeviceItems.count
+     case .findInPage:
+       return 1
+-    case .braveSearchPromotion:
+-      return 1
+     }
+   }
+ 
+@@ -892,38 +727,6 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+ 
+         return cell
+       }
+-    case .braveSearchPromotion:
+-      let cell = collectionView.dequeueReusableCell(for: indexPath) as SearchActionsCell
+-      cell.do {
+-        $0.backgroundColor = UIColor(sumoSystemName: .containerInteractive)
+-        $0.layer.cornerRadius = 12
+-        $0.titleLabel.text = Strings.BraveSearchPromotion.braveSearchPromotionBannerTitle
+-        $0.subtitleLabel.text = Strings.BraveSearchPromotion.braveSearchPromotionBannerDescription
+-        $0.imageView.image = UIImage(named: "sumo-search-promotion", in: .module, with: nil)
+-        $0.primaryButton.setTitle(
+-          Strings.BraveSearchPromotion.braveSearchPromotionBannerTryButtonTitle,
+-          for: .normal
+-        )
+-        $0.primaryButton.addTarget(
+-          self,
+-          action: #selector(onSumoSearchPromotionOptinButton),
+-          for: .touchUpInside
+-        )
+-        $0.secondaryButton.setTitle(
+-          Preferences.BraveSearch.braveSearchPromotionCompletionState.value
+-            != BraveSearchPromotionState.maybeLaterUpcomingSession.rawValue
+-            ? Strings.BraveSearchPromotion.braveSearchPromotionBannerMaybeLaterButtonTitle
+-            : Strings.BraveSearchPromotion.braveSearchPromotionBannerDismissButtonTitle,
+-          for: .normal
+-        )
+-        $0.secondaryButton.addTarget(
+-          self,
+-          action: #selector(onSumoSearchPromtionIgnoreButton),
+-          for: .touchUpInside
+-        )
+-      }
+-
+-      return cell
+     case .findInPage:
+       let cell = collectionView.dequeueReusableCell(for: indexPath) as SearchFindInPageCell
+       cell.setCellTitle(dataSource.searchQuery)
+@@ -932,12 +735,7 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+     case .openTabsAndHistoryAndBookmarks:
+       let cell = collectionView.dequeueReusableCell(for: indexPath) as SearchOnYourDeviceCell
+       cell.isPrivateBrowsing = dataSource.isPrivate
+-      let onYourDeviceItem = availableOnYourDeviceItems[indexPath.row]
+-      if let site = onYourDeviceItem.site {
+-        cell.setSite(site)
+-      } else if let playlistItem = onYourDeviceItem.playlistItem {
+-        cell.setPlaylistItem(playlistItem)
+-      }
++      cell.setSite(availableOnYourDeviceItems[indexPath.row])
+ 
+       return cell
+     }
+@@ -961,7 +759,7 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+       {
+         header.isPrivateBrowsing = dataSource.isPrivate
+         switch section {
+-        case .searchSuggestionsOptIn, .searchSuggestions, .braveSearchPromotion:
++        case .searchSuggestionsOptIn, .searchSuggestions:
+           assertionFailure("no header for this section")
+         case .findInPage:
+           header.setTitle(Strings.findOnPageSectionHeader)
+@@ -1010,12 +808,12 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+     case .searchSuggestionsOptIn:
+       if indexPath.row == 0 {
+         // quick bar
+-        submitSeachTemplateQuery(isSumoSearchPromotion: false)
++        submitSearchTemplateQuery()
+       }
+     case .searchSuggestions:
+       if indexPath.row == 0 {
+         // quick bar
+-        submitSeachTemplateQuery(isSumoSearchPromotion: false)
++        submitSearchTemplateQuery()
+       } else {
+         // Assume that only the default search engine can provide search suggestions.
+         let engine = dataSource.searchEngines?.defaultEngine(
+@@ -1025,9 +823,7 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+ 
+         var url = URIFixup.getURL(suggestion)
+         if url == nil {
+-          let widgetAttr =
+-            searchDelegate?.searchViewControllerHasPendingWidgetSearchAttribution(self) ?? false
+-          url = engine?.searchURLForQuery(suggestion, isWidgetSearchAttribution: widgetAttr)
++          url = engine?.searchURLForQuery(suggestion)
+         }
+ 
+         if let url = url {
+@@ -1037,27 +833,17 @@ extension SearchViewController: UICollectionViewDelegate, UICollectionViewDataSo
+           searchDelegate?.searchViewController(self, didSelectURL: url)
+         }
+       }
+-    case .braveSearchPromotion:
+-      return
+     case .findInPage:
+       let localSearchQuery = dataSource.searchQuery.lowercased()
+       searchDelegate?.searchViewController(self, shouldFindInPage: localSearchQuery)
+     case .openTabsAndHistoryAndBookmarks:
+-      let onYourDeviceItem = availableOnYourDeviceItems[indexPath.row]
+-      if let site = onYourDeviceItem.site {
+-        if let url = URL(string: site.url) {
+-          if site.siteType == .tab {
+-            var tabId: UUID?
+-            if let siteId = site.tabID {
+-              tabId = UUID(uuidString: siteId)
+-            }
+-            searchDelegate?.searchViewController(self, didSelectOpenTab: (tabId, url))
+-          } else {
+-            searchDelegate?.searchViewController(self, didSelectURL: url)
+-          }
+-        }
+-      } else if let playlistItem = onYourDeviceItem.playlistItem {
+-        searchDelegate?.searchViewController(self, didSelectPlaylistItem: playlistItem)
++      let site = availableOnYourDeviceItems[indexPath.row]
++      guard let url = URL(string: site.url) else { return }
++      if site.siteType == .tab {
++        let tabId = site.tabID.flatMap(UUID.init(uuidString:))
++        searchDelegate?.searchViewController(self, didSelectOpenTab: (tabId, url))
++      } else {
++        searchDelegate?.searchViewController(self, didSelectURL: url)
+       }
+     }
+   }
+@@ -1115,7 +901,7 @@ extension SearchViewController: SearchQuickEnginesViewControllerDelegate {
+   }
+ 
+   private func updateQuickSearchView() {
+-    let shouldShow = dataSource.isAIChatAvailable || dataSource.hasQuickSearchEngines
++    let shouldShow = dataSource.hasQuickSearchEngines
+     let isShowing = quickSearchHostingController.parent != nil
+ 
+     if shouldShow, !isShowing {
+@@ -1142,118 +928,3 @@ extension SearchViewController: SearchQuickEnginesViewControllerDelegate {
+     layoutCollectionView()
+   }
+ }
+-
+-// MARK: - NSFetchedResultsControllerDelegate
+-
+-extension SearchViewController: NSFetchedResultsControllerDelegate {
+-  public func controller(
+-    _ controller: NSFetchedResultsController<NSFetchRequestResult>,
+-    didChange anObject: Any,
+-    at indexPath: IndexPath?,
+-    for type: NSFetchedResultsChangeType,
+-    newIndexPath: IndexPath?
+-  ) {
+-    updateAvailableOnYourDeviceItems()
+-  }
+-
+-  public func controllerDidChangeContent(
+-    _ controller: NSFetchedResultsController<NSFetchRequestResult>
+-  ) {
+-    updateAvailableOnYourDeviceItems()
+-  }
+-
+-  public func controllerWillChangeContent(
+-    _ controller: NSFetchedResultsController<NSFetchRequestResult>
+-  ) {
+-    updateAvailableOnYourDeviceItems()
+-  }
+-}
+-
+-// MARK: - P3A
+-
+-private enum QuickSearchP3AAnswer: Int, CaseIterable {
+-  case leo = 1
+-  case defaultEngine = 2
+-  case google = 3
+-  case youtube = 4
+-  case bing = 5
+-  case ecosia = 6
+-  case duckduckgo = 7
+-  case qwant = 8
+-  case startpage = 9
+-  case sumo = 10
+-  case other = 11
+-}
+-
+-private enum P3AQuickSearchOption {
+-  case leo
+-  case searchEngine(OpenSearchEngine)
+-  case sumoVertical
+-}
+-
+-extension SearchViewController {
+-  fileprivate func recordQuickSearchActionP3A(option: P3AQuickSearchOption) {
+-    let answer: QuickSearchP3AAnswer
+-    switch option {
+-    case .leo:
+-      answer = .leo
+-    case .sumoVertical:
+-      // Verticals are Brave Search with a different path, so they count as Brave Search.
+-      answer = .sumo
+-    case .searchEngine(let engine):
+-      if let engineID = engine.engineID, !engine.isCustomEngine {
+-        let isDefaultEngine =
+-          dataSource.searchEngines?.isEngineDefault(
+-            engine,
+-            type: dataSource.isPrivate ? .privateMode : .standard
+-          ) ?? false
+-        if isDefaultEngine {
+-          answer = .defaultEngine
+-        } else {
+-          switch engineID {
+-          case InitialSearchEngines.SearchEngineID.google.quickSearchP3AId:
+-            answer = .google
+-          case InitialSearchEngines.SearchEngineID.bing.quickSearchP3AId:
+-            answer = .bing
+-          case InitialSearchEngines.SearchEngineID.ecosia.quickSearchP3AId:
+-            answer = .ecosia
+-          case InitialSearchEngines.SearchEngineID.duckduckgo.quickSearchP3AId:
+-            answer = .duckduckgo
+-          case InitialSearchEngines.SearchEngineID.qwant.quickSearchP3AId:
+-            answer = .qwant
+-          case InitialSearchEngines.SearchEngineID.startpage.quickSearchP3AId:
+-            answer = .startpage
+-          case InitialSearchEngines.SearchEngineID.braveSearch.quickSearchP3AId:
+-            answer = .sumo
+-          default:
+-            answer = .other
+-          }
+-        }
+-      } else if engine.isCustomEngine,
+-        engine.shortName.caseInsensitiveCompare("Youtube") == .orderedSame
+-      {
+-        answer = .youtube
+-      } else {
+-        answer = .other
+-      }
+-    }
+-    var storages = Dictionary(
+-      uniqueKeysWithValues: QuickSearchP3AAnswer.allCases.map {
+-        ($0, P3ATimedStorage<Int>.quickSearchMostUsedStorage(for: $0))
+-      }
+-    )
+-    storages[answer]?.append(value: 1)
+-    let maxCount = storages.values.map(\.combinedValue).max() ?? 0
+-    let mostUsedAnswer =
+-      storages[answer]?.combinedValue == maxCount
+-      ? answer
+-      : storages.max { $0.value.combinedValue < $1.value.combinedValue }?.key ?? answer
+-    UmaHistogramEnumeration("Sumo.Search.QuickMostUsedAction", sample: mostUsedAnswer)
+-  }
+-}
+-
+-extension P3ATimedStorage where Value == Int {
+-  fileprivate static func quickSearchMostUsedStorage(for answer: QuickSearchP3AAnswer) -> Self {
+-    .init(name: "quick-search-most-used-\(answer.rawValue)", lifetimeInDays: 7)
+-  }
+-}

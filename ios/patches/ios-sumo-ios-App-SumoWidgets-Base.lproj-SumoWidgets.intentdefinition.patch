@@ -1,0 +1,94 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/Base.lproj/SumoWidgets.intentdefinition b/ios/sumo-ios/App/SumoWidgets/Base.lproj/SumoWidgets.intentdefinition
+index e4f269bc154f4d5dd5afc8ed65a91a45929b87ff..1da2ccb3ff644233741354dddd0f40b5e26e0805 100644
+--- a/ios/sumo-ios/App/SumoWidgets/Base.lproj/SumoWidgets.intentdefinition
++++ b/ios/sumo-ios/App/SumoWidgets/Base.lproj/SumoWidgets.intentdefinition
+@@ -128,16 +128,6 @@
+ 					<key>INEnumValueName</key>
+ 					<string>downloads</string>
+ 				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Sumo Playlist</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>FGO5qW</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>6</integer>
+-					<key>INEnumValueName</key>
+-					<string>playlist</string>
+-				</dict>
+ 				<dict>
+ 					<key>INEnumValueDisplayName</key>
+ 					<string>Search</string>
+@@ -148,16 +138,6 @@
+ 					<key>INEnumValueName</key>
+ 					<string>search</string>
+ 				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Sumo Wallet</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>jXiFQY</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>8</integer>
+-					<key>INEnumValueName</key>
+-					<string>wallet</string>
+-				</dict>
+ 				<dict>
+ 					<key>INEnumValueDisplayName</key>
+ 					<string>Scan QR Code</string>
+@@ -168,46 +148,6 @@
+ 					<key>INEnumValueName</key>
+ 					<string>scanQRCode</string>
+ 				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Sumo News</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>XCyA8c</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>10</integer>
+-					<key>INEnumValueName</key>
+-					<string>sumoNews</string>
+-				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Leo AI</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>U0eRbw</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>11</integer>
+-					<key>INEnumValueName</key>
+-					<string>sumoLeo</string>
+-				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Ask Sumo</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>bUHTuL</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>12</integer>
+-					<key>INEnumValueName</key>
+-					<string>askSumo</string>
+-				</dict>
+-				<dict>
+-					<key>INEnumValueDisplayName</key>
+-					<string>Leo AI Voice Input</string>
+-					<key>INEnumValueDisplayNameID</key>
+-					<string>vQ8mZ1</string>
+-					<key>INEnumValueIndex</key>
+-					<integer>13</integer>
+-					<key>INEnumValueName</key>
+-					<string>sumoLeoVoiceInput</string>
+-				</dict>
+ 			</array>
+ 		</dict>
+ 	</array>
+@@ -539,7 +479,7 @@
+ 					<key>INIntentParameterMetadata</key>
+ 					<dict>
+ 						<key>INIntentParameterMetadataDefaultValue</key>
+-						<string>sumoLeo</string>
++						<string>downloads</string>
+ 					</dict>
+ 					<key>INIntentParameterName</key>
+ 					<string>slot4</string>

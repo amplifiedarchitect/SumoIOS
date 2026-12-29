@@ -1,0 +1,44 @@
+diff --git a/ios/sumo-ios/Sources/DataImporter/Models/SafariDataImportModel.swift b/ios/sumo-ios/Sources/DataImporter/Models/SafariDataImportModel.swift
+index 935c4276befc31b175cab91bbce6f30fe8ec09de..d1a9e3dcd1d42a81fb6963607155d36b4987662d 100644
+--- a/ios/sumo-ios/Sources/DataImporter/Models/SafariDataImportModel.swift
++++ b/ios/sumo-ios/Sources/DataImporter/Models/SafariDataImportModel.swift
+@@ -5,7 +5,6 @@
+ 
+ import SumoCore
+ import Foundation
+-import Growth
+ 
+ @Observable
+ public class SafariDataImportModel: SafariDataImportClientDelegate {
+@@ -102,31 +101,14 @@ public class SafariDataImportModel: SafariDataImportClientDelegate {
+         state = .success
+         importingFilePath?.stopAccessingSecurityScopedResource()
+         importingFilePath = nil
+-        recordP3A(answer: .importedFromSafari)
+       }
+     }
+   }
+ 
+-  // MARK: - P3A
+-
+-  private enum Answer: Int, CaseIterable {
+-    case didNotImport = 1
+-    case importedFromSumo = 2
+-    case importedFromChrome = 3
+-    case importedFromFirefox = 4
+-    case importedFromBookmarksHTML = 5
+-    case importedFromSafari = 6
+-  }
+-
+-  private func recordP3A(answer: Answer) {
+-    UmaHistogramEnumeration("Sumo.Importer.ImporterSource.2", sample: answer)
+-  }
+-
+   // MARK: - SafariDataImportClientDelegate
+ 
+   public func onTotalFailure() {
+     state = .failure
+-    recordP3A(answer: .didNotImport)
+   }
+ 
+   public func onBookmarksReady(_ count: Int) {

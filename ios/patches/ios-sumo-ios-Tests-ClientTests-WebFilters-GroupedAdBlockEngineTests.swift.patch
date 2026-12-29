@@ -1,0 +1,22 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/WebFilters/GroupedAdBlockEngineTests.swift b/ios/sumo-ios/Tests/ClientTests/WebFilters/GroupedAdBlockEngineTests.swift
+index ffc0f0e6a4fa5c3a4e6410609abc492aa9d93dc9..f8f044a7c1c8162d55c821e4ed78a564093718a2 100644
+--- a/ios/sumo-ios/Tests/ClientTests/WebFilters/GroupedAdBlockEngineTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/WebFilters/GroupedAdBlockEngineTests.swift
+@@ -67,7 +67,7 @@ final class GroupedAdBlockEngineTests: XCTestCase {
+     )!
+ 
+     let filterListInfo = GroupedAdBlockEngine.FilterListInfo(
+-      source: .filterList(componentId: "iodkpdagapdfkphljnddpjlldadblomo"),
++      source: .sumo,
+       version: "0"
+     )
+ 
+@@ -97,7 +97,7 @@ final class GroupedAdBlockEngineTests: XCTestCase {
+       withExtension: "txt"
+     )!
+     let textFilterListInfo = GroupedAdBlockEngine.FilterListInfo(
+-      source: .filterList(componentId: "iodkpdagapdfkphljnddpjlldadblomo"),
++      source: .sumo,
+       version: "0"
+     )
+     let resourcesInfo = GroupedAdBlockEngine.ResourcesInfo(

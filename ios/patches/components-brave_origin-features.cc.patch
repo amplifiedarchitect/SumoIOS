@@ -1,0 +1,13 @@
+diff --git a/components/brave_origin/features.cc b/components/brave_origin/features.cc
+index 0955005a6cf9b862e15d7afbd97049f3bc65744e..0b1dfe3f006ca40c7ed0b609d7e55cccbe5d5666 100644
+--- a/components/brave_origin/features.cc
++++ b/components/brave_origin/features.cc
+@@ -7,6 +7,7 @@
+ 
+ namespace brave_origin::features {
+ 
+-BASE_FEATURE(kBraveOrigin, base::FEATURE_ENABLED_BY_DEFAULT);
++// Sumo: no Brave Origin (Brave's paid subscription): its Settings row and purchase flow are gone.
++BASE_FEATURE(kBraveOrigin, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ }  // namespace brave_origin::features

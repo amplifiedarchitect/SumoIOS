@@ -1,0 +1,15 @@
+diff --git a/components/brave_wallet/browser/brave_wallet_utils.cc b/components/brave_wallet/browser/brave_wallet_utils.cc
+index f6245922f4deb5354934a06a9f7cfed256c29d4e..f2027c5b1c790158d2a1933500a4eeb6c7e94336 100644
+--- a/components/brave_wallet/browser/brave_wallet_utils.cc
++++ b/components/brave_wallet/browser/brave_wallet_utils.cc
+@@ -52,8 +52,8 @@ constexpr size_t kCardanoScriptHashSize = 28u;
+ 
+ bool IsDisabledByPolicy(PrefService* prefs) {
+   DCHECK(prefs);
+-  return prefs->IsManagedPreference(kBraveWalletDisabledByPolicy) &&
+-         prefs->GetBoolean(kBraveWalletDisabledByPolicy);
++  // Sumo: the pref's default is true (patch 0001), so Brave Wallet is off without a policy.
++  return prefs->GetBoolean(kBraveWalletDisabledByPolicy);
+ }
+ 
+ mojom::BlockchainTokenPtr NetworkToNativeToken(

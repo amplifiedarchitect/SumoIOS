@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ScriptletsTabHelper.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ScriptletsTabHelper.swift
+index cd098246a3a03c0445dd9fb6845b588bef26ceb9..19e183cd7f664d70c928ef5e6723d58ee3d74d33 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ScriptletsTabHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ScriptletsTabHelper.swift
+@@ -84,7 +84,7 @@ extension ScriptletsTabHelper: ScriptletsTabHelperBridge {
+       }
+ 
+       let isDeAmpEnabled = tab.profile.prefs.boolean(forPath: kDeAmpEnabled)
+-      let scriptletGlobals = AdblockService.scriptletGlobalsScript(
++      let scriptletGlobals = AdblockEngine.scriptletGlobalsScript(
+         withDeAmpEnabled: isDeAmpEnabled
+       )
+       return scriptletGlobals + "\n" + script

@@ -1,0 +1,329 @@
+diff --git a/ios/sumo-ios/App/iOS/Delegates/AppDelegate.swift b/ios/sumo-ios/App/iOS/Delegates/AppDelegate.swift
+index a203af1f83493c6ad1ba4d015233f467a18e8bef..b3fd0d74de0bfe2452599d2e73bf716112afb603 100644
+--- a/ios/sumo-ios/App/iOS/Delegates/AppDelegate.swift
++++ b/ios/sumo-ios/App/iOS/Delegates/AppDelegate.swift
+@@ -5,24 +5,16 @@
+ import AVFoundation
+ import Sumo
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import SumoShields
+-import SumoStore
+-import BraveTalk
+-import SumoVPN
+-import BraveWallet
+ import SumoWidgetsModels
+ import Combine
+ import CoreSpotlight
+ import Data
+-import Growth
+ import LocalAuthentication
+ import MessageUI
+ import Onboarding
+-import Playlist
+ import Preferences
+-import PrivateCDN
+ import RuntimeWarnings
+ import SDWebImage
+ @_spi(AppLaunch) import Shared
+@@ -52,10 +44,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+     // Application Constants must be initialized first
+     #if SUMO_CHANNEL_RELEASE
+     AppConstants.setBuildChannel(.release)
+-    #elseif SUMO_CHANNEL_BETA
+-    AppConstants.setBuildChannel(.beta)
+-    #elseif SUMO_CHANNEL_NIGHTLY
+-    AppConstants.setBuildChannel(.nightly)
+     #elseif SUMO_CHANNEL_DEBUG
+     AppConstants.setBuildChannel(.debug)
+     #endif
+@@ -69,48 +57,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+     // Set the Safari UA for browsing.
+     setUserAgent()
+ 
+-    // Fetching details of GRDRegion for Automatic Region selection
+-    SumoVPN.fetchLastUsedRegionDetail()
+-
+     // Start the keyboard helper to monitor and cache keyboard state.
+     KeyboardHelper.defaultHelper.startObserving()
+     DynamicFontHelper.defaultHelper.startObserving()
+     ReaderModeFonts.registerCustomFonts()
+ 
+-    SDImageCodersManager.shared.addCoder(PrivateCDNImageCoder())
+-
+-    if Preferences.SumoNews.isEnabled.value && !Preferences.SumoNews.userOptedIn.value {
+-      // Opt-out any user that has not explicitly opted-in
+-      Preferences.SumoNews.isEnabled.value = false
+-      // User now has to explicitly opt-in
+-      Preferences.SumoNews.isShowingOptIn.value = true
+-    }
+-
+-    // If the user's language was checked but not included in the News supported languages list check it again
+-    // each launch since updates could add support for a new language. If a user previously opted in to News
+-    // however then we shouldn't show the opt-in card again.
+-    let shouldPerformLanguageCheck =
+-      !Preferences.SumoNews.languageChecked.value
+-      || Preferences.SumoNews.languageWasUnavailableDuringCheck.value == true
+-    let isNewsEnabledOrPreviouslyOptedIn =
+-      Preferences.SumoNews.isEnabled.value || Preferences.SumoNews.userOptedIn.value
+-    if shouldPerformLanguageCheck, !isNewsEnabledOrPreviouslyOptedIn,
+-      let languageCode = Locale.preferredLanguages.first?.prefix(2)
+-    {
+-      Preferences.SumoNews.languageChecked.value = true
+-      let languageShouldShowOptIn =
+-        FeedDataSource.supportedLanguages.contains(String(languageCode))
+-        || FeedDataSource.knownSupportedLocales.contains(Locale.current.identifier)
+-      Preferences.SumoNews.languageWasUnavailableDuringCheck.value = !languageShouldShowOptIn
+-      Preferences.SumoNews.isShowingOptIn.value = languageShouldShowOptIn
+-    }
+-
+-    // Clean Logger for Secure content state
+-    DebugLogger.cleanLogger(for: .secureState)
+-
+-    // Clean Logger for URP (no longer used)
+-    DebugLogger.cleanUrpLogs()
+-
+     return true
+   }
+ 
+@@ -118,48 +69,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+     _ application: UIApplication,
+     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+   ) -> Bool {
+-    AppState.shared.state = .launching(options: launchOptions ?? [:], active: true)
+-
+-    // Run migrations that need access to Data
+-    Migration.postDataLoadMigration()
+-
+-    // IAPs can trigger on the app as soon as it launches,
+-    // for example when a previous transaction was not finished and is in pending state.
+-    // Initializing the observer starts listening for transaction updates and purchase intents.
+-    _ = SumoVPN.iapObserver
+-    // Editing Product Promotion List
+-    Task { @MainActor in
+-      await SumoVPN.updateStorePromotionOrder()
+-      await SumoVPN.hideActiveStorePromotion()
+-    }
+-
+-    // Override point for customization after application launch.
+-    var shouldPerformAdditionalDelegateHandling = true
++    // The filter lists can't be read without it
+     AdblockEngine.setDomainResolver()
+-
+-    // If a shortcut was launched, display its information and take the appropriate action
+-    if let shortcutItem = launchOptions?[UIApplication.LaunchOptionsKey.shortcutItem]
+-      as? UIApplicationShortcutItem
+-    {
+-
+-      QuickActions.sharedInstance.launchedShortcutItem = shortcutItem
+-      // This will block "performActionForShortcutItem:completionHandler" from being called.
+-      shouldPerformAdditionalDelegateHandling = false
+-    }
++    BrowserViewController.setUpAssistantNotices()
++    AppState.shared.state = .launching(options: launchOptions ?? [:], active: true)
+ 
+     // Force the ToolbarTextField in LTR mode - without this change the UITextField's clear
+     // button will be in the incorrect position and overlap with the input text. Not clear if
+     // that is an iOS bug or not.
+     AutocompleteTextField.appearance().semanticContentAttribute = .forceLeftToRight
+ 
+-    Preferences.Review.launchCount.value += 1
+-
+     let isFirstLaunch = Preferences.General.isFirstLaunch.value
+ 
+-    Preferences.AppState.dailyUserPingAwaitingUserConsent.value = isFirstLaunch
+-
+-    Preferences.AppState.shouldDeferPromotedPurchase.value = isFirstLaunch
+-
+     if Preferences.Onboarding.basicOnboardingCompleted.value
+       == OnboardingState.undetermined.rawValue
+     {
+@@ -167,51 +88,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+         isFirstLaunch ? OnboardingState.unseen.rawValue : OnboardingState.completed.rawValue
+     }
+ 
+-    // Check if user has launched the application before and determine if it is a new retention user
+-    if Preferences.General.isFirstLaunch.value,
+-      Preferences.Onboarding.isNewRetentionUser.value == nil
+-    {
+-      Preferences.Onboarding.isNewRetentionUser.value = true
+-    }
+-
+-    if Preferences.DAU.appRetentionLaunchDate.value == nil {
+-      Preferences.DAU.appRetentionLaunchDate.value = Date()
+-    }
+-
+-    // Starting Date for Brave Search Promotion to mark 15 days period
+-    if Preferences.BraveSearch.braveSearchPromotionLaunchDate.value == nil {
+-      Preferences.BraveSearch.braveSearchPromotionLaunchDate.value = Date()
+-    }
+-
+-    // After user pressed 'maybe later' in promotion, the banner will not be shown user in same session
+-    if Preferences.BraveSearch.braveSearchPromotionCompletionState.value
+-      == BraveSearchPromotionState.maybeLaterSameSession.rawValue
+-    {
+-      Preferences.BraveSearch.braveSearchPromotionCompletionState.value =
+-        BraveSearchPromotionState.maybeLaterUpcomingSession.rawValue
++    if Preferences.Onboarding.firstLaunchDate.value == nil {
++      Preferences.Onboarding.firstLaunchDate.value = Date()
+     }
+ 
+     if isFirstLaunch {
+       Preferences.PrivacyReports.ntpOnboardingCompleted.value = false
+-      // Brave Search 5 verticals only available for new install users
+-      Preferences.BraveSearch.braveSearchVerticalsEligible.value = true
+-    }
+-
+-    if Preferences.Search.defaultEngineName.value != nil
+-      && !Preferences.Search.yahooJPPhaseOneCompleted.value
+-    {
+-      // Not a new install. DSE has been set previously.
+-      // Still need to insert Yahoo! JAPAN in the engine list during `InitialSearchEngines` initialization
+-      // but not override the current DSE value
+-      Preferences.Search.shouldOverrideDSEForJapanRegion.value = false
+-    } else if Preferences.Search.yahooJPPhaseOneCompleted.value {
+-      Preferences.Search.shouldOverrideDSEForJapanRegion.value = false
+-    }
+-
+-    if Preferences.URP.installAttributionLookupOutstanding.value == nil {
+-      // Similarly to referral lookup, this prefrence should be set if it is a new user
+-      // Trigger install attribution fetch only first launch
+-      Preferences.URP.installAttributionLookupOutstanding.value = isFirstLaunch
+     }
+ 
+     Preferences.General.isFirstLaunch.value = false
+@@ -222,95 +104,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+       // There was a bug that when you skipped onboarding, default search engine preference
+       // was not set.
+       if Preferences.Search.defaultEngineName.value == nil {
+-        AppState.shared.profile.searchEngines.searchEngineSetup()
+-        Preferences.Search.yahooJPPhaseOneCompleted.value = true
+-        Preferences.Search.yahooJPPhaseTwoCompleted.value = true
+-      }
+-      if !Preferences.Search.yahooJPPhaseOneCompleted.value {
+-        // Upgrade from existed version which has a DSE set. Need to insert Yahoo! JAPAN into
+-        // the correct position of the ordered search engines list
+-        AppState.shared.profile.searchEngines.updateYahooJPOrderIfNeeded()
+-        Preferences.Search.yahooJPPhaseOneCompleted.value = true
+-      }
+-      if !Preferences.Search.yahooJPPhaseTwoCompleted.value {
+-        AppState.shared.profile.searchEngines.updateDSEToYahooJPIfNeeded()
+-        Preferences.Search.yahooJPPhaseTwoCompleted.value = true
++        AppState.shared.profile.searchEngines.setInitialDefaultEngine()
+       }
+     }
+ 
+     if isFirstLaunch {
+-      let currentDate = Date()
+-      Preferences.DAU.installationDate.value = currentDate
+-      Preferences.P3A.installationDate.value = currentDate
+-
+-      // VPN credentials are kept in keychain and persist between app reinstalls.
+-      // To avoid unexpected problems we clear all vpn keychain items.
+-      // New set of keychain items will be created on purchase or iap restoration.
+-      SumoVPN.clearCredentials()
+-
+       // Always load YouTube in Sumo for new users
+       Preferences.General.keepYouTubeInSumo.value = true
+ 
+-      // Enable Search Suggestions for BraveSearch default countries
+-      Preferences.Search.showSuggestions.value =
+-        AppState.shared.profile.searchEngines.isSumoSearchDefaultRegion
+-
+-      Preferences.Search.shouldShowSuggestionsOptIn.value =
+-        !AppState.shared.profile.searchEngines.isSumoSearchDefaultRegion
+-
+       if UIDevice.isIpad {
+         Preferences.General.toolbarShortcutButton.value = WidgetShortcut.bookmarks.rawValue
+       }
+     }
+ 
+-    if Preferences.URP.referralLookupOutstanding.value == nil {
+-      // This preference has never been set, and this means it is a new or upgraded user.
+-      // That distinction must be made to know if a network request for ref-code look up should be made.
+-
+-      // Setting this to an explicit value so it will never get overwritten on subsequent launches.
+-      // Upgrade users should not have ref code ping happening.
+-      Preferences.URP.referralLookupOutstanding.value = isFirstLaunch
+-    }
+-
+-    SceneDelegate.shouldHandleUrpLookup = true
+-    SceneDelegate.shouldHandleInstallAttributionFetch = true
+-
+-    if Preferences.P3A.installationDate.value == nil {
+-      let dauInstallDate = Preferences.DAU.installationDate.value
+-      Preferences.P3A.installationDate.value = {
+-        if dauInstallDate == nil {
+-          // Migrate install date from DAU week of install if installation date has already
+-          // been removed
+-          if let weekOfInstall = DAU.weekOfInstallDate {
+-            let calendar = DAU.calendar
+-            let components = calendar.dateComponents([.hour, .minute, .second], from: .now)
+-            let migratedInstallDate = calendar.date(
+-              bySettingHour: components.hour ?? 0,
+-              minute: components.minute ?? 0,
+-              second: components.minute ?? 0,
+-              of: weekOfInstall
+-            )
+-            return migratedInstallDate
+-          } else {
+-            // If we somehow still don't have an install date due to malformed week of install data
+-            // then replace the date with today
+-            return .now
+-          }
+-        } else {
+-          return dauInstallDate
+-        }
+-      }()
+-    }
+-
+-    if let installDate = Preferences.P3A.installationDate.value, AppConstants.isOfficialBuild {
+-      AppState.shared.sumoCore.initializeP3AService(
+-        forChannel: AppConstants.buildChannel.serverChannelParam,
+-        installationDate: installDate
+-      )
+-    }
+-
+-    LanguageMetrics.recordPrimaryLanguageP3A()
+-
+     Task(priority: .low) {
+       await self.cleanUpLargeTemporaryDirectory()
+     }
+@@ -318,34 +124,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+     Task(priority: .high) {
+       // Start preparing the ad-block services right away
+       // So it's ready a lot faster
+-      await LaunchHelper.shared.prepareAdBlockServices(
+-        adBlockService: AppState.shared.sumoCore.adblockService
+-      )
+-    }
+-
+-    // Setup Playlist
+-    // This restores the playlist incomplete downloads. So if a download was started
+-    // and interrupted on application death, we restart it on next launch.
+-    Task(priority: .low) { @MainActor in
+-      PlaylistManager.shared.setupPlaylistFolder()
+-      PlaylistManager.shared.restoreSession()
++      await LaunchHelper.shared.prepareAdBlockServices()
+     }
+ 
+-    return shouldPerformAdditionalDelegateHandling
+-  }
+-
+-  func application(
+-    _ application: UIApplication,
+-    continue userActivity: NSUserActivity,
+-    restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
+-  ) -> Bool {
+-    guard let prefService = AppState.shared.sumoCore.profileController?.profile.prefs else {
+-      return false
+-    }
+-    return SumoTalkJitsiCoordinator.sendAppLifetimeEvent(
+-      .continueUserActivity(userActivity, restorationHandler: restorationHandler),
+-      prefService: prefService
+-    )
++    return true
+   }
+ 
+   func applicationWillTerminate(_ application: UIApplication) {

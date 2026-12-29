@@ -1,0 +1,21 @@
+diff --git a/ios/testing/BUILD.gn b/ios/testing/BUILD.gn
+index f51e77d27111f318ef4b6874bfd20de594bc0068..d4159073e193965f585298d916e263b79b24da8c 100644
+--- a/ios/testing/BUILD.gn
++++ b/ios/testing/BUILD.gn
+@@ -31,16 +31,10 @@ test("ios_brave_unit_tests") {
+     ":mojom_objc_generator_unit_tests",
+ 
+     # This unit test cant be moved to components due to Android Java inclusions
+-    "//brave/components/brave_referrals/browser:unit_tests",
+-    "//brave/ios/browser/api/ads:unit_tests",
+-    "//brave/ios/browser/brave_ads:unit_tests",
+     "//brave/ios/browser/brave_shields:unit_tests",
+     "//brave/ios/browser/brave_shields/cosmetic_filtering:unit_tests",
+     "//brave/ios/browser/brave_shields/request_blocking:unit_tests",
+     "//brave/ios/browser/brave_shields/scriptlets:unit_tests",
+-    "//brave/ios/browser/serp_metrics:unit_tests",
+-    "//brave/ios/browser/ui/webui:unit_tests",
+-    "//brave/ios/browser/ui/webui/ai_chat:unit_tests",
+ 
+     # This is required until we can sort out overridden deps symbols
+     "//brave/ios/browser",

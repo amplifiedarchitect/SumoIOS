@@ -1,0 +1,42 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarHelper.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarHelper.swift
+index 1cbbe2134e5d317a56bafb501e0bb4f60e59522d..cfd20c73b9747ac3cbdeb16e6d6010e1a19b803c 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarHelper.swift
+@@ -4,6 +4,7 @@
+ 
+ import DesignSystem
+ import Shared
++import SumoAssistant
+ import UIKit
+ 
+ @objcMembers
+@@ -57,6 +58,10 @@ class ToolbarHelper: NSObject {
+       for: UIControl.Event.touchUpInside
+     )
+ 
++    toolbar.assistantButton.setImage(Assistant.buttonImage, for: .normal)
++    toolbar.assistantButton.accessibilityLabel = Assistant.name
++    toolbar.assistantButton.addTarget(self, action: #selector(didClickAssistant), for: .touchUpInside)
++
+     toolbar.forwardButton.setImage(UIImage(sumoSystemNamed: "leo.browser.forward"), for: .normal)
+     toolbar.forwardButton.accessibilityLabel = Strings.tabToolbarForwardButtonAccessibilityLabel
+     let longPressGestureForwardButton = UILongPressGestureRecognizer(
+@@ -67,6 +72,10 @@ class ToolbarHelper: NSObject {
+     toolbar.forwardButton.addTarget(self, action: #selector(didClickForward), for: .touchUpInside)
+   }
+ 
++  func didClickAssistant() {
++    toolbar.tabToolbarDelegate?.tabToolbarDidPressAssistant()
++  }
++
+   func didClickMenu() {
+     toolbar.tabToolbarDelegate?.tabToolbarDidPressMenu(toolbar)
+   }
+@@ -135,6 +144,7 @@ class ToolbarHelper: NSObject {
+         toolbar.menuButton,
+         toolbar.searchButton,
+         toolbar.shareButton,
++        toolbar.assistantButton,
+       ] + additionalButtons
+     for button in buttons {
+       button.setPreferredSymbolConfiguration(config, forImageIn: .normal)

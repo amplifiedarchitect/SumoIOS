@@ -1,0 +1,15 @@
+diff --git a/build/config/ios/BUILD.gn b/build/config/ios/BUILD.gn
+index bfa26abe1523249db2ace5ad3f68af6c75115e1b..61721f0f69916999716da90b8a429ad324ab5822 100644
+--- a/build/config/ios/BUILD.gn
++++ b/build/config/ios/BUILD.gn
+@@ -94,6 +94,10 @@ config("compiler") {
+     ldflags += [ "-fapplication-extension" ]
+     cflags += [ "-fapplication-extension" ]
+   }
++
++  if (save_unstripped_output) {
++    ldflags += [ "-Wcrl,unstripped," + rebase_path(root_out_dir) ]
++  }
+ }
+ 
+ # This is included by reference in the //build/config/compiler:runtime_library

@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/SumoUI/Popover/PopoverOriginFocusView.swift b/ios/sumo-ios/Sources/SumoUI/Popover/PopoverOriginFocusView.swift
+index 23fdc58d9da89590a2a09a5b5c7a6f91b07e9088..a98f7c040a02d7d0866400aa76598a71f4107699 100644
+--- a/ios/sumo-ios/Sources/SumoUI/Popover/PopoverOriginFocusView.swift
++++ b/ios/sumo-ios/Sources/SumoUI/Popover/PopoverOriginFocusView.swift
+@@ -94,8 +94,8 @@ struct PopoverOriginFocusView_PreviewProvider: PreviewProvider {
+     }
+   }
+   static var previews: some View {
+-    Image(sumoSystemName: "leo.sumo.icon-monochrome")
+-      .foregroundStyle(LinearGradient(sumoSystemName: .iconsActive))
++    Image(sumoSystemName: "leo.search")
++      .foregroundStyle(LinearGradient.sumo)
+       .imageScale(.large)
+       .padding(8)
+       .background {

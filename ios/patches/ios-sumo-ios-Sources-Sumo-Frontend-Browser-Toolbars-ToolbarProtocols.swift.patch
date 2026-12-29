@@ -1,0 +1,20 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarProtocols.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarProtocols.swift
+index 86cd5f56fc4b6b27cb0e0da44362677571214784..db7a72111d965db160d9ff1901751d6648ff6209 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarProtocols.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarProtocols.swift
+@@ -20,6 +20,7 @@ protocol ToolbarProtocol: AnyObject {
+   var addTabButton: ToolbarButton { get }
+   var searchButton: ToolbarButton { get }
+   var menuButton: ToolbarButton { get }
++  var assistantButton: ToolbarButton { get }
+   var actionButtons: [UIButton] { get }
+ }
+ 
+@@ -251,6 +252,7 @@ protocol ToolbarDelegate: AnyObject {
+   func tabToolbarDidPressTabs(_ tabToolbar: ToolbarProtocol, button: UIButton)
+   func tabToolbarDidPressMenu(_ tabToolbar: ToolbarProtocol)
+   func tabToolbarDidPressShare()
++  func tabToolbarDidPressAssistant()
+   func tabToolbarDidPressAddTab(_ tabToolbar: ToolbarProtocol, button: UIButton)
+   func tabToolbarDidPressSearch(_ tabToolbar: ToolbarProtocol, button: UIButton)
+   func tabToolbarDidSelectNewTab(_ tabToolbar: ToolbarProtocol, isPrivate: Bool)

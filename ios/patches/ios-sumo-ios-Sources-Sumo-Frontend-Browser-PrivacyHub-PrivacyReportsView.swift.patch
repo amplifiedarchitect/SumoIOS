@@ -1,0 +1,87 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsView.swift
+index 24eb17cc2993e0f3056251e51360624c56f6442e..dd734707f5a689976f62e1f34c4f555614640e94 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsView.swift
+@@ -11,12 +11,7 @@ import SwiftUI
+ struct PrivacyReportsView: View {
+   @Environment(\.presentationMode) @Binding private var presentationMode
+ 
+-  let lastVPNAlerts: [SumoVPNAlert]?
+-
+   private(set) var isPrivateBrowsing: Bool
+-  var isOriginPurchased: Bool
+-  var onDismiss: (() -> Void)?
+-  var openPrivacyReportsUrl: (() -> Void)?
+ 
+   @ObservedObject private var showNotificationPermissionCallout = Preferences.PrivacyReports
+     .shouldShowNotificationPermissionCallout
+@@ -38,7 +33,6 @@ struct PrivacyReportsView: View {
+ 
+   private func dismissView() {
+     presentationMode.dismiss()
+-    onDismiss?()
+   }
+ 
+   private var clearAllDataButton: some View {
+@@ -82,8 +76,7 @@ struct PrivacyReportsView: View {
+     NavigationView {
+       ScrollView(.vertical) {
+         VStack(alignment: .leading, spacing: 16) {
+-
+-          if showNotificationPermissionCallout.value && correctAuthStatus && !isOriginPurchased {
++          if showNotificationPermissionCallout.value && correctAuthStatus {
+             NotificationCalloutView()
+           }
+ 
+@@ -91,34 +84,11 @@ struct PrivacyReportsView: View {
+ 
+           Divider()
+ 
+-          if Preferences.PrivacyReports.captureVPNAlerts.value, let lastVPNAlerts = lastVPNAlerts,
+-            !lastVPNAlerts.isEmpty
+-          {
+-            PrivacyHubVPNAlertsSection(lastVPNAlerts: lastVPNAlerts, onDismiss: dismissView)
+-
+-            Divider()
+-          }
+-
+           PrivacyHubAllTimeSection(isPrivateBrowsing: isPrivateBrowsing, onDismiss: dismissView)
+ 
+-          VStack {
+-            Text(Strings.PrivacyHub.privacyReportsDisclaimer)
+-              .font(.caption)
+-              .multilineTextAlignment(.center)
+-
+-            Button(
+-              action: {
+-                openPrivacyReportsUrl?()
+-                dismissView()
+-              },
+-              label: {
+-                Text(Strings.learnMore)
+-                  .underline()
+-                  .font(.caption.weight(.bold))
+-                  .frame(maxWidth: .infinity, alignment: .center)
+-              }
+-            )
+-          }
++          Text(Strings.PrivacyHub.privacyReportsDisclaimer)
++            .font(.caption)
++            .multilineTextAlignment(.center)
+         }
+         .frame(maxWidth: .infinity, maxHeight: .infinity)
+         .padding()
+@@ -147,11 +117,9 @@ struct PrivacyReports_Previews: PreviewProvider {
+   static var previews: some View {
+ 
+     Group {
+-      PrivacyReportsView(lastVPNAlerts: nil, isPrivateBrowsing: false, isOriginPurchased: false)
+-
+-      PrivacyReportsView(lastVPNAlerts: nil, isPrivateBrowsing: false, isOriginPurchased: true)
++      PrivacyReportsView(isPrivateBrowsing: false)
+ 
+-      PrivacyReportsView(lastVPNAlerts: nil, isPrivateBrowsing: false, isOriginPurchased: false)
++      PrivacyReportsView(isPrivateBrowsing: false)
+         .preferredColorScheme(.dark)
+     }
+   }

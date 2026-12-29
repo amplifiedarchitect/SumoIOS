@@ -1,0 +1,47 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/Sections/NTPDefaultBrowserCalloutProvider.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/Sections/NTPDefaultBrowserCalloutProvider.swift
+index 555433c1913ef45aac5e31e713c357592dfbe618..9df6c9833dfcd132a5ff439fb312ad08bd7f392a 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/Sections/NTPDefaultBrowserCalloutProvider.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/Sections/NTPDefaultBrowserCalloutProvider.swift
+@@ -13,13 +13,6 @@ import UIKit
+ 
+ class NTPDefaultBrowserCalloutProvider: NSObject, NTPObservableSectionProvider {
+   var sectionDidChange: (() -> Void)?
+-  private let isBackgroundNTPSI: Bool
+-
+-  // MARK: Lifecycle
+-  init(isBackgroundNTPSI: Bool) {
+-    self.isBackgroundNTPSI = isBackgroundNTPSI
+-  }
+-
+   // MARK: UICollectionViewDelegate
+ 
+   func collectionView(
+@@ -78,15 +71,11 @@ class NTPDefaultBrowserCalloutProvider: NSObject, NTPObservableSectionProvider {
+   }
+ 
+   func shouldShowCallout() -> Bool {
+-    // Never show Default Browser Notification over an NPT SI
+-    if isBackgroundNTPSI {
+-      return false
+-    }
+-
++    guard DefaultBrowserOffer.isAvailable else { return false }
+     let defaultBrowserDisplayCriteria =
+       !Preferences.General.defaultBrowserCalloutDismissed.value
+ 
+-    guard let appRetentionLaunchDate = Preferences.DAU.appRetentionLaunchDate.value else {
++    guard let firstLaunchDate = Preferences.Onboarding.firstLaunchDate.value else {
+       return defaultBrowserDisplayCriteria
+     }
+ 
+@@ -95,8 +84,8 @@ class NTPDefaultBrowserCalloutProvider: NSObject, NTPObservableSectionProvider {
+     var defaultBrowserTimeConstraintCriteria = false
+ 
+     let rightNow = Date()
+-    let first7DayPeriod = appRetentionLaunchDate.addingTimeInterval(7.days)
+-    let first14DayPeriod = appRetentionLaunchDate.addingTimeInterval(14.days)
++    let first7DayPeriod = firstLaunchDate.addingTimeInterval(7.days)
++    let first14DayPeriod = firstLaunchDate.addingTimeInterval(14.days)
+ 
+     if rightNow > first7DayPeriod, rightNow < first14DayPeriod {
+       defaultBrowserTimeConstraintCriteria = true

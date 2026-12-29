@@ -1,0 +1,32 @@
+diff --git a/ios/browser/api/brave_shields/BUILD.gn b/ios/browser/api/brave_shields/BUILD.gn
+index b0d98f0e7c71f06819301117dd4f3f630a91c478..dcc9bdb97953befe3e5b9459e84cf9d094848740 100644
+--- a/ios/browser/api/brave_shields/BUILD.gn
++++ b/ios/browser/api/brave_shields/BUILD.gn
+@@ -7,27 +7,14 @@ source_set("brave_shields") {
+   sources = [
+     "adblock_engine.h",
+     "adblock_engine.mm",
+-    "adblock_filter_list_catalog_entry+private.h",
+-    "adblock_filter_list_catalog_entry.h",
+-    "adblock_filter_list_catalog_entry.mm",
+-    "adblock_service+private.h",
+-    "adblock_service.h",
+-    "adblock_service.mm",
+   ]
+   deps = [
+     "//base",
+     "//brave/base/apple",
+-    "//brave/components/brave_component_updater/browser:public",
+-    "//brave/components/brave_shields/core/browser",
+     "//brave/components/brave_shields/core/common",
+     "//brave/components/brave_shields/core/common/adblock",
+     "//brave/components/cosmetic_filters/common",
+     "//brave/components/cosmetic_filters/resources/data:generated_resources",
+-    "//brave/components/resources:static_resources",
+-    "//components/application_locale_storage",
+-    "//components/component_updater",
+-    "//components/crx_file",
+-    "//ios/chrome/browser/shared/model/application_context",
+     "//ui/base",
+   ]
+ }

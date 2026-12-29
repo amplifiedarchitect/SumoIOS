@@ -1,0 +1,23 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/PrivacyReportSettingsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/PrivacyReportSettingsView.swift
+index d259014aa5256e8791b102ff42ccc5e06d3a67cf..200889f297c929608361a5f1b9bc498cf4d3adbb 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/PrivacyReportSettingsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/PrivacyReportSettingsView.swift
+@@ -11,7 +11,6 @@ import SwiftUI
+ struct PrivacyReportSettingsView: View {
+ 
+   @ObservedObject private var shieldsDataEnabled = Preferences.PrivacyReports.captureShieldsData
+-  @ObservedObject private var vpnAlertsEnabled = Preferences.PrivacyReports.captureVPNAlerts
+ 
+   @State private var showClearDataPrompt: Bool = false
+ 
+@@ -21,10 +20,6 @@ struct PrivacyReportSettingsView: View {
+         Toggle(Strings.PrivacyHub.settingsEnableShieldsTitle, isOn: $shieldsDataEnabled.value)
+           .tint(Color(sumoSystemName: .primitivePrimary40))
+       }
+-      Section(footer: Text(Strings.PrivacyHub.settingsEnableVPNAlertsFooter)) {
+-        Toggle(Strings.PrivacyHub.settingsEnableVPNAlertsTitle, isOn: $vpnAlertsEnabled.value)
+-          .tint(Color(sumoSystemName: .primitivePrimary40))
+-      }
+       Section {
+         HStack {
+           Button(

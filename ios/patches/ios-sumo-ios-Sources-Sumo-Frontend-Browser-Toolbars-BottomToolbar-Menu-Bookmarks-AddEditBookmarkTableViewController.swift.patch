@@ -1,0 +1,25 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/Bookmarks/AddEditBookmarkTableViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/Bookmarks/AddEditBookmarkTableViewController.swift
+index 8abfba60e4a5460a087288b12421b67bdc975d4d..0941dc3cd13e2d09d4b6ccffdfa624564ef082b0 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/Bookmarks/AddEditBookmarkTableViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/Bookmarks/AddEditBookmarkTableViewController.swift
+@@ -6,7 +6,6 @@ import SumoShared
+ import CoreData
+ import Data
+ import DesignSystem
+-import Growth
+ import Shared
+ import UIKit
+ import Web
+@@ -384,11 +383,7 @@ class AddEditBookmarkTableViewController: UITableViewController {
+     if let nc = navigationController, nc.children.count > 1 {
+       navigationController?.popViewController(animated: true)
+     } else {
+-      dismiss(animated: true) {
+-        // Handle App Rating
+-        // Check for review condition after adding a bookmark
+-        AppReviewManager.shared.handleAppReview(for: .revised, using: self)
+-      }
++      dismiss(animated: true)
+     }
+   }
+ 

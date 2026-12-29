@@ -1,0 +1,46 @@
+diff --git a/ios/sumo-ios/Tests/BrowserMenuTests/BrowserMenuTests.swift b/ios/sumo-ios/Tests/BrowserMenuTests/BrowserMenuTests.swift
+index 40f49e5c754c9612d009b0535e981460ff4830a2..019e0a3f00954da2e2babdaed3ef0847eeb98951 100644
+--- a/ios/sumo-ios/Tests/BrowserMenuTests/BrowserMenuTests.swift
++++ b/ios/sumo-ios/Tests/BrowserMenuTests/BrowserMenuTests.swift
+@@ -296,41 +296,4 @@ class BrowserMenuTests: XCTestCase {
+     model.reorderVisibleAction(actions[3], to: 1)
+     XCTAssertEqual(model.visibleActions, Array(actions[0..<3]))
+   }
+-
+-  @MainActor func testVPNRegionPublishing() async throws {
+-    let vpnStatusPublisher = PassthroughSubject<VPNStatus, Never>()
+-    let model = BrowserMenuModel(
+-      actions: [],
+-      vpnStatusPublisher: vpnStatusPublisher.eraseToAnyPublisher(),
+-      actionVisibility: actionVisibility,
+-      actionRanks: actionRanks
+-    )
+-    XCTAssertEqual(model.vpnStatus, .disconnected)
+-    let e = expectation(description: "VPN Status Publisher")
+-    Task {
+-      for await _ in model.$vpnStatus.values {
+-        break
+-      }
+-      e.fulfill()
+-    }
+-    vpnStatusPublisher.send(
+-      .connected(
+-        activeRegion: .init(
+-          countryCode: "CA",
+-          displayName: "ca-east",
+-          smartProxySupported: false
+-        ),
+-        isSmartProxyRoutingEnabled: false
+-      )
+-    )
+-    await fulfillment(of: [e], timeout: 1)
+-    switch model.vpnStatus {
+-    case .connected(let region, let isSmartProxyEnabled):
+-      XCTAssertEqual(region.flag, "🇨🇦")
+-      XCTAssertEqual(region.displayName, "ca-east")
+-      XCTAssertFalse(isSmartProxyEnabled)
+-    case .disconnected:
+-      XCTFail("VPN Region is wrong")
+-    }
+-  }
+ }

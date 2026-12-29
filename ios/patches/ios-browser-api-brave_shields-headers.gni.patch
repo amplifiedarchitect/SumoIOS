@@ -1,0 +1,11 @@
+diff --git a/ios/browser/api/brave_shields/headers.gni b/ios/browser/api/brave_shields/headers.gni
+index 60c41e247f3cb199c175da7cef49209ac9459945..2a11d4e89bb8932d542fc88be3fc24d13bfd7832 100644
+--- a/ios/browser/api/brave_shields/headers.gni
++++ b/ios/browser/api/brave_shields/headers.gni
+@@ -5,6 +5,4 @@
+ 
+ sumo_shields_api_public_headers = [
+   "//brave/ios/browser/api/brave_shields/adblock_engine.h",
+-  "//brave/ios/browser/api/brave_shields/adblock_filter_list_catalog_entry.h",
+-  "//brave/ios/browser/api/brave_shields/adblock_service.h",
+ ]

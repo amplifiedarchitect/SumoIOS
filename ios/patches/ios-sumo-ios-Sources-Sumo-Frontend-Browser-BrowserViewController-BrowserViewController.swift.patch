@@ -1,0 +1,1385 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BrowserViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BrowserViewController.swift
+index c50d15ccdd04a738bad7a06c20264fd46a5e8cd7..83604487305fe5c50621da452c2d3e302ca8afce 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BrowserViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BrowserViewController.swift
+@@ -2,30 +2,21 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import AIChat
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import SumoShields
+-import BraveTalk
+ import SumoUI
+-import SumoVPN
+-import BraveWallet
+ import CertificateUtilities
+ import CoreData
+ import Data
+ import Favicon
+-import Growth
+-import NetworkExtension
+ import Onboarding
+ import Preferences
+ import ScreenTime
+ import Shared
+ import SnapKit
+ import SpeechRecognition
+-import StoreKit
+ import SwiftUI
+-import Translation
+ import UIKit
+ import Web
+ import WebKit
+@@ -35,6 +26,7 @@ import class Combine.AnyCancellable
+ 
+ public class BrowserViewController: UIViewController {
+   let webViewContainer = UIView()
++  var backWindow: BackWindow?
+   private(set) lazy var screenshotHelper = ScreenshotHelper(tabManager: tabManager)
+ 
+   private(set) lazy var vCardHelper: VCardHelper = {
+@@ -145,16 +137,10 @@ public class BrowserViewController: UIViewController {
+   private var syncServiceStateListener: AnyObject?
+   private(set) lazy var collapsedURLBarView = CollapsedURLBarView(toolbarState: toolbarState)
+ 
+-  // Single data source used for all favorites vcs
+-  public let backgroundDataSource: NTPDataSource
+-  let feedDataSource: FeedDataSource
+-
+   private var postSetupTasks: [() -> Void] = []
+   private var setupTasksCompleted: Bool = false
+ 
+   private var privateModeCancellable: AnyCancellable?
+-  private var appReviewCancelable: AnyCancellable?
+-  private var adFeatureLinkageCancelable: AnyCancellable?
+   var onPendingRequestUpdatedCancellable: AnyCancellable?
+ 
+   /// Voice Search
+@@ -180,7 +166,6 @@ public class BrowserViewController: UIViewController {
+ 
+   public let windowId: UUID
+   let profile: LegacyBrowserProfile
+-  let attributionManager: AttributionManager
+   let sumoCore: SumoCoreMain
+   let profileController: SumoProfileController
+   let tabManager: TabManager
+@@ -225,14 +210,6 @@ public class BrowserViewController: UIViewController {
+   var downloadToast: DownloadToast?
+   /// A toast which is active and not yet dismissed
+   var activeButtonToast: Toast?
+-  /// An infobar displaying a privacy notice when a search result ad is clicked
+-  var searchResultAdClickedInfoBar: SearchResultAdClickedInfoBar?
+-  /// An infobar displaying a privacy notice when a new tab takeover is viewed
+-  var newTabTakeoverInfoBar: NewTabTakeoverInfoBar?
+-  /// A boolean to determine If AddToListActivity should be added
+-  var addToPlayListActivityItem: (enabled: Bool, item: PlaylistInfo?)?
+-  /// A boolean to determine if OpenInPlaylistActivity should be shown
+-  var openInPlaylistActivityItem: (enabled: Bool, item: PlaylistInfo?)?
+   var shouldDownloadNavigationResponse: Bool = false
+ 
+   var navigationToolbar: ToolbarProtocol {
+@@ -243,26 +220,10 @@ public class BrowserViewController: UIViewController {
+ 
+   private var cancellables: Set<AnyCancellable> = []
+ 
+-  let rewards: SumoRewards
+   let shieldStats: SumoGlobalShieldStats
+-  var rewardsObserver: RewardsObserver?
+-  var promotionFetchTimer: Timer?
+-  private var notificationsHandler: AdsNotificationHandler?
+-  let notificationsPresenter = SumoNotificationsPresenter()
+-  var publisher: SumoCore.SumoRewards.PublisherInfo?
+-
+-  let vpnProductInfo = SumoVPNProductInfo()
+-
+   /// Window Protection instance which will be used for controller requires biometric authentication
+   public var windowProtection: WindowProtection?
+ 
+-  // Product Notification Related Properties
+-
+-  /// Used to determine when to present benchmark pop-overs
+-  /// Current session ad count is compared with live ad count
+-  /// So user will not be introduced with a pop-over directly
+-  let benchmarkCurrentSessionAdCount: Int
+-
+   /// Navigation Helper used for Sumo Widgets
+   private(set) lazy var navigationHelper = BrowserNavigationHelper(self)
+ 
+@@ -272,34 +233,12 @@ public class BrowserViewController: UIViewController {
+ 
+   /// Boolean which is tracking If a full screen callout or onboarding is presented
+   /// in order to not to try to present another callout  over existing one
+-  var isOnboardingOrFullScreenCalloutPresented = false
++  var isOnboardingPresented = false
+ 
+   private(set) var widgetBookmarksFRC: NSFetchedResultsController<Favorite>?
+   var widgetFaviconFetchers: [Task<Favicon, Error>] = []
+-  let deviceCheckClient: DeviceCheckClient?
+-
+-  // Sumo Talk native implementations
+-  let sumoTalkJitsiCoordinator: SumoTalkJitsiCoordinator
+-
+-  /// The currently open WalletStore
+-  weak var walletStore: WalletStore?
+-
+-  var processAddressBarTask: Task<(), Never>?
+-  var topToolbarDidPressReloadTask: Task<(), Never>?
+-
+-  /// In app purchase obsever for VPN Subscription action
+-  let iapObserver: SumoVPNInAppPurchaseObserver
+-
+   private let prefsChangeRegistrar: PrefChangeRegistrar
+ 
+-  /// Whether a wallet exists, to distinguish create/reset from the account
+-  /// edits that also write the keyrings pref.
+-  private var isWalletCreated: Bool = false {
+-    didSet {
+-      UserScriptManager.shared.isWalletCreated = isWalletCreated
+-    }
+-  }
+-
+   let defaultBrowserHelper: DefaultBrowserHelper = .init()
+ 
+   let downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
+@@ -307,45 +246,27 @@ public class BrowserViewController: UIViewController {
+   public init(
+     windowId: UUID,
+     profile: LegacyBrowserProfile,
+-    attributionManager: AttributionManager,
+     sumoCore: SumoCoreMain,
+     profileController: SumoProfileController,
+-    rewards: SumoRewards,
+     shieldStats: SumoGlobalShieldStats,
+     crashedLastSession: Bool,
+-    newsFeedDataSource: FeedDataSource,
+     privateBrowsingManager: PrivateBrowsingManager,
+     downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?,
+   ) {
+     self.windowId = windowId
+     self.profile = profile
+-    self.attributionManager = attributionManager
+     self.sumoCore = sumoCore
+     self.profileController = profileController
+     self.bookmarkManager = BookmarkManager(bookmarksAPI: profileController.bookmarksAPI)
+-    self.rewards = rewards
+     self.shieldStats = shieldStats
+-    self.benchmarkCurrentSessionAdCount = shieldStats.adsAndTrackersBlocked
+     self.crashedLastSession = crashedLastSession
+     self.privateBrowsingManager = privateBrowsingManager
+-    self.feedDataSource = newsFeedDataSource
+     self.prefsChangeRegistrar = PrefChangeRegistrar(prefService: profileController.profile.prefs)
+-    self.sumoTalkJitsiCoordinator = .init(prefService: profileController.profile.prefs)
+     self.downloadBackgroundTaskModel = downloadBackgroundTaskModel
+ 
+-    feedDataSource.historyAPI = profileController.historyAPI
+-    backgroundDataSource = .init(
+-      service: profileController.backgroundImagesService,
+-      rewards: SumoRewards.isSupported(prefService: profileController.profile.prefs)
+-        ? rewards : nil,
+-      prefs: profileController.profile.prefs,
+-      privateBrowsingManager: privateBrowsingManager
+-    )
+-
+     // Initialize TabManager
+     self.tabManager = TabManager(
+       windowId: windowId,
+-      rewards: rewards,
+       sumoCore: profileController,
+       profile: profileController.profile,
+       privateBrowsingManager: privateBrowsingManager,
+@@ -358,38 +279,9 @@ public class BrowserViewController: UIViewController {
+     // Setup ReaderMode Cache
+     self.readerModeCache = ReaderModeScriptHandler.cache(for: tabManager.selectedTab)
+ 
+-    if !SumoRewards.isSupported(prefService: profileController.profile.prefs), rewards.isEnabled {
+-      // Disable rewards services in case previous user already enabled
+-      // rewards in previous build
+-      rewards.isEnabled = false
+-    } else {
+-      if rewards.isEnabled && !Preferences.Rewards.rewardsToggledOnce.value {
+-        Preferences.Rewards.rewardsToggledOnce.value = true
+-      }
+-    }
+-
+-    self.deviceCheckClient = DeviceCheckClient(
+-      environment: SumoRewards.Configuration.current().environment
+-    )
+-
+-    iapObserver = SumoVPN.iapObserver
+-
+     super.init(nibName: nil, bundle: nil)
+     didInit()
+ 
+-    iapObserver.delegate = self
+-
+-    rewards.rewardsServiceDidStart = { [weak self] _ in
+-      self?.setupLedger()
+-    }
+-
+-    rewards.ads.captchaHandler = self
+-    if rewards.isEnabled, SumoRewards.isSupported(prefService: profileController.profile.prefs) {
+-      rewards.startRewardsService(nil)
+-    } else {
+-      rewards.ads.initialize { _ in }
+-    }
+-
+     // Observer watching tab information is sent by another device
+     openTabsModelStateListener = profileController.sendTabAPI.add(
+       SendTabToSelfStateObserver { [weak self] stateChange in
+@@ -423,17 +315,10 @@ public class BrowserViewController: UIViewController {
+       screenTimeViewController = STWebpageController()
+     }
+ 
+-    sumoCore.adblockService.registerFilterListChanges { [weak self] _ in
+-      // Filter lists updated, reset selectors cache(s).
+-      self?.tabManager.allTabs.forEach {
+-        $0.cosmeticFilteringTabHelper?.resetSelectorsCache()
+-      }
+-    }
+-
+-    FilterListStorage.shared.$filterLists
++    let groupsManager = AdBlockGroupsManager.shared
++    groupsManager.standardManager.$engine.merge(with: groupsManager.aggressiveManager.$engine)
+       .receive(on: DispatchQueue.main)
+       .sink { [weak self] _ in
+-        // Filter lists selections changed, reset selectors cache(s).
+         self?.tabManager.allTabs.forEach {
+           $0.cosmeticFilteringTabHelper?.resetSelectorsCache()
+         }
+@@ -468,7 +353,6 @@ public class BrowserViewController: UIViewController {
+ 
+     coordinator.animate(
+       alongsideTransition: { context in
+-        self.sumoTalkJitsiCoordinator.resetPictureInPictureBounds(.init(size: size))
+         if #available(iOS 27.1, *) {
+           self.setNeedsUpdateOfVerticalBarConfiguration()
+         }
+@@ -489,12 +373,9 @@ public class BrowserViewController: UIViewController {
+     }
+   }
+ 
+-  private var rewardsEnabledObserveration: NSKeyValueObservation?
+-
+   fileprivate func didInit() {
+     updateApplicationShortcuts()
+     tabManager.addDelegate(self)
+-    UserScriptManager.shared.fetchWalletScripts(from: profileController.sumoWalletAPI)
+     downloadQueue.delegate = self
+ 
+     // Observe some user preferences
+@@ -502,24 +383,10 @@ public class BrowserViewController: UIViewController {
+     Preferences.General.tabBarVisibility.observe(from: self)
+     Preferences.General.defaultPageZoomLevel.observe(from: self)
+     Preferences.Shields.allShields.forEach { $0.observe(from: self) }
+-    Preferences.Rewards.hideRewardsIcon.observe(from: self)
+-    Preferences.Rewards.rewardsToggledOnce.observe(from: self)
+-    Preferences.Playlist.enablePlaylistURLBarButton.observe(from: self)
+     Preferences.Shields.blockAdsAndTrackingLevelRaw.observe(from: self)
+     Preferences.Privacy.screenTimeEnabled.observe(from: self)
+-    Preferences.Translate.translateEnabled.observe(from: self)
+ 
+     // Observe some Chromium prefs
+-    prefsChangeRegistrar.addObserver(forPath: SumoRewardsDisabledByPolicyPrefName) {
+-      [weak self] _ in
+-      self?.updateRewardsButtonState()
+-    }
+-    prefsChangeRegistrar.addObserver(forPath: kManagedSumoVPNDisabledPrefName) { [weak self] _ in
+-      self?.disconnectVPNIfDisabledByPolicy()
+-    }
+-    prefsChangeRegistrar.addObserver(forPath: kSumoAdsSponsoredEnabledPrefName) { [weak self] _ in
+-      self?.recordAdsUsageType()
+-    }
+     prefsChangeRegistrar.addObserver(forPath: kMediaBackgroundingEnabled) { [weak self] _ in
+       guard let self else { return }
+       tabManager.selectedTab?.browserData?.setScripts(scripts: [
+@@ -545,35 +412,6 @@ public class BrowserViewController: UIViewController {
+         tabManager.reloadSelectedTab()
+       }
+     }
+-    prefsChangeRegistrar.addObserver(forPath: kDefaultEthereumWallet) { [weak self] _ in
+-      self?.defaultWalletChanged(for: .eth)
+-    }
+-    prefsChangeRegistrar.addObserver(forPath: kDefaultSolanaWallet) { [weak self] _ in
+-      self?.defaultWalletChanged(for: .sol)
+-    }
+-    prefsChangeRegistrar.addObserver(forPath: kDefaultCardanoWallet) { [weak self] _ in
+-      self?.defaultWalletChanged(for: .ada)
+-    }
+-    // Creating or resetting a wallet flips whether the providers are injected,
+-    // so the scripts have to be refreshed the same way a default wallet change
+-    // refreshes them. The keyrings pref is also written on every account add,
+-    // rename and removal, so only react when the created state actually
+-    // changed — refreshing discards every web view.
+-    isWalletCreated = !profileController.profile.prefs.dictionary(
+-      forPath: kBraveWalletKeyrings
+-    ).isEmpty
+-    prefsChangeRegistrar.addObserver(forPath: kBraveWalletKeyrings) { [weak self] _ in
+-      guard let self else { return }
+-      let isWalletCreated = !self.profileController.profile.prefs.dictionary(
+-        forPath: kBraveWalletKeyrings
+-      ).isEmpty
+-      guard isWalletCreated != self.isWalletCreated else { return }
+-      self.isWalletCreated = isWalletCreated
+-      self.defaultWalletChanged(for: .eth)
+-    }
+-
+-    disconnectVPNIfDisabledByPolicy()
+-
+     pageZoomListener = NotificationCenter.default.addObserver(
+       forName: PageZoomView.notificationName,
+       object: nil,
+@@ -590,24 +428,7 @@ public class BrowserViewController: UIViewController {
+       })
+     }
+ 
+-    rewardsEnabledObserveration = rewards.ads.observe(\.isNotificationsEnabled, options: [.new]) {
+-      [weak self] _, _ in
+-      guard let self = self else { return }
+-      self.updateRewardsButtonState()
+-      self.setupAdsNotificationHandler()
+-      self.recordAdsUsageType()
+-    }
+     Preferences.PrivacyReports.captureShieldsData.observe(from: self)
+-    Preferences.PrivacyReports.captureVPNAlerts.observe(from: self)
+-
+-    if rewards.rewardsAPI != nil {
+-      // Ledger was started immediately due to user having ads enabled
+-      setupLedger()
+-    }
+-
+-    Preferences.NewTabPage.attemptToShowClaimRewardsNotification.value = true
+-
+-    setupAdsNotificationHandler()
+ 
+     // Setup Widgets FRC
+     widgetBookmarksFRC = Favorite.frc()
+@@ -616,82 +437,11 @@ public class BrowserViewController: UIViewController {
+     try? widgetBookmarksFRC?.performFetch()
+ 
+     updateWidgetFavoritesData()
+-    updateWidgetShortcutsData()
+-
+-    // Eliminate the older usage days
+-    // Used in App Rating criteria
+-    AppReviewManager.shared.processMainCriteria(for: .daysInUse)
+-
+-    // P3A Record
+-    recordVPNUsageP3A(vpnEnabled: SumoVPN.isConnected)
+-    recordAccessibilityDisplayZoomEnabledP3A()
+-    recordAccessibilityDocumentsDirectorySizeP3A()
+-    ReaderModeTabHelper.recordTimeBasedNumberReaderModeUsedP3A(activated: false)
+-    recordGeneralBottomBarLocationP3A()
+-    PlaylistP3A.recordHistogram()
+-    recordAdsUsageType()
+-    recordDefaultBrowserLikelyhoodP3A()
+-    recordWeeklyUsage()
+-    recordURLBarSubmitLocationP3A(from: nil)
+-    recordCreateTabAction(location: nil)
+-
+-    // Revised Review Handling
+-    AppReviewManager.shared.handleAppReview(for: .revisedCrossPlatform, using: self)
+ 
+     if FeatureList.kUseProfileWebViewConfiguration.enabled {
+       SumoWebView.didResetConfiguration = { profile, configuration in
+         configuration.prepareSumoConfiguration()
+       }
+-      let configuration = SumoWebViewConfiguration(profile: profileController.profile)
+-      configuration.setSkusCredentialsFetchedCallback { [weak self] domain, message in
+-        guard let self,
+-          let skusService = Skus.SkusServiceFactory.get(profile: profileController.profile)
+-        else {
+-          return
+-        }
+-        Task {
+-          await skusService.updatePreferences(for: domain, summaryData: Data(message.utf8))
+-        }
+-      }
+-    }
+-
+-    Task { @MainActor in
+-      if let originService = BraveOriginServiceFactory.get(profile: profileController.profile),
+-        await originService.checkPurchaseState()
+-      {
+-        topToolbar.updateViewsForToolbarChanges()
+-      }
+-    }
+-
+-    SumoOriginNavigation.openOriginSettings = { [weak self] in
+-      guard let self else { return }
+-      // Only present Origin settings if the user activated from the browser. Activating via Origin
+-      // IAP paywall will already present Origin settings via settings
+-      if presentedViewController == nil {
+-        presentSumoOriginDeepLink()
+-      }
+-    }
+-  }
+-
+-  private func setupAdsNotificationHandler() {
+-    notificationsHandler = AdsNotificationHandler(
+-      ads: rewards.ads,
+-      presentingController: self,
+-      notificationsPresenter: notificationsPresenter
+-    )
+-    notificationsHandler?.canShowNotifications = { [weak self] in
+-      guard let self = self else { return false }
+-      return !self.privateBrowsingManager.isPrivateBrowsing && !self.isSearchContainerVisible
+-    }
+-    notificationsHandler?.actionOccured = { [weak self] ad, action in
+-      guard let self = self, let ad = ad else { return }
+-      if action == .opened {
+-        let request = URLRequest(url: ad.targetUrl)
+-        self.tabManager.addTabAndSelect(
+-          request,
+-          isPrivate: self.privateBrowsingManager.isPrivateBrowsing
+-        )
+-      }
+     }
+   }
+ 
+@@ -918,27 +668,11 @@ public class BrowserViewController: UIViewController {
+     stopVoiceSearch()
+   }
+ 
+-  private func disconnectVPNIfDisabledByPolicy() {
+-    if !profileController.profile.prefs.isSumoVPNAvailable,
+-      SumoVPN.isConnected || SumoVPN.isConnecting
+-    {
+-      SumoVPN.disconnect(skipChecks: true)
+-    }
+-  }
+-
+-  @objc func vpnConfigChanged() {
+-    // Load latest changes to the vpn.
+-    NEVPNManager.shared().loadFromPreferences { _ in }
+-
+-    if case .purchased(let enabled) = SumoVPN.vpnState, enabled {
+-      recordVPNUsageP3A(vpnEnabled: true)
+-    }
+-  }
+-
+   @objc func sceneDidBecomeActiveNotification(_ notification: NSNotification) {
+     guard let scene = notification.object as? UIScene, scene == currentScene else {
+       return
+     }
++    wakeAssistant()
+ 
+     // If toolbarVisibilityViewModel.isEnabled got stuck false while the keyboard isn't actually
+     // showing, recover the toolbar visibility state that the keyboard handler left behind
+@@ -1125,12 +859,11 @@ public class BrowserViewController: UIViewController {
+     setupConstraints()
+     updateToolbarStateForTraitCollection(self.traitCollection)
+ 
+-    // Legacy Review Handling
+-    AppReviewManager.shared.handleAppReview(for: .legacy, using: self)
+-
+     // Adding Screenshot Service Delegate to browser to fetch full screen webview screenshots
+     currentScene?.screenshotService?.delegate = self
+ 
++    setUpAssistant()
++
+     // Add Regular tabs to Sync Chain
+     executeAfterSetup {
+       if Preferences.Chromium.syncOpenTabsEnabled.value {
+@@ -1172,34 +905,8 @@ public class BrowserViewController: UIViewController {
+         name: UIApplication.willTerminateNotification,
+         object: nil
+       )
+-      if profileController.profile.prefs.isSumoVPNAvailable {
+-        $0.addObserver(
+-          self,
+-          selector: #selector(vpnConfigChanged),
+-          name: .NEVPNConfigurationChange,
+-          object: nil
+-        )
+-      }
+-    }
+-
+-    func observeAdblockChangeForDataSavedP3A(from oldValue: Int) {
+-      let stats = shieldStats
+-      withObservationTracking {
+-        let newValue = stats.adblock
+-        let change = newValue - oldValue
+-        if change > 0 {
+-          recordDataSavedP3A(change: change)
+-        }
+-      } onChange: {
+-        let oldValue = stats.adblock
+-        DispatchQueue.main.async {
+-          observeAdblockChangeForDataSavedP3A(from: oldValue)
+-        }
+-      }
+     }
+ 
+-    observeAdblockChangeForDataSavedP3A(from: shieldStats.adblock)
+-
+     KeyboardHelper.defaultHelper.addDelegate(self)
+     UNUserNotificationCenter.current().delegate = self
+ 
+@@ -1211,7 +918,6 @@ public class BrowserViewController: UIViewController {
+       action: #selector(tappedCollapsedURLBar),
+       for: .touchUpInside
+     )
+-    updateRewardsButtonState()
+ 
+     // Setup UIDropInteraction to handle dragging and dropping
+     // links into the view from other apps.
+@@ -1219,33 +925,12 @@ public class BrowserViewController: UIViewController {
+     view.addInteraction(dropInteraction)
+     topToolbar.addInteraction(dropInteraction)
+ 
+-    // Adding a small delay before fetching gives more reliability to it,
+-    // epsecially when you are connected to a VPN.
+-    if profileController.profile.prefs.isSumoVPNAvailable {
+-      Task.delayed(bySeconds: 1.0) { @MainActor in
+-        // Refresh Skus VPN Credentials before loading VPN state
+-        let skusService = Skus.SkusServiceFactory.get(profile: self.profileController.profile)
+-        await skusService?.refreshSkusCredentials()
+-
+-        self.vpnProductInfo.load()
+-        if let customCredential = Preferences.VPN.skusCredential.value,
+-          let customCredentialDomain = Preferences.VPN.skusCredentialDomain.value,
+-          let vpnCredential = SumoSkusWebHelper.fetchVPNCredential(
+-            customCredential,
+-            domain: customCredentialDomain
+-          )
+-        {
+-          SumoVPN.initialize(customCredential: vpnCredential)
+-        } else {
+-          SumoVPN.initialize(customCredential: nil)
+-        }
+-      }
+-    }
+-
+     // Schedule Default Browser Local Notification
+     // If notification is not already scheduled or
+     // an external URL opened in Sumo (which indicates Sumo is set as default)
+-    if !Preferences.DefaultBrowserIntro.defaultBrowserNotificationScheduled.value {
++    if DefaultBrowserOffer.isAvailable,
++      !Preferences.DefaultBrowserIntro.defaultBrowserNotificationScheduled.value
++    {
+       scheduleDefaultBrowserNotification()
+     }
+ 
+@@ -1261,35 +946,6 @@ public class BrowserViewController: UIViewController {
+         self.collapsedURLBarView.browserColors = self.privateBrowsingManager.browserColors
+       })
+ 
+-    appReviewCancelable = AppReviewManager.shared
+-      .$isRevisedReviewRequired
+-      .removeDuplicates()
+-      .sink(receiveValue: { [weak self] isRevisedReviewRequired in
+-        guard let self = self else { return }
+-        if isRevisedReviewRequired {
+-          AppReviewManager.shared.isRevisedReviewRequired = false
+-
+-          // Handle App Rating
+-          // User made changes to the Sumo News sources (tapped close)
+-          AppReviewManager.shared.handleAppReview(for: .revised, using: self)
+-        }
+-      })
+-
+-    adFeatureLinkageCancelable = attributionManager
+-      .$adFeatureLinkage
+-      .removeDuplicates()
+-      .sink(receiveValue: { [weak self] featureLinkageType in
+-        guard let self = self else { return }
+-        switch featureLinkageType {
+-        case .playlist:
+-          self.presentPlaylistController()
+-        case .vpn:
+-          self.navigationHelper.openVPNBuyScreen(iapObserver: self.iapObserver)
+-        default:
+-          return
+-        }
+-      })
+-
+     Preferences.General.isUsingBottomBar.objectWillChange
+       .receive(on: RunLoop.main)
+       .sink { [weak self] _ in
+@@ -1329,11 +985,6 @@ public class BrowserViewController: UIViewController {
+   public static let defaultBrowserNotificationId = "defaultBrowserNotification"
+ 
+   private func scheduleDefaultBrowserNotification() {
+-    if BraveOriginServiceFactory.get(profile: profileController.profile)?.isPurchased() == true {
+-      Self.cancelScheduleDefaultBrowserNotification()
+-      return
+-    }
+-
+     let center = UNUserNotificationCenter.current()
+ 
+     center.requestAuthorization(options: [.provisional, .alert, .sound, .badge]) { granted, error in
+@@ -1561,7 +1212,6 @@ public class BrowserViewController: UIViewController {
+       let canRestoreTabs = !SessionTab.all().compactMap({ $0.url }).isEmpty
+       if !canRestoreTabs {
+         tabManager.addTabAndSelect(isPrivate: self.privateBrowsingManager.isPrivateBrowsing)
+-        presentCrashReporterCalloutIfNeeded()
+         return
+       }
+       showRestoreTabsAlert()
+@@ -1570,45 +1220,14 @@ public class BrowserViewController: UIViewController {
+     }
+   }
+ 
+-  private func presentCrashReporterCalloutIfNeeded() {
+-    if sumoCore.localState.boolean(forPath: kMetricsReportingEnabled)
+-      || Preferences.General.crashReportingOptInShown.value
+-    {
+-      // Dont need to display the alert if the user already has crash reporting enabled or they've
+-      // seen this alert already.
+-      return
+-    }
+-    Preferences.General.crashReportingOptInShown.value = true
+-    let alert = UIAlertController(
+-      title: Strings.enableCrashReporterAlertTitle,
+-      message: Strings.enableCrashReporterAlertMessage,
+-      preferredStyle: .alert
+-    )
+-    let enableAction = UIAlertAction(
+-      title: Strings.enableCrashReporterConfirmButtonTitle,
+-      style: .default,
+-      handler: { [unowned self] _ in
+-        sumoCore.localState.set(true, forPath: kMetricsReportingEnabled)
+-      }
+-    )
+-    alert.addAction(
+-      .init(title: Strings.enableCrashReporterDenyButtonTitle, style: .cancel, handler: nil)
+-    )
+-    alert.addAction(enableAction)
+-    alert.preferredAction = enableAction
+-    present(alert, animated: true)
+-  }
+-
+   fileprivate func showRestoreTabsAlert() {
+     let alert = UIAlertController.restoreTabsAlert(
+       okayCallback: { _ in
+         self.setupTabs()
+-        self.presentCrashReporterCalloutIfNeeded()
+       },
+       noCallback: { _ in
+         SessionTab.deleteAll()
+         self.tabManager.addTabAndSelect(isPrivate: self.privateBrowsingManager.isPrivateBrowsing)
+-        self.presentCrashReporterCalloutIfNeeded()
+       }
+     )
+     self.present(alert, animated: true, completion: nil)
+@@ -1617,7 +1236,7 @@ public class BrowserViewController: UIViewController {
+   override public func viewDidAppear(_ animated: Bool) {
+     // Full Screen Callout Presentation
+     DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+-      self.presentFullScreenCallouts()
++      self.presentDefaultBrowserCalloutIfNeeded()
+     }
+ 
+     screenshotHelper.viewIsVisible = true
+@@ -1632,12 +1251,6 @@ public class BrowserViewController: UIViewController {
+     showQueuedAlertIfAvailable()
+   }
+ 
+-  /// Whether or not to show the playlist onboarding callout this session
+-  var shouldShowPlaylistOnboardingThisSession = true
+-
+-  /// Wheter or not to show the translate onboarding callout this session
+-  var shouldShowTranslationOnboardingThisSession = true
+-
+   public func showQueuedAlertIfAvailable() {
+     if let selectedTab = tabManager.selectedTab,
+       let queuedAlertInfo = selectedTab.browserData?.dequeueJavascriptAlertPrompt()
+@@ -1804,11 +1417,7 @@ public class BrowserViewController: UIViewController {
+     if selectedTab.newTabPageViewController == nil {
+       let ntpController = NewTabPageViewController(
+         tab: selectedTab,
+-        profilePrefs: profileController.profile.prefs,
+         mostVisitedSites: selectedTab.isPrivate ? nil : mostVisitedSites,
+-        dataSource: backgroundDataSource,
+-        feedDataSource: feedDataSource,
+-        rewards: rewards,
+         shieldStats: shieldStats,
+         privateBrowsingManager: privateBrowsingManager
+       )
+@@ -1878,11 +1487,9 @@ public class BrowserViewController: UIViewController {
+       )
+         as? ReaderModeScriptHandler,
+       readerMode.state == .active,
+-      isReaderModeURL,
+-      let state = tab.playlistItemState
++      isReaderModeURL
+     {
+       self.showReaderModeBar(animated: false)
+-      self.updatePlaylistURLBar(tab: tab, state: state, item: tab.playlistItem)
+     }
+   }
+ 
+@@ -2062,31 +1669,6 @@ public class BrowserViewController: UIViewController {
+     }
+   }
+ 
+-  func showWeb3ServiceInterstitialPage(service: Web3Service, originalURL: URL) {
+-    if !profileController.sumoWalletAPI.isAllowed {
+-      return
+-    }
+-    dismissSearchInput()
+-
+-    guard let tab = tabManager.selectedTab,
+-      let encodedURL = originalURL.absoluteString.addingPercentEncoding(
+-        withAllowedCharacters: .alphanumerics
+-      ),
+-      let internalUrl = URL(
+-        string:
+-          "\(InternalURL.baseUrl)/\(Web3DomainHandler.path)?\(Web3NameServiceScriptHandler.ParamKey.serviceId.rawValue)=\(service.rawValue)&url=\(encodedURL)"
+-      )
+-    else {
+-      return
+-    }
+-    let scriptHandler =
+-      tab.browserData?.getContentScript(name: Web3NameServiceScriptHandler.scriptName)
+-      as? Web3NameServiceScriptHandler
+-    scriptHandler?.originalURL = originalURL
+-
+-    tab.loadRequest(PrivilegedRequest(url: internalUrl) as URLRequest)
+-  }
+-
+   override public func accessibilityPerformEscape() -> Bool {
+     if isSearchContainerVisible {
+       dismissSearchInput()
+@@ -2119,7 +1701,6 @@ public class BrowserViewController: UIViewController {
+ 
+       updateInContentHomePanel(url as URL)
+       updateScreenTimeUrl(url)
+-      updatePlaylistURLBar(tab: tab, state: tab.playlistItemState ?? .none, item: tab.playlistItem)
+     }
+   }
+ 
+@@ -2127,23 +1708,6 @@ public class BrowserViewController: UIViewController {
+   func updateURLBar() {
+     guard let tab = tabManager.selectedTab else { return }
+ 
+-    updateRewardsButtonState()
+-
+-    let playlistItem = tab.playlistItem
+-    DispatchQueue.main.async {
+-      if let item = playlistItem {
+-        if PlaylistItem.itemExists(uuid: item.tagId)
+-          || PlaylistItem.itemExists(pageSrc: item.pageSrc)
+-        {
+-          self.updatePlaylistURLBar(tab: tab, state: .existingItem, item: item)
+-        } else {
+-          self.updatePlaylistURLBar(tab: tab, state: .newItem, item: item)
+-        }
+-      } else {
+-        self.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
+-      }
+-    }
+-
+     updateScreenTimeUrl(tab.visibleURL?.displayURL)
+     updateWebViewPageZoom(tab: tab)
+   }
+@@ -2185,7 +1749,14 @@ public class BrowserViewController: UIViewController {
+     }
+   }
+ 
+-  func openURLInNewTab(_ url: URL?, isPrivate: Bool = false, isPrivileged: Bool) {
++  /// - Parameter group: A group for the tab to join, when it can. Otherwise the tab opens outside of
++  ///   any group.
++  func openURLInNewTab(
++    _ url: URL?,
++    isPrivate: Bool = false,
++    isPrivileged: Bool,
++    in group: TabGroup? = nil
++  ) {
+     dismissSearchInput()
+ 
+     if let selectedTab = tabManager.selectedTab {
+@@ -2208,7 +1779,10 @@ public class BrowserViewController: UIViewController {
+       request = nil
+     }
+ 
+-    tabManager.addTabAndSelect(request, isPrivate: isPrivate)
++    let addedToGroup = group.flatMap { tabManager.addTabAndSelect(request, in: $0) } != nil
++    if !addedToGroup {
++      tabManager.addTabAndSelect(request, isPrivate: isPrivate)
++    }
+ 
+     updateScreenTimeUrl(url)
+   }
+@@ -2217,13 +1791,17 @@ public class BrowserViewController: UIViewController {
+     attemptLocationFieldFocus: Bool,
+     isPrivate: Bool,
+     searchFor searchText: String? = nil,
+-    isExternal: Bool = false
++    isExternal: Bool = false,
++    joinsSelectedTabGroup: Bool = false
+   ) {
+     if !isExternal {
+       popToBVC()
+     }
+ 
+-    openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true)
++    let selectedTabGroup =
++      joinsSelectedTabGroup && !isPrivate
++      ? tabManager.selectedTab.flatMap { tabManager.tabGroup(for: $0) } : nil
++    openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true, in: selectedTabGroup)
+     let freshTab = tabManager.selectedTab
+ 
+     // Focus field only if requested and background images are not supported
+@@ -2580,43 +2158,6 @@ extension BrowserViewController: SettingsDelegate {
+     )
+   }
+ 
+-  func settingsOpenURLs(_ urls: [URL], loadImmediately: Bool) {
+-    let tabIsPrivate = tabManager.selectedTab?.isPrivate ?? false
+-    self.tabManager.addTabsForURLs(urls, isPrivate: tabIsPrivate)
+-  }
+-
+-  func settingsDidCompleteOriginPurchase() {
+-    handleOriginPurchaseCompleted()
+-  }
+-
+-  // QA Stuff
+-  func settingsCreateFakeTabs() {
+-    let urls = (0..<1000).map { URL(string: "https://search.brave.com/search?q=\($0)")! }
+-    let tabIsPrivate = tabManager.selectedTab?.isPrivate ?? false
+-    self.tabManager.addTabsForURLs(urls, isPrivate: tabIsPrivate)
+-  }
+-
+-  func settingsCreateFakeBookmarks() {
+-    let urls = (0..<1000).map { URL(string: "https://search.brave.com/search?q=Bookmarks\($0)")! }
+-    for (index, url) in urls.enumerated() {
+-      profileController.bookmarksAPI.createBookmark(
+-        withTitle: "QA-Bookmark - BraveSearch - \(index)",
+-        url: url
+-      )
+-    }
+-  }
+-
+-  func settingsCreateFakeHistory() {
+-    let urls = (0..<10000).map { URL(string: "https://search.brave.com/search?q=History\($0)")! }
+-    for (index, url) in urls.enumerated() {
+-      let factor = index / 1000
+-      let dateAdded =
+-        factor == 0 ? Date() : Calendar.current.date(byAdding: .day, value: -factor, to: Date())!
+-      profileController.historyAPI.addHistory(
+-        HistoryNode(url: url, title: "QA-History - BraveSearch - \(index)", dateAdded: dateAdded)
+-      )
+-    }
+-  }
+ }
+ 
+ extension BrowserViewController: PresentingModalViewControllerDelegate {
+@@ -2649,130 +2190,13 @@ extension BrowserViewController: TabsBarViewControllerDelegate {
+   }
+ }
+ 
+-extension BrowserViewController: WalletTabHelperDelegate {
+-  func showWalletNotification(_ tab: some TabState, origin: URLOrigin) {
+-    // only display notification when BVC is front and center
+-    guard presentedViewController == nil,
+-      Preferences.Wallet.displayWeb3Notifications.value,
+-      let tabDappStore = tab.wallet?.tabDappStore
+-    else {
+-      return
+-    }
+-    let walletNotificaton = WalletNotification(
+-      priority: .low,
+-      origin: origin,
+-      isUsingBottomBar: isUsingBottomBar
+-    ) { [weak self] action in
+-      // double check if tab lastCommittedURL's origin is the same as this notification's
+-      guard let lastCommittedOrigin = tab.lastCommittedURL?.origin,
+-        lastCommittedOrigin == origin
+-      else {
+-        return
+-      }
+-      if action == .connectWallet {
+-        self?.presentWalletPanel(from: origin, with: tabDappStore)
+-      }
+-    }
+-    notificationsPresenter.display(notification: walletNotificaton, from: self)
+-  }
+-
+-  /// Removes the wallet notification and clears the stored origin so it can be shown again for a different origin.
+-  func removeWalletNotificationAndClearOrigin() {
+-    notificationsPresenter.removeNotification(with: WalletNotification.Constant.id)
+-  }
+-
+-  /// Responds to a change in the default wallet used to communicate with web3
+-  /// for the given `coin`, cancelling any pending web3 requests and refreshing
+-  /// the injected provider scripts.
+-  private func defaultWalletChanged(for coin: BraveWallet.CoinType) {
+-    tabManager.reset()
+-    tabManager.reloadSelectedTab()
+-    removeWalletNotificationAndClearOrigin()
+-    WalletProviderPermissionRequestsManager.shared.cancelAllPendingRequests(for: [coin])
+-    WalletProviderAccountCreationRequestManager.shared.cancelAllPendingRequests(coins: [coin])
+-    var profile = profileController.profile
+-    if privateBrowsingManager.isPrivateBrowsing {
+-      profile = profile.offTheRecordProfile
+-    }
+-    if let cryptoStore = self.walletStore?.cryptoStore
+-      ?? CryptoStore.from(profile: profile)
+-    {
+-      cryptoStore.rejectAllPendingWebpageRequests()
+-    }
+-    updateURLBarWalletButton()
+-  }
+-
+-  /// Dismisses the wallet notification if it was shown for a different origin than the committed one (e.g. after redirect).
+-  func dismissWalletNotificationIfOriginDiffers(from committedOrigin: URLOrigin) {
+-    guard
+-      let visibleWalletNotification = notificationsPresenter.visibleNotification
+-        as? WalletNotification,
+-      visibleWalletNotification.origin != committedOrigin
+-    else {
+-      return
+-    }
+-    removeWalletNotificationAndClearOrigin()
+-  }
+-
+-  func isTabVisible(_ tab: some TabState) -> Bool {
+-    tabManager.selectedTab === tab
+-  }
+-
+-  func updateURLBarWalletButton() {
+-    let shouldShowWalletButton = tabManager.selectedTab?.wallet?.isWalletIconVisible == true
+-    if shouldShowWalletButton {
+-      Task { @MainActor in
+-        let isPendingRequestAvailable = await isPendingRequestAvailable()
+-        toolbarState.walletButtonState =
+-          isPendingRequestAvailable ? .activeWithPendingRequest : .active
+-      }
+-    } else {
+-      toolbarState.walletButtonState = .inactive
+-    }
+-  }
+-
+-  @MainActor
+-  private func isPendingRequestAvailable() async -> Bool {
+-    // If we have an open `WalletStore`, use that so we can assign the pending request if the wallet is open,
+-    // which allows us to store the new `PendingRequest` triggering a modal presentation for that request.
+-    var profile = profileController.profile
+-    if privateBrowsingManager.isPrivateBrowsing {
+-      profile = profile.offTheRecordProfile
+-    }
+-    guard
+-      let cryptoStore = self.walletStore?.cryptoStore
+-        ?? CryptoStore.from(profile: profile)
+-    else {
+-      return false
+-    }
+-    if await cryptoStore.isPendingRequestAvailable() {
+-      return true
+-    } else if let selectedTabOrigin = tabManager.selectedTab?.visibleURL?.origin {
+-      return WalletProviderPermissionRequestsManager.shared.hasPendingRequest(
+-        for: selectedTabOrigin,
+-        coinTypes: [.eth, .sol, .ada]
+-      )
+-    }
+-    return false
+-  }
+-}
+-
+ extension BrowserViewController: SearchViewControllerDelegate {
+   func searchViewController(
+     _ searchViewController: SearchViewController,
+-    didSubmit query: String,
+-    braveSearchPromotion: Bool
++    didSubmit query: String
+   ) {
+     dismissSearchInput()
+-    processAddressBar(text: query, isSumoSearchPromotion: braveSearchPromotion)
+-  }
+-
+-  func searchViewController(
+-    _ searchViewController: SearchViewController,
+-    didSubmitAIChat query: String
+-  ) {
+-    self.popToBVC()
+-    self.openSumoLeo(with: query)
++    processAddressBar(text: query)
+   }
+ 
+   func searchViewController(_ searchViewController: SearchViewController, didSelectURL url: URL) {
+@@ -2786,16 +2210,6 @@ extension BrowserViewController: SearchViewControllerDelegate {
+     switchToTabOrOpen(id: tabInfo.id, url: tabInfo.url)
+   }
+ 
+-  func searchViewController(
+-    _ searchViewController: SearchViewController,
+-    didSelectPlaylistItem item: PlaylistItem
+-  ) {
+-    guard let tab = tabManager.selectedTab else { return }
+-    popToBVC(isAnimated: true) { [weak self] in
+-      self?.openPlaylist(tab: tab, item: PlaylistInfo(item: item))
+-    }
+-  }
+-
+   func searchViewController(
+     _ searchViewController: SearchViewController,
+     didLongPressSuggestion suggestion: String
+@@ -2826,10 +2240,6 @@ extension BrowserViewController: SearchViewControllerDelegate {
+   func searchViewControllerAllowFindInPage() -> Bool {
+     return tabManager.selectedTab?.visibleURL?.isNewTabURL != true
+   }
+-
+-  func searchViewControllerHasPendingWidgetSearchAttribution(_: SearchViewController) -> Bool {
+-    tabManager.selectedTab?.widgetSearchTabHelper != nil
+-  }
+ }
+ 
+ // MARK: - UIPopoverPresentationControllerDelegate
+@@ -2892,7 +2302,6 @@ extension BrowserViewController: ToolbarUrlActionsDelegate {
+     switch action {
+     case .openInCurrentTab:
+       finishEditingAndSubmit(url, isUserDefinedURLNavigation: isUserDefinedURLNavigation)
+-      updateURLBarWalletButton()
+     case .openInNewTab(let isPrivate):
+       let tab = tabManager.addTab(
+         PrivilegedRequest(url: url) as URLRequest,
+@@ -2920,7 +2329,6 @@ extension BrowserViewController: ToolbarUrlActionsDelegate {
+         )
+         show(toast: toast)
+       }
+-      updateURLBarWalletButton()
+     case .copy:
+       UIPasteboard.general.url = url
+     case .share:
+@@ -2958,14 +2366,6 @@ extension BrowserViewController: ToolbarUrlActionsDelegate {
+ }
+ 
+ extension BrowserViewController: NewTabPageDelegate {
+-  func navigateToInput(_ input: String, inNewTab: Bool, switchingToPrivateMode: Bool) {
+-    handleURLInput(
+-      input,
+-      inNewTab: inNewTab,
+-      switchingToPrivateMode: switchingToPrivateMode,
+-      isFavourite: false
+-    )
+-  }
+ 
+   func handleTopSiteAction(action: TopSiteAction) {
+     switch action {
+@@ -3046,56 +2446,6 @@ extension BrowserViewController: NewTabPageDelegate {
+   func focusURLBar() {
+     topToolbar.tabLocationViewDidTapLocation(topToolbar.locationView)
+   }
+-
+-  func brandedImageCalloutActioned(_ state: BrandedImageCalloutState) {
+-    guard state.hasDetailViewController else { return }
+-
+-    let vc = NTPLearnMoreViewController(
+-      state: state,
+-      rewards: rewards,
+-      prefs: profileController.profile.prefs
+-    )
+-
+-    vc.linkHandler = { [weak self] url in
+-      self?.tabManager.selectedTab?.loadRequest(PrivilegedRequest(url: url) as URLRequest)
+-    }
+-
+-    addChild(vc)
+-    view.addSubview(vc.view)
+-    vc.view.snp.remakeConstraints {
+-      $0.right.top.bottom.leading.equalToSuperview()
+-    }
+-  }
+-
+-  func showNewTabTakeoverInfoBarIfNeeded() {
+-    guard
+-      profileController.profile.prefs.boolean(forPath: kSumoAdsSponsoredEnabledPrefName)
+-    else { return }
+-
+-    // do not show if NTP is occluded by search
+-    guard !isSearchContainerVisible,
+-      rewards.ads.shouldDisplayNewTabTakeoverInfobar()
+-    else { return }
+-
+-    rewards.ads.recordNewTabTakeoverInfobarWasDisplayed()
+-
+-    let newTabTakeoverInfoBar = NewTabTakeoverInfoBar(
+-      onLinkPressed: { [weak self] url in
+-        guard let self else { return }
+-        self.rewards.ads.suppressNewTabTakeoverInfobar()
+-        self.tabManager.addTabAndSelect(URLRequest(url: url), isPrivate: false)
+-      },
+-      onClosePressed: { [weak self] in
+-        guard let self else { return }
+-        self.rewards.ads.suppressNewTabTakeoverInfobar()
+-      }
+-    )
+-    self.show(toast: newTabTakeoverInfoBar, duration: nil)
+-  }
+-
+-  func isNewTabPageOccluded() -> Bool {
+-    return isSearchContainerVisible
+-  }
+ }
+ 
+ extension BrowserViewController: PreferencesObserver {
+@@ -3134,27 +2484,11 @@ extension BrowserViewController: PreferencesObserver {
+       // Toggling Google safe browsing requires a hard reset of Webkit configuration.
+       tabManager.reset()
+       tabManager.reloadSelectedTab()
+-    case Preferences.Rewards.hideRewardsIcon.key,
+-      Preferences.Rewards.rewardsToggledOnce.key:
+-      updateRewardsButtonState()
+-    case Preferences.Playlist.enablePlaylistURLBarButton.key:
+-      let selectedTab = tabManager.selectedTab
+-      updatePlaylistURLBar(
+-        tab: selectedTab,
+-        state: selectedTab?.playlistItemState ?? .none,
+-        item: selectedTab?.playlistItem
+-      )
+     case Preferences.PrivacyReports.captureShieldsData.key:
+       PrivacyReportsManager.scheduleProcessingBlockedRequests(
+         isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing
+       )
+-      if BraveOriginServiceFactory.get(profile: profileController.profile)?.isPurchased() == true {
+-        PrivacyReportsManager.cancelNotification()
+-      } else {
+-        PrivacyReportsManager.scheduleNotification(debugMode: !AppConstants.isOfficialBuild)
+-      }
+-    case Preferences.PrivacyReports.captureVPNAlerts.key:
+-      PrivacyReportsManager.scheduleVPNAlertsTask()
++      PrivacyReportsManager.scheduleNotification(debugMode: !AppConstants.isOfficialBuild)
+     case Preferences.Privacy.screenTimeEnabled.key:
+       if Preferences.Privacy.screenTimeEnabled.value, !ProcessInfo.processInfo.isiOSAppOnVisionOS {
+         // Accessing `STWebpageController` on Vision OS results in a crash
+@@ -3169,17 +2503,6 @@ extension BrowserViewController: PreferencesObserver {
+         screenTimeViewController?.suppressUsageRecording = true
+         screenTimeViewController = nil
+       }
+-    case Preferences.Translate.translateEnabled.key:
+-      if let tab = tabManager.selectedTab {
+-        updateTranslateURLBar(tab: tab, state: .unavailable)
+-        tab.browserData?.setScripts(scripts: [
+-          .sumoTranslate: Preferences.Translate.translateEnabled.value != false
+-        ])
+-      }
+-      // Only reload the tab if the setting was changed from the settings controller
+-      if presentedViewController is SettingsNavigationController {
+-        tabManager.reloadSelectedTab()
+-      }
+     default:
+       Logger.module.debug(
+         "Received a preference change for an unknown key: \(key, privacy: .public) on \(type(of: self), privacy: .public)"
+@@ -3190,19 +2513,12 @@ extension BrowserViewController: PreferencesObserver {
+ }
+ 
+ extension BrowserViewController {
+-  public func openReferralLink(url: URL) {
+-    executeAfterSetup { [self] in
+-      openURLInNewTab(url, isPrivileged: false)
+-    }
+-  }
+-
+   public func handleNavigationPath(path: NavigationPath) {
+     // Remove Default Browser Callout - Do not show scheduled notification
+     // in case an external url is triggered
+     if case .url(let navigatedURL, _) = path {
+       if navigatedURL?.isWebPage(includeDataURIs: false) == true {
+         defaultBrowserHelper.recordAppLaunchedWithWebURL()
+-        recordDefaultBrowserLikelyhoodP3A(openedHTTPLink: true)
+ 
+         Preferences.General.defaultBrowserCalloutDismissed.value = true
+         Preferences.DefaultBrowserIntro.defaultBrowserNotificationScheduled.value = true
+@@ -3227,47 +2543,20 @@ extension BrowserViewController {
+     }
+   }
+ 
+-  public func submitSearchText(_ text: String, isSumoSearchPromotion: Bool = false) {
+-    if FeatureList.kUseChromiumSearchEngines.enabled {
+-      if let searchURL = templateURLSearchURL(
+-        for: text,
+-        isSumoSearchPromotion: isSumoSearchPromotion,
+-        isWidgetSearchAttribution: tabManager.selectedTab?.widgetSearchTabHelper != nil
+-      ) {
+-        finishEditingAndSubmit(searchURL)
++  public func submitSearchText(_ text: String) {
++    let searchURL =
++      if FeatureList.kUseChromiumSearchEngines.enabled {
++        templateURLSearchURL(for: text)
+       } else {
+-        assertionFailure("Couldn't generate search URL: \(text)")
+-      }
+-      return
+-    }
+-
+-    var engine = profile.searchEngines.defaultEngine(
+-      forType: privateBrowsingManager.isPrivateBrowsing ? .privateMode : .standard
+-    )
+-
+-    if isSumoSearchPromotion {
+-      let braveSearchEngine = profile.searchEngines.orderedEngines.first {
+-        $0.shortName == OpenSearchEngine.EngineNames.sumo
++        profile.searchEngines.defaultEngine(
++          forType: privateBrowsingManager.isPrivateBrowsing ? .privateMode : .standard
++        )?.searchURLForQuery(text)
+       }
+-
+-      if let searchEngine = braveSearchEngine {
+-        engine = searchEngine
+-      }
+-    }
+-
+-    let hasPendingWidgetSearch = tabManager.selectedTab?.widgetSearchTabHelper != nil
+-    if let searchURL = engine?.searchURLForQuery(
+-      text,
+-      isSumoSearchPromotion: isSumoSearchPromotion,
+-      isWidgetSearchAttribution: hasPendingWidgetSearch
+-    ) {
+-      // We couldn't find a matching search keyword, so do a search query.
+-      finishEditingAndSubmit(searchURL)
+-    } else {
+-      // We still don't have a valid URL, so something is broken. Give up.
+-      print("Error handling URL entry: \"\(text)\".")
++    guard let searchURL else {
+       assertionFailure("Couldn't generate search URL: \(text)")
++      return
+     }
++    finishEditingAndSubmit(searchURL)
+   }
+ }
+ 
+@@ -3294,6 +2583,14 @@ extension BrowserViewController {
+ }
+ 
+ extension BrowserViewController: UNUserNotificationCenterDelegate {
++  public func userNotificationCenter(
++    _ center: UNUserNotificationCenter,
++    willPresent notification: UNNotification,
++    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
++  ) {
++    completionHandler(presentation(of: notification))
++  }
++
+   public func userNotificationCenter(
+     _ center: UNUserNotificationCenter,
+     didReceive response: UNNotificationResponse,
+@@ -3307,6 +2604,12 @@ extension BrowserViewController: UNUserNotificationCenterDelegate {
+       UIApplication.shared.open(settingsUrl)
+     } else if response.notification.request.identifier == PrivacyReportsManager.notificationID {
+       openPrivacyReport()
++    } else {
++      Task {
++        await takeTaskNotice(response)
++        completionHandler()
++      }
++      return
+     }
+     completionHandler()
+   }
+@@ -3350,46 +2653,10 @@ extension BrowserViewController {
+       return
+     }
+ 
+-    let isOriginPurchased =
+-      BraveOriginServiceFactory.get(profile: profileController.profile)?.isPurchased() == true
+     let host = UIHostingController(
+-      rootView: PrivacyReportsManager.prepareView(
+-        isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing,
+-        isOriginPurchased: isOriginPurchased
+-      )
++      rootView: PrivacyReportsManager.prepareView(isPrivateBrowsing: false)
+     )
+-
+-    host.rootView.openPrivacyReportsUrl = { [weak self] in
+-      guard let self = self else { return }
+-      let tab = self.tabManager.addTab(
+-        PrivilegedRequest(url: .sumo.privacyFeatures) as URLRequest,
+-        afterTab: self.tabManager.selectedTab,
+-        // Privacy Reports view is unavailable in private mode.
+-        isPrivate: false
+-      )
+-      self.tabManager.selectTab(tab)
+-    }
+-
+-    self.present(host, animated: true)
+-  }
+-}
+-
+-extension BrowserViewController: SumoVPNInAppPurchaseObserverDelegate {
+-  public func purchasedOrRestoredProduct(validateReceipt: Bool) {
+-    // No-op
+-  }
+-
+-  public func purchaseFailed(error: SumoVPNInAppPurchaseObserver.PurchaseError) {
+-    // No-op
+-  }
+-
+-  public func handlePromotedInAppPurchase() {
+-    // Open VPN Buy Screen before system triggers buy action
+-    // Delaying the VPN Screen launch delibrately to syncronize promoted purchase launch
+-    Task.delayed(bySeconds: 2.0) { @MainActor in
+-      self.popToBVC()
+-      self.navigationHelper.openVPNBuyScreen(iapObserver: self.iapObserver)
+-    }
++    present(host, animated: true)
+   }
+ }
+ 
+@@ -3452,63 +2719,3 @@ extension BrowserViewController {
+     }
+   }
+ }
+-
+-extension BrowserViewController {
+-  func openSumoLeo(with query: String? = nil) {
+-    if !AIChatUtils.isAIChatEnabled(for: profileController.profile.prefs) {
+-      let alert = UIAlertController(
+-        title: Strings.AIChat.leoDisabledMessageTitle,
+-        message: Strings.AIChat.leoDisabledMessageDescription,
+-        preferredStyle: .alert
+-      )
+-      let action = UIAlertAction(title: Strings.OBErrorOkay, style: .default)
+-      alert.addAction(action)
+-      present(alert, animated: true)
+-      return
+-    }
+-
+-    if privateBrowsingManager.isPrivateBrowsing {
+-      let alert = UIAlertController(
+-        title: Strings.AIChat.leoDisabledPrivateBrowsingMessageTitle,
+-        message: Strings.AIChat.leoDisabledPrivateBrowsingMessageDescription,
+-        preferredStyle: .alert
+-      )
+-      let action = UIAlertAction(title: Strings.OBErrorOkay, style: .default)
+-      alert.addAction(action)
+-      present(alert, animated: true)
+-      return
+-    }
+-
+-    if let query,
+-      let conversationURL = AIChatUtils.openLeoURL(
+-        withQuerySubmitted: query,
+-        profile: profileController.profile
+-      )
+-    {
+-      tabManager.addTabAndSelect(URLRequest(url: conversationURL), isPrivate: false)
+-    } else {
+-      let tab = tabManager.addTab(
+-        URLRequest(url: .webUI.aiChat),
+-        // Ensure we don't start loading the WebUI until we assign the selected tab
+-        zombie: true,
+-        isPrivate: false
+-      )
+-      if let selectedTab = tabManager.selectedTab, let url = selectedTab.lastCommittedURL,
+-        url.isWebPage(includeDataURIs: false)
+-      {
+-        tab.aiChatWebUIHelper?.associatedTab = selectedTab
+-      }
+-      tabManager.selectTab(tab)
+-    }
+-  }
+-}
+-
+-extension SumoTalkJitsiCoordinator: AIChatSumoTalkJavascript {
+-  @MainActor
+-  public func getTranscript() async -> String? {
+-    if self.isCallActive {
+-      return await jitsiTranscriptProcessor?.getTranscript()
+-    }
+-    return nil
+-  }
+-}

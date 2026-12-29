@@ -1,0 +1,29 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarButton.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarButton.swift
+index 21d767d5db8dfe32ff7b7e6814f75de1df8c7aca..3b4d326c5914e4276e3a457c61596d33c3a1d3c8 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarButton.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/ToolbarButton.swift
+@@ -17,6 +17,15 @@ extension UITraitCollection {
+   }
+ }
+ 
++extension UIButton.Configuration {
++  /// A plain button that stays without a background when iOS shows button shapes.
++  static func bare() -> Self {
++    var configuration = plain()
++    configuration.background.backgroundColor = .clear
++    return configuration
++  }
++}
++
+ class ToolbarButton: UIButton {
+   var selectedTintColor: UIColor? {
+     didSet {
+@@ -36,7 +45,7 @@ class ToolbarButton: UIButton {
+ 
+   init() {
+     super.init(frame: .zero)
+-    var configuration = UIButton.Configuration.plain()
++    var configuration = UIButton.Configuration.bare()
+     configuration.baseBackgroundColor = .clear
+     configuration.contentInsets = .zero
+     self.configuration = configuration

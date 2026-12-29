@@ -1,0 +1,12 @@
+diff --git a/ios/browser/application_context/DEPS b/ios/browser/application_context/DEPS
+index be2c89df0d02da06e634003178746d76b8b785d7..b53be0d67b155decd2fba14022bf29d4176609bc 100644
+--- a/ios/browser/application_context/DEPS
++++ b/ios/browser/application_context/DEPS
+@@ -2,7 +2,6 @@ include_rules = [
+   "+brave/components/brave_component_updater/browser",
+   "+brave/components/brave_sync",
+   "+brave/components/debounce/core/browser",
+-  "+brave/components/brave_wallet/browser",
+   "+brave/components/https_upgrade_exceptions/browser",
+   "+brave/components/sponsored_content",
+   "+brave/components/url_sanitizer/core/browser",

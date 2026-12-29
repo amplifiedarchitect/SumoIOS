@@ -1,0 +1,73 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Extensions/WidgetShortcutExtension.swift b/ios/sumo-ios/Sources/Sumo/Extensions/WidgetShortcutExtension.swift
+index 259727a6e28bf287073f51b57bee6ad4cae043de..e846895f46b3c21e29ff572416830a12c24f32b5 100644
+--- a/ios/sumo-ios/Sources/Sumo/Extensions/WidgetShortcutExtension.swift
++++ b/ios/sumo-ios/Sources/Sumo/Extensions/WidgetShortcutExtension.swift
+@@ -3,67 +3,13 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import SumoCore
+ import SumoWidgetsModels
+ import DesignSystem
+ import Foundation
+-import OrderedCollections
+ import UIKit
+ 
+ extension WidgetShortcut {
+-  static func eligibleButtonShortcuts(
+-    prefs: any PrefService,
+-    isWalletAvailable: Bool
+-  ) -> OrderedSet<WidgetShortcut> {
+-    var options = OrderedSet<WidgetShortcut>([
+-      .bookmarks,
+-      .history,
+-      .downloads,
+-      .playlist,
+-      .wallet,
+-      .sumoNews,
+-      .sumoLeo,
+-      .askSumo,
+-      .sumoLeoVoiceInput,
+-    ])
+-    if !prefs.isPlaylistAvailable {
+-      options.remove(.playlist)
+-    }
+-    if !prefs.isSumoNewsAvailable {
+-      options.remove(.sumoNews)
+-    }
+-    if !isWalletAvailable {
+-      options.remove(.wallet)
+-    }
+-    if !AIChatUtils.isAIChatEnabled(for: prefs) {
+-      options.remove(.sumoLeo)
+-      options.remove(.sumoLeoVoiceInput)
+-    }
+-    return options
+-  }
+-
+-  /// The set of shortcuts that are currently unavailable and should be hidden from the Shortcuts
+-  /// widgets (for example, disabled by a Sumo Origin or enterprise policy).
+-  static func disabledWidgetShortcuts(
+-    prefs: any PrefService,
+-    isWalletAvailable: Bool
+-  ) -> Set<WidgetShortcut> {
+-    var disabled: Set<WidgetShortcut> = []
+-    if !prefs.isPlaylistAvailable {
+-      disabled.insert(.playlist)
+-    }
+-    if !prefs.isSumoNewsAvailable {
+-      disabled.insert(.sumoNews)
+-    }
+-    if !isWalletAvailable {
+-      disabled.insert(.wallet)
+-    }
+-    if !AIChatUtils.isAIChatEnabled(for: prefs) {
+-      disabled.insert(.sumoLeo)
+-      disabled.insert(.sumoLeoVoiceInput)
+-    }
+-    return disabled
+-  }
++  static let buttonShortcuts: [WidgetShortcut] = [.bookmarks, .history, .downloads]
+ 
+   var image: UIImage? {
+     return sumoSystemImageName.flatMap { UIImage(sumoSystemNamed: $0) }

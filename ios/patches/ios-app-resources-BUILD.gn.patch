@@ -1,0 +1,46 @@
+diff --git a/ios/app/resources/BUILD.gn b/ios/app/resources/BUILD.gn
+index 1ed7aa06e37b0efbf2b3389706de803652a936ee..9b516569de761e766d68d5a1de9ab5230fc8ba1c 100644
+--- a/ios/app/resources/BUILD.gn
++++ b/ios/app/resources/BUILD.gn
+@@ -6,18 +6,38 @@
+ import("//tools/grit/repack.gni")
+ 
+ group("resources") {
+-  public_deps = [ ":repack_unscaled_resources" ]
++  public_deps = [
++    ":repack_unscaled_resources",
++    ":shields",
++    ":shields_1",
++  ]
++}
++
++bundle_data("shields") {
++  visibility = [ ":resources" ]
++  sources = [ "shields/query-filter.json" ]
++  outputs = [ "{{bundle_resources_dir}}/shields/{{source_file_part}}" ]
++}
++
++# Shields read these from a folder named by the version of their format.
++bundle_data("shields_1") {
++  visibility = [ ":resources" ]
++  sources = [
++    "shields/1/clean-urls-permissions.json",
++    "shields/1/clean-urls.json",
++    "shields/1/debounce.json",
++    "shields/1/https-upgrade-exceptions-list.txt",
++  ]
++  outputs = [ "{{bundle_resources_dir}}/shields/1/{{source_file_part}}" ]
+ }
+ 
+ repack("repack_unscaled_resources") {
+   visibility = [ ":resources" ]
+   output = "$target_gen_dir/brave_resources.pak"
+   sources = [
+-    "$root_gen_dir/brave/browser/resources/brave_recap/brave_recap_all.pak",
+     "$root_gen_dir/components/brave_components_resources.pak",
+   ]
+   deps = [
+-    "//brave/browser/resources/brave_recap",
+     "//brave/components/resources",
+   ]
+   copy_data_to_bundle = true

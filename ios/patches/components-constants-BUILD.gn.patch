@@ -1,0 +1,15 @@
+diff --git a/components/constants/BUILD.gn b/components/constants/BUILD.gn
+index 2598168d57b9fd5ce6da0d899748a7bbe1044164..24ba54c01478b80597df4c15c21e566c2a81d9d5 100644
+--- a/components/constants/BUILD.gn
++++ b/components/constants/BUILD.gn
+@@ -12,9 +12,7 @@ declare_args() {
+   brave_services_key = ""
+ }
+ 
+-if (is_official_build) {
+-  assert(brave_services_key != "")
+-}
++# Sumo: no Brave service key. Sumo calls no Brave service, so an official build ships the key empty.
+ 
+ buildflag_header("brave_services_key") {
+   # Please use //brave/components/constants instead.

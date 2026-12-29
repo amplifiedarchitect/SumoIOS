@@ -1,0 +1,17 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/DefaultShieldsSectionView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/DefaultShieldsSectionView.swift
+index d306ca520d6bb4ce2dbb2f91861fe14009473636..069c9acd969f5df83ce55ec05e8dc04348f450d4 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/DefaultShieldsSectionView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/DefaultShieldsSectionView.swift
+@@ -95,12 +95,6 @@ struct DefaultShieldsSectionView: View {
+         )
+       }
+ 
+-      ToggleView(
+-        title: Strings.Shields.sumoShieldsSaveContactInfo,
+-        subtitle: Strings.Shields.sumoShieldsSaveContactInfoDescription,
+-        toggle: $settings.isSaveContactInfoEnabled
+-      )
+-
+       NavigationLink {
+         FilterListsView()
+       } label: {

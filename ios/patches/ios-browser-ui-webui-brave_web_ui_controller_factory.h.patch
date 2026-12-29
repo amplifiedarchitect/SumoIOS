@@ -1,0 +1,15 @@
+diff --git a/ios/browser/ui/webui/brave_web_ui_controller_factory.h b/ios/browser/ui/webui/brave_web_ui_controller_factory.h
+index 61a55c4061e943eb01d030b5ca586eff0365ff06..37ad66b4aad433fcea50e85e70fca15938f0c7b6 100644
+--- a/ios/browser/ui/webui/brave_web_ui_controller_factory.h
++++ b/ios/browser/ui/webui/brave_web_ui_controller_factory.h
+@@ -21,10 +21,6 @@ class GURL;
+ 
+ class BraveWebUIControllerFactory : public ChromeWebUIIOSControllerFactory {
+  public:
+-  std::unique_ptr<web::WebUIIOSController> CreateWebUIIOSControllerForURL(
+-      web::WebUIIOS* web_ui,
+-      const GURL& url) const override;
+-
+   NSInteger GetErrorCodeForWebUIURL(const GURL& url) const override;
+ 
+   static BraveWebUIControllerFactory* GetInstance();

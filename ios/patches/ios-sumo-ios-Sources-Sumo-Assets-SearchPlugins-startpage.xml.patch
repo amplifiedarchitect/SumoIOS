@@ -1,0 +1,11 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/startpage.xml b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/startpage.xml
+index 86d3f735b976320d6571610dca70006f2c7e8a4b..ef869bcecf0c10113e013dadb9e0faae190531e6 100644
+--- a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/startpage.xml
++++ b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/startpage.xml
+@@ -12,6 +12,5 @@
+ </Url>
+ <Url type="text/html" method="GET" template="https://www.startpage.com/do/search">
+     <Param name="q" value="{searchTerms}" />
+-    <Param name="segment" value="startpage.sumo" />
+ </Url>
+ </SearchPlugin>

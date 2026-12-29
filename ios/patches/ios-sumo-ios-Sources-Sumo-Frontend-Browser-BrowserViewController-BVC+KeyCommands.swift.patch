@@ -1,0 +1,57 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+KeyCommands.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+KeyCommands.swift
+index db083e932eabc513cc47b8257e4137d9743d44d7..ddf38a6cb55048bb8e52c88cba4739cb9aaae428 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+KeyCommands.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+KeyCommands.swift
+@@ -177,10 +177,6 @@ extension BrowserViewController {
+     searchContainer?.handleSearchKeyCommands(sender: sender)
+   }
+ 
+-  @objc private func toggleSumoTalkMuteCommand() {
+-    sumoTalkJitsiCoordinator.toggleMute()
+-  }
+-
+   @objc private func reopenRecentlyClosedTabCommand() {
+     guard let recentlyClosed = RecentlyClosed.all().first else {
+       return
+@@ -474,10 +470,6 @@ extension BrowserViewController {
+       ),
+     ]
+ 
+-    let sumoTalkKeyCommands: [UIKeyCommand] = [
+-      UIKeyCommand(input: "m", modifierFlags: [], action: #selector(toggleSumoTalkMuteCommand))
+-    ]
+-
+     // In iOS 15+, certain keys events are delivered to the text input or focus systems first, unless specified otherwise
+     searchLocationCommands.forEach { $0.wantsPriorityOverSystemBehavior = true }
+     tabMovementCommands.forEach { $0.wantsPriorityOverSystemBehavior = true }
+@@ -488,30 +480,6 @@ extension BrowserViewController {
+       keyCommandList.append(contentsOf: searchLocationCommands)
+     }
+ 
+-    if sumoTalkJitsiCoordinator.isCallActive && !sumoTalkJitsiCoordinator.isSumoTalkInPiPMode {
+-      keyCommandList.append(contentsOf: sumoTalkKeyCommands)
+-    }
+-
+     return keyCommandList
+   }
+-
+-  public override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+-    super.pressesBegan(presses, with: event)
+-    sumoTalkJitsiCoordinator.handleResponderPresses(presses: presses, phase: .began)
+-  }
+-
+-  public override func pressesChanged(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+-    super.pressesChanged(presses, with: event)
+-    sumoTalkJitsiCoordinator.handleResponderPresses(presses: presses, phase: .changed)
+-  }
+-
+-  public override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+-    super.pressesEnded(presses, with: event)
+-    sumoTalkJitsiCoordinator.handleResponderPresses(presses: presses, phase: .ended)
+-  }
+-
+-  public override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+-    super.pressesCancelled(presses, with: event)
+-    sumoTalkJitsiCoordinator.handleResponderPresses(presses: presses, phase: .cancelled)
+-  }
+ }

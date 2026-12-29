@@ -1,0 +1,67 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/ScriptFactory.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/ScriptFactory.swift
+index 0d2dc82ad36935fab85f7801146c54387fd98e37..fc5400e76330cab5003fe506c5b9ef08219b1de7 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/ScriptFactory.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/UserScripts/ScriptFactory.swift
+@@ -54,35 +54,6 @@ class ScriptFactory {
+     }
+   }
+ 
+-  /// Create a script for the given domain user script
+-  private func makeScript(for domainUserScript: DomainUserScript) throws -> WKUserScript {
+-    switch domainUserScript {
+-    case .braveSearchHelper:
+-      guard let script = BraveSearchScriptHandler.userScript else {
+-        assertionFailure("Cannot load script. This should not happen as it's part of the codebase")
+-        throw ScriptLoadFailure.notFound
+-      }
+-
+-      return script
+-
+-    case .sumoTalkHelper:
+-      guard let script = SumoTalkScriptHandler.userScript else {
+-        assertionFailure("Cannot load script. This should not happen as it's part of the codebase")
+-        throw ScriptLoadFailure.notFound
+-      }
+-
+-      return script
+-
+-    case .braveSkus:
+-      guard let script = SumoSkusScriptHandler.userScript else {
+-        assertionFailure("Cannot load script. This should not happen as it's part of the codebase")
+-        throw ScriptLoadFailure.notFound
+-      }
+-
+-      return script
+-    }
+-  }
+-
+   /// Get a script for the `UserScriptType`.
+   ///
+   /// Scripts can be cached on two levels:
+@@ -127,16 +98,13 @@ class ScriptFactory {
+         in: .page
+       )
+ 
+-    case .domainUserScript(let domainUserScript):
+-      resultingScript = try self.makeScript(for: domainUserScript)
+-
+     case .contentCosmetic(let setup, let proceduralActions):
+       let encoder = JSONEncoder()
+       let data = try encoder.encode(setup)
+       let args = String(data: data, encoding: .utf8)!
+       let proceduralActionFilters =
+         proceduralActions.isEmpty ? "undefined" : "[ \(proceduralActions.joined(separator: ","))]"
+-      let cosmeticFiltersScript = AdblockService.cosmeticFiltersScript()
++      let cosmeticFiltersScript = AdblockEngine.cosmeticFiltersScript()
+       let source = """
+         window.__firefox__.execute(function($) {
+           const args = \(args);
+@@ -174,7 +142,7 @@ class ScriptFactory {
+         // - Note: This script is only a smaller part (1 of 3) of de-amping:
+         // The second part is handled by an inected script that redirects amp pages to their canonical links
+         // The third part is handled by debouncing amp links and handled by debouncing rules
+-        AdblockService.scriptletGlobalsScript(withDeAmpEnabled: configuration.isDeAMPEnabled),
++        AdblockEngine.scriptletGlobalsScript(withDeAmpEnabled: configuration.isDeAMPEnabled),
+         configuration.source,
+         "})();",
+       ].joined(separator: "\n")

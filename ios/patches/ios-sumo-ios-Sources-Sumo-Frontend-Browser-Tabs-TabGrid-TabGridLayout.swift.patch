@@ -1,0 +1,18 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridLayout.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridLayout.swift
+index fbc7552a517d8f7105103d0a9f9f8b4db8ea0c4b..225bfcb1bbc2d6b6d0dfc5a32fdffb2624ebd752 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridLayout.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabGrid/TabGridLayout.swift
+@@ -59,9 +59,10 @@ class TabGridCollectionViewLayout: UICollectionViewCompositionalLayout {
+     let attributes =
+       super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath)
+       ?? .init(forCellWith: itemIndexPath)
+-    if let cell = collectionView?.cellForItem(at: itemIndexPath) as? TabGridItemCell,
+-      cell.model.swipeToDeleteGestureState != nil
+-    {
++    let cell = collectionView?.cellForItem(at: itemIndexPath)
++    let isSwipeClosing =
++      cell?.interactions.contains { ($0 as? SwipeToCloseInteraction)?.isSwiping == true } == true
++    if let cell, isSwipeClosing {
+       // Ensure we keep the transform, center & alpha for cell being swiped away
+       attributes.transform = cell.transform
+       attributes.center.x = cell.center.x

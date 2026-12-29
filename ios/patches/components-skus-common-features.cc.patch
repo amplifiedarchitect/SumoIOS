@@ -1,0 +1,13 @@
+diff --git a/components/skus/common/features.cc b/components/skus/common/features.cc
+index 8c6f4240b2fed709ea7748e9beb7e5e6f3e970a1..20bf8cc68a26163a07c4b8451e89ba0be03b3638 100644
+--- a/components/skus/common/features.cc
++++ b/components/skus/common/features.cc
+@@ -9,6 +9,7 @@
+ 
+ namespace skus::features {
+ 
+-BASE_FEATURE(kSkusFeature, base::FEATURE_ENABLED_BY_DEFAULT);
++// Sumo: no Brave subscriptions (Brave Premium, Origin): the service is not made.
++BASE_FEATURE(kSkusFeature, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ }  // namespace skus::features

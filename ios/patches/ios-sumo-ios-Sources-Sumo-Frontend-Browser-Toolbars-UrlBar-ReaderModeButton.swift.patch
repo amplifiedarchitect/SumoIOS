@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/ReaderModeButton.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/ReaderModeButton.swift
+index a3795eb6330831938a2c467a279548ef6172471e..5a96ea4fefbe580287d53a7f36b55573f10595c1 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/ReaderModeButton.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/ReaderModeButton.swift
+@@ -19,7 +19,7 @@ class ReaderModeButton: UIButton {
+ 
+   override init(frame: CGRect) {
+     super.init(frame: frame)
+-    var configuration = UIButton.Configuration.plain()
++    var configuration = UIButton.Configuration.bare()
+     configuration.baseBackgroundColor = .clear
+     configuration.contentInsets = .zero
+     configuration.image = UIImage(sumoSystemNamed: "leo.product.speedreader")

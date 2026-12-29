@@ -1,0 +1,52 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/PageDataTests.swift b/ios/sumo-ios/Tests/ClientTests/PageDataTests.swift
+index 062f5d48c5ba3e523283b625288ff6d04f70fbd9..5b5541304dc7929016d5f3ca938fb355bdc08547 100644
+--- a/ios/sumo-ios/Tests/ClientTests/PageDataTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/PageDataTests.swift
+@@ -44,7 +44,6 @@ final class PageDataTests: XCTestCase {
+       // When
+       // We get the script types for the main frame
+       let mainFrameRequestTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,
+@@ -75,7 +74,6 @@ final class PageDataTests: XCTestCase {
+       // When
+       // Nothing has changed
+       let unchangedScriptTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,
+@@ -95,7 +93,6 @@ final class PageDataTests: XCTestCase {
+       // NOTE: This is because we have no engines on AdBlockStats.
+       // If we were to add some engines we might see additional types
+       let addedSubFrameFrameRequestTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,
+@@ -120,7 +117,6 @@ final class PageDataTests: XCTestCase {
+       // We get the same result as before
+       XCTAssertTrue(isUpgradedMainFrame)
+       let upgradedMainFrameRequestTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,
+@@ -139,7 +135,6 @@ final class PageDataTests: XCTestCase {
+       // We get the same result as before
+       XCTAssertTrue(isUpgradedSubFrame)
+       let upgradedSubFrameFrameRequestTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,
+@@ -175,7 +170,6 @@ final class PageDataTests: XCTestCase {
+ 
+     Task { @MainActor in
+       let mainFrameRequestTypes = await pageData.makeUserScriptTypes(
+-        isPrivateBrowsing: false,
+         isDeAmpEnabled: false,
+         isAdBlockEnabled: true,
+         isBlockFingerprintingEnabled: true,

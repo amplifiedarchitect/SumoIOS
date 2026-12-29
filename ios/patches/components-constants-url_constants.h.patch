@@ -1,0 +1,13 @@
+diff --git a/components/constants/url_constants.h b/components/constants/url_constants.h
+index 362642eadf1655779e30e201ef43d3357c8ae4a2..faecbf0f97dd31a5371390ed16a11305c005e1dc 100644
+--- a/components/constants/url_constants.h
++++ b/components/constants/url_constants.h
+@@ -7,7 +7,7 @@
+ #define BRAVE_COMPONENTS_CONSTANTS_URL_CONSTANTS_H_
+ 
+ inline constexpr char kChromeExtensionScheme[] = "chrome-extension";
+-inline constexpr char kBraveUIScheme[] = "brave";
++inline constexpr char kBraveUIScheme[] = "sumo";
+ inline constexpr char kMagnetScheme[] = "magnet";
+ inline constexpr char kWidevineTOS[] = "https://policies.google.com/terms";
+ inline constexpr char kRewardsUpholdSupport[] =

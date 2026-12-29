@@ -1,0 +1,104 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Display/MediaSettingsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Display/MediaSettingsView.swift
+index b32fa56029c7c3ab7f7fdd4b8ce31d73fda6857b..9b2538ec398c538418b9d41256c58eec9c40d8a0 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Display/MediaSettingsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Display/MediaSettingsView.swift
+@@ -12,11 +12,6 @@ import SwiftUI
+ struct MediaSettingsView: View {
+   @Bindable var enableBackgroundAudio: PrefBackedBoolean
+   @ObservedObject var keepYouTubeInSumo = Preferences.General.keepYouTubeInSumo
+-  @ObservedObject var filterListStorage = FilterListStorage.shared
+-
+-  @State var youtubeRecommendationsBlocking = false
+-  @State var youtubeDistractingElementsBlocking = false
+-  @State var youtubeShortsBlocking = false
+ 
+   var prefs: any PrefService
+ 
+@@ -46,87 +41,10 @@ struct MediaSettingsView: View {
+               .foregroundColor(.secondary)
+           }
+         }
+-        Toggle(isOn: $youtubeRecommendationsBlocking) {
+-          VStack(alignment: .leading) {
+-            Text(Strings.Settings.blockYoutubeRecommendationsTitle)
+-            Text(Strings.Settings.blockYoutubeRecommendationsDesc)
+-              .font(.footnote)
+-              .foregroundColor(.secondary)
+-          }
+-        }
+-        .tint(Color(sumoSystemName: .primitivePrimary40))
+-        Toggle(isOn: $youtubeDistractingElementsBlocking) {
+-          VStack(alignment: .leading) {
+-            Text(Strings.Settings.blockYouTubeDistractingElementsTitle)
+-            Text(Strings.Settings.blockYouTubeDistractingElementsDesc)
+-              .font(.footnote)
+-              .foregroundColor(.secondary)
+-          }
+-        }
+-        .tint(Color(sumoSystemName: .primitivePrimary40))
+-        Toggle(isOn: $youtubeShortsBlocking) {
+-          VStack(alignment: .leading) {
+-            Text(Strings.Settings.blockYouTubeShortsTitle)
+-            Text(Strings.Settings.blockYouTubeShortsDesc)
+-              .font(.footnote)
+-              .foregroundColor(.secondary)
+-          }
+-        }
+-        .tint(Color(sumoSystemName: .primitivePrimary40))
+       }
+     }
+     .navigationBarTitle(Strings.Settings.mediaRootSetting)
+     .navigationBarTitleDisplayMode(.inline)
+-    .task {
+-      // Update the enabled state filter lists
+-      self.youtubeDistractingElementsBlocking = FilterListStorage.shared.isEnabled(
+-        for: AdblockFilterListCatalogEntry.youtubeDistractingElementsComponentID
+-      )
+-      self.youtubeRecommendationsBlocking = FilterListStorage.shared.isEnabled(
+-        for: AdblockFilterListCatalogEntry.youtubeMobileRecommendationsComponentID
+-      )
+-      self.youtubeShortsBlocking = FilterListStorage.shared.isEnabled(
+-        for: AdblockFilterListCatalogEntry.youtubeShortsComponentID
+-      )
+-    }
+-    .onChange(of: youtubeRecommendationsBlocking) { _, newValue in
+-      FilterListStorage.shared.ensureFilterList(
+-        for: AdblockFilterListCatalogEntry.youtubeMobileRecommendationsComponentID,
+-        isEnabled: newValue
+-      )
+-    }
+-    .onChange(of: youtubeDistractingElementsBlocking) { _, newValue in
+-      FilterListStorage.shared.ensureFilterList(
+-        for: AdblockFilterListCatalogEntry.youtubeDistractingElementsComponentID,
+-        isEnabled: newValue
+-      )
+-    }
+-    .onChange(of: youtubeShortsBlocking) { _, newValue in
+-      FilterListStorage.shared.ensureFilterList(
+-        for: AdblockFilterListCatalogEntry.youtubeShortsComponentID,
+-        isEnabled: newValue
+-      )
+-    }
+-    .onChange(of: filterListStorage.filterLists) { _, newValue in
+-      for filterList in newValue {
+-        switch filterList.entry.componentId {
+-        case AdblockFilterListCatalogEntry.youtubeDistractingElementsComponentID:
+-          if filterList.isEnabledOrDefault != self.youtubeDistractingElementsBlocking {
+-            self.youtubeDistractingElementsBlocking = filterList.isEnabledOrDefault
+-          }
+-        case AdblockFilterListCatalogEntry.youtubeMobileRecommendationsComponentID:
+-          if filterList.isEnabledOrDefault != self.youtubeRecommendationsBlocking {
+-            self.youtubeRecommendationsBlocking = filterList.isEnabledOrDefault
+-          }
+-        case AdblockFilterListCatalogEntry.youtubeShortsComponentID:
+-          if filterList.isEnabledOrDefault != self.youtubeShortsBlocking {
+-            self.youtubeShortsBlocking = filterList.isEnabledOrDefault
+-          }
+-        default:
+-          continue
+-        }
+-      }
+-    }
+   }
+ }
+ 

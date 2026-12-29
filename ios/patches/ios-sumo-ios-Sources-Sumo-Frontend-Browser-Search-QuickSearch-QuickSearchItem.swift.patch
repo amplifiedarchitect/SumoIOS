@@ -1,0 +1,180 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchItem.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchItem.swift
+index 839daf598f985843727007b570e8411eb60cb4ba..6565120b875f042e000f46da835bdeeaf1551a34 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchItem.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/QuickSearch/QuickSearchItem.swift
+@@ -10,22 +10,16 @@ import SwiftUI
+ enum QuickSearchItemID: Hashable {
+   case engine(String)
+   case customEngine(String)
+-  case aiChat
+-  case sumoVertical(String)
+ 
+   private enum Prefix {
+     static let engine = "engine:"
+     static let customEngine = "custom:"
+-    static let sumoVertical = "vertical:"
+-    static let aiChat = "ai-chat"
+   }
+ 
+   var rawValue: String {
+     switch self {
+     case .engine(let id): return Prefix.engine + id
+     case .customEngine(let id): return Prefix.customEngine + id
+-    case .aiChat: return Prefix.aiChat
+-    case .sumoVertical(let id): return Prefix.sumoVertical + id
+     }
+   }
+ 
+@@ -42,18 +36,6 @@ enum QuickSearchItemID: Hashable {
+ }
+ 
+ extension QuickSearchItemID {
+-  /// The bundled Brave Search engine, which the Brave Search verticals are introduced behind.
+-  static let braveSearchEngine = QuickSearchItemID.engine(
+-    InitialSearchEngines.SearchEngineID.braveSearch.rawValue.lowercased()
+-  )
+-
+-  var isSumoVertical: Bool {
+-    if case .sumoVertical = self {
+-      return true
+-    }
+-    return false
+-  }
+-
+   init?(rawValue: String) {
+     func value(after prefix: String) -> String? {
+       guard rawValue.hasPrefix(prefix) else { return nil }
+@@ -61,130 +43,20 @@ extension QuickSearchItemID {
+       return value.isEmpty ? nil : value
+     }
+ 
+-    if rawValue == Prefix.aiChat {
+-      self = .aiChat
+-    } else if let id = value(after: Prefix.engine) {
++    if let id = value(after: Prefix.engine) {
+       self = .engine(id.lowercased())
+     } else if let id = value(after: Prefix.customEngine) {
+       self = .customEngine(id)
+-    } else if let id = value(after: Prefix.sumoVertical) {
+-      self = .sumoVertical(id)
+     } else {
+       return nil
+     }
+   }
+ }
+ 
+-struct BraveSearchVertical: Identifiable {
+-  let id: String
+-  let displayName: String
+-  let iconName: String
+-  /// `%s` is the query insertion point, following the custom engine convention. `source=ios` is
+-  /// what lets widget search attribution rewrite the URL, same as `bravesearch.xml` declares.
+-  let searchTemplate: String
+-
+-  var icon: Image {
+-    Image(sumoSystemName: iconName)
+-  }
+-
+-  func searchURL(for query: String, isWidgetSearchAttribution: Bool = false) -> URL? {
+-    guard
+-      let escapedQuery = query.addingPercentEncoding(withAllowedCharacters: .searchTermsAllowed),
+-      let url = URL(string: searchTemplate.replacingOccurrences(of: "%s", with: escapedQuery))
+-    else { return nil }
+-
+-    return isWidgetSearchAttribution
+-      ? OpenSearchEngine.applyWidgetSearchAttribution(to: url) : url
+-  }
+-
+-  enum Kind: CaseIterable {
+-    case images
+-    case videos
+-    case news
+-    case maps
+-    case goggles
+-  }
+-
+-  init(kind: BraveSearchVertical.Kind) {
+-    switch kind {
+-    case .images:
+-      self.id = "sumo-search-images"
+-      self.displayName = Strings.sumoImagesSearchTitle
+-      self.iconName = "leo.image"
+-      self.searchTemplate = "https://search.brave.com/images?q=%s&source=ios"
+-    case .videos:
+-      self.id = "sumo-search-video"
+-      self.displayName = Strings.sumoVideosSearchTitle
+-      self.iconName = "leo.media.player"
+-      self.searchTemplate = "https://search.brave.com/videos?q=%s&source=ios"
+-    case .news:
+-      self.id = "sumo-search-news"
+-      self.displayName = Strings.sumoNewsSearchTitle
+-      self.iconName = "leo.product.sumo-news"
+-      self.searchTemplate = "https://search.brave.com/news?q=%s&source=ios"
+-    case .maps:
+-      self.id = "sumo-search-maps"
+-      self.displayName = Strings.sumoMapsSearchTitle
+-      self.iconName = "leo.location.on"
+-      self.searchTemplate = "https://search.brave.com/maps?q=%s&source=ios"
+-    case .goggles:
+-      self.id = "sumo-search-goggles"
+-      self.displayName = Strings.sumoGogglesSearchTitle
+-      self.iconName = "leo.search.goggles"
+-      self.searchTemplate = "https://search.brave.com/goggles?q=%s&source=ios"
+-    }
+-  }
+-}
+-
+ struct QuickSearchItem: Identifiable {
+-
+-  enum Source {
+-    case engine(OpenSearchEngine)
+-    case aiChat
+-    case sumoVertical(BraveSearchVertical)
+-  }
+-
+-  let source: Source
++  let engine: OpenSearchEngine
+ 
+   var id: QuickSearchItemID {
+-    switch source {
+-    case .engine(let openSearchEngine):
+-      return QuickSearchItemID(engine: openSearchEngine)
+-    case .aiChat:
+-      return .aiChat
+-    case .sumoVertical(let vertical):
+-      return .sumoVertical(vertical.id)
+-    }
+-  }
+-
+-  var accessibilityTitle: String {
+-    switch source {
+-    case .engine(let openSearchEngine):
+-      return String(
+-        format: Strings.searchEngineFormatText,
+-        openSearchEngine.displayName
+-      )
+-    case .aiChat:
+-      return String(
+-        format: Strings.searchEngineFormatText,
+-        Strings.quickSearchAskLeoAccessibility
+-      )
+-    case .sumoVertical(let vertical):
+-      return String(
+-        format: Strings.searchEngineFormatText,
+-        vertical.displayName
+-      )
+-    }
+-  }
+-
+-  var icon: Image {
+-    switch source {
+-    case .engine(let openSearchEngine):
+-      return Image(uiImage: openSearchEngine.image)
+-    case .aiChat:
+-      return Image(sumoSystemName: "leo.product.sumo-leo")
+-    case .sumoVertical(let vertical):
+-      return vertical.icon
+-    }
++    QuickSearchItemID(engine: engine)
+   }
+ }

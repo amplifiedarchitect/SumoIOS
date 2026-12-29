@@ -1,0 +1,25 @@
+diff --git a/ios/sumo-ios/Sources/Data/models/SessionTab.swift b/ios/sumo-ios/Sources/Data/models/SessionTab.swift
+index 4a8707c0c92962a0e51bb3f0161861d31d46ab5b..b61afbff51860a3ac98a7c095b99305daef09b51 100644
+--- a/ios/sumo-ios/Sources/Data/models/SessionTab.swift
++++ b/ios/sumo-ios/Sources/Data/models/SessionTab.swift
+@@ -256,20 +256,6 @@ extension SessionTab {
+     }
+   }
+ 
+-  public static func purgeSessionData() {
+-    DataController.performOnMainContext { context in
+-      for tab in Self.all() {
+-        tab.interactionState = Data()
+-      }
+-
+-      do {
+-        try context.save()
+-      } catch {
+-        Logger.module.error("Error: SessionTabs not saved!")
+-      }
+-    }
+-  }
+-
+   public static func createIfNeeded(
+     windowId: UUID,
+     tabId: UUID,

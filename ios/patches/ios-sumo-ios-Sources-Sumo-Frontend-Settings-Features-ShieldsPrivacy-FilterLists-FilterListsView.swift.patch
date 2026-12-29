@@ -1,0 +1,259 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/FilterListsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/FilterListsView.swift
+index 03de69d9a52935639f790be6c07c425adeffd1f0..a7f264c228a60464d6301ccba3a53189ea676059 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/FilterListsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/FilterListsView.swift
+@@ -64,22 +64,19 @@ struct FilterListsView: View {
+     }
+   }
+ 
+-  @ObservedObject private var filterListStorage = FilterListStorage.shared
+   @ObservedObject private var customFilterListStorage = CustomFilterListStorage.shared
+   @Environment(\.editMode) private var editMode
+   @State private var showingAddSheet = false
+   @State private var showingCustomFiltersSheet = false
+   @State private var customRules: String?
+   @State private var rulesError: Error?
+-  @State private var filterListsUpdateStatus = FilterListUpdateStatus.unknown
+   @State private var customFilterListsUpdateStatus = FilterListUpdateStatus.unknown
+   @State private var customFilterListsUpdateError: Error? = nil
+-  @State private var searchText = ""
+ 
+   var body: some View {
+     List {
+       Section {
+-        if !customFilterListStorage.filterListsURLs.isEmpty && searchText.isEmpty {
++        if !customFilterListStorage.filterListsURLs.isEmpty {
+           updateFilterListsButton(
+             status: customFilterListsUpdateStatus,
+             error: customFilterListsUpdateError
+@@ -105,35 +102,14 @@ struct FilterListsView: View {
+         )
+       }
+ 
+-      if searchText.isEmpty {
+-        Section {
+-          customFiltersRows
+-        } header: {
+-          SectionHeaderView(
+-            title: Strings.Shields.customFilters,
+-            description: Strings.Shields.customFiltersDescription
+-          )
+-        }
+-      }
+-
+       Section {
+-        if searchText.isEmpty {
+-          updateFilterListsButton(status: filterListsUpdateStatus, error: nil) {
+-            filterListsUpdateStatus = .updating
+-            Task {
+-              await updateFilterLists()
+-              filterListsUpdateStatus = .updated
+-            }
+-          }
+-        }
+-        defaultFilterListRows
++        customFiltersRows
+       } header: {
+         SectionHeaderView(
+-          title: Strings.Shields.defaultFilterLists,
+-          description: Strings.Shields.filterListsDescription
++          title: Strings.Shields.customFilters,
++          description: Strings.Shields.customFiltersDescription
+         )
+       }
+-      .tint(Color(sumoSystemName: .primitivePrimary40))
+     }
+     .fullScreenCover(
+       isPresented: $showingCustomFiltersSheet,
+@@ -143,7 +119,6 @@ struct FilterListsView: View {
+         }
+       }
+     )
+-    .searchable(text: $searchText)
+     .animation(.default, value: customFilterListStorage.filterListsURLs)
+     .listStyle(.insetGrouped)
+     .navigationTitle(Strings.Shields.contentFiltering)
+@@ -216,89 +191,61 @@ struct FilterListsView: View {
+     }
+   }
+ 
+-  @ViewBuilder private var defaultFilterListRows: some View {
+-    let searchText = searchText
+-    #if DEBUG
+-    Toggle(isOn: $filterListStorage[allEnabledMatching: searchText]) {
+-      VStack(alignment: .leading) {
+-        Text("All")
+-      }
+-    }
+-    #endif
+-
+-    ForEach($filterListStorage.filterLists) { $filterList in
+-      if !filterList.isHidden && filterList.satisfies(searchText: searchText) {
+-        Toggle(isOn: $filterList.isEnabledOrDefault) {
+-          VStack(alignment: .leading) {
+-            Text(filterList.entry.title)
+-            Text(filterList.entry.desc)
+-              .font(.caption)
+-              .foregroundColor(.secondary)
+-          }
+-        }
+-      }
+-    }
+-  }
+-
+   @ViewBuilder private var externalFilterListRows: some View {
+     // Using a Binding ForEach crashes after onDelete of the last item due to
+     // index out-of-bounds for the Toggle on iOS 26+ regardless of SDK version.
+     ForEach(customFilterListStorage.filterListsURLs) { filterListURL in
+-      if filterListURL.satisfies(searchText: searchText) {
+-        VStack(alignment: .leading, spacing: 4) {
+-          Toggle(
+-            isOn: $customFilterListStorage[isEnabled: filterListURL.id]
+-          ) {
+-            VStack(alignment: .leading, spacing: 4) {
+-              Text(filterListURL.title)
+-                .truncationMode(.middle)
+-                .lineLimit(1)
+-
+-              switch filterListURL.downloadStatus {
+-              case .downloaded(let downloadDate):
+-                Text(
+-                  String.localizedStringWithFormat(
+-                    Strings.Shields.filterListsLastUpdated,
+-                    Self.dateFormatter.localizedString(for: downloadDate, relativeTo: Date())
+-                  )
++      VStack(alignment: .leading, spacing: 4) {
++        Toggle(
++          isOn: $customFilterListStorage[isEnabled: filterListURL.id]
++        ) {
++          VStack(alignment: .leading, spacing: 4) {
++            Text(filterListURL.title)
++              .truncationMode(.middle)
++              .lineLimit(1)
++
++            switch filterListURL.downloadStatus {
++            case .downloaded(let downloadDate):
++              Text(
++                String.localizedStringWithFormat(
++                  Strings.Shields.filterListsLastUpdated,
++                  Self.dateFormatter.localizedString(for: downloadDate, relativeTo: Date())
+                 )
++              )
++              .font(.caption)
++            case .failure:
++              Text(Strings.Shields.filterListsDownloadFailed)
++                .font(.caption)
++                .foregroundColor(Color(UIColor(sumoSystemName: .systemfeedbackErrorText)))
++            case .pending:
++              Text(Strings.Shields.filterListsDownloadPending)
+                 .font(.caption)
+-              case .failure:
+-                Text(Strings.Shields.filterListsDownloadFailed)
+-                  .font(.caption)
+-                  .foregroundColor(Color(UIColor(sumoSystemName: .systemfeedbackErrorText)))
+-              case .pending:
+-                Text(Strings.Shields.filterListsDownloadPending)
+-                  .font(.caption)
+-              }
+             }
+           }
+-          .tint(Color(sumoSystemName: .primitivePrimary40))
+-
+-          Text(filterListURL.setting.externalURL.absoluteDisplayString)
+-            .font(.caption)
+-            .foregroundColor(.secondary)
+-            .allowsTightening(true)
+         }
++        .tint(Color(sumoSystemName: .primitivePrimary40))
++
++        Text(filterListURL.setting.externalURL.absoluteDisplayString)
++          .font(.caption)
++          .foregroundColor(.secondary)
++          .allowsTightening(true)
+       }
+     }
+     .onDelete(perform: onDeleteHandling)
+ 
+-    if searchText.isEmpty {
+-      Button {
+-        showingAddSheet = true
+-      } label: {
+-        Text(Strings.Shields.addFilterByURL)
+-          .foregroundColor(Color(sumoSystemName: .textInteractive))
+-      }
+-      .disabled(editMode?.wrappedValue.isEditing == true)
+-      .popover(
+-        isPresented: $showingAddSheet,
+-        content: {
+-          FilterListAddURLView()
+-        }
+-      )
++    Button {
++      showingAddSheet = true
++    } label: {
++      Text(Strings.Shields.addFilterByURL)
++        .foregroundColor(Color(sumoSystemName: .textInteractive))
+     }
++    .disabled(editMode?.wrappedValue.isEditing == true)
++    .popover(
++      isPresented: $showingAddSheet,
++      content: {
++        FilterListAddURLView()
++      }
++    )
+   }
+ 
+   private func onDeleteHandling(offsets: IndexSet) {
+@@ -347,12 +294,6 @@ struct FilterListsView: View {
+       customRules = nil
+     }
+   }
+-
+-  private func updateFilterLists() async {
+-    _ = await FilterListStorage.shared.updateFilterLists()
+-    await AdblockResourceDownloader.shared.updateResources()
+-    await AdBlockGroupsManager.shared.compileEngines()
+-  }
+ }
+ 
+ #if DEBUG
+@@ -365,39 +306,3 @@ struct FilterListsView_Previews: PreviewProvider {
+   }
+ }
+ #endif
+-
+-extension FilterList {
+-  fileprivate func satisfies(searchText: String) -> Bool {
+-    guard !searchText.isEmpty else { return true }
+-    return entry.title.localizedCaseInsensitiveContains(searchText)
+-      || entry.desc.localizedCaseInsensitiveContains(searchText)
+-  }
+-}
+-
+-#if DEBUG
+-extension FilterListStorage {
+-  /// Whether or not every filter list matching `searchText` is enabled.
+-  ///
+-  /// Setting this toggles every matching filter list, except hidden lists which are reset to
+-  /// their default enabled state.
+-  fileprivate subscript(allEnabledMatching searchText: String) -> Bool {
+-    get {
+-      filterLists.allSatisfy { $0.isEnabledOrDefault || !$0.satisfies(searchText: searchText) }
+-    }
+-    set {
+-      for (index, filterList) in filterLists.enumerated()
+-      where filterList.satisfies(searchText: searchText) {
+-        filterLists[index].isEnabled =
+-          filterList.entry.hidden ? filterList.entry.defaultEnabled : newValue
+-      }
+-    }
+-  }
+-}
+-#endif
+-
+-extension FilterListCustomURL {
+-  @MainActor fileprivate func satisfies(searchText: String) -> Bool {
+-    guard !searchText.isEmpty else { return true }
+-    return setting.externalURL.absoluteString.localizedCaseInsensitiveContains(searchText)
+-  }
+-}

@@ -1,0 +1,483 @@
+diff --git a/ios/sumo-ios/Package.swift b/ios/sumo-ios/Package.swift
+index 173c769a97f51b3c9167175051804f01cf45bb4c..b8ec8690bc3ed9b76fe9b47c3f56e6a2be63e054 100644
+--- a/ios/sumo-ios/Package.swift
++++ b/ios/sumo-ios/Package.swift
+@@ -4,9 +4,6 @@
+ import Foundation
+ import PackageDescription
+ 
+-// News, Playlist (+JS), Onboarding, Browser (Favicons, Bookmarks, History, Passwords, Reader Mode, Settings, Sync),
+-// VPN, Rewards, Shields (Privacy, De-Amp, Downloaders, Content Blockers, ...), NTP, Networking,
+-
+ var package = Package(
+   name: "Sumo",
+   defaultLocalization: "en",
+@@ -22,36 +19,23 @@ var package = Package(
+     .library(name: "SumoShields", targets: ["SumoShields"]),
+     .library(name: "SumoUI", targets: ["SumoUI"]),
+     .library(name: "DesignSystem", targets: ["DesignSystem", "NalaAssets"]),
+-    .library(name: "BraveWallet", targets: ["BraveWallet"]),
+     .library(name: "Data", targets: ["Data"]),
+     .library(name: "DataImporter", targets: ["DataImporter"]),
+     .library(name: "BrowserIntentsModels", targets: ["BrowserIntentsModels"]),
+     .library(name: "SumoWidgetsModels", targets: ["SumoWidgetsModels"]),
+     .library(name: "Strings", targets: ["Strings"]),
+     .library(name: "SumoStrings", targets: ["SumoStrings"]),
+-    .library(name: "SumoVPN", targets: ["SumoVPN"]),
+-    .library(name: "SumoNews", targets: ["SumoNews"]),
+-    .library(name: "AIChat", targets: ["AIChat"]),
+-    .library(name: "SumoStore", targets: ["SumoStore"]),
+     .library(name: "Favicon", targets: ["Favicon"]),
+     .library(name: "FaviconModels", targets: ["FaviconModels"]),
+     .library(name: "SpeechRecognition", targets: ["SpeechRecognition"]),
+     .library(name: "Onboarding", targets: ["Onboarding"]),
+-    .library(name: "Growth", targets: ["Growth"]),
+     .library(name: "RuntimeWarnings", targets: ["RuntimeWarnings"]),
+-    .library(name: "CodableHelpers", targets: ["CodableHelpers"]),
+-    .library(name: "GRDWireGuardKit", targets: ["GRDWireGuardKit"]),
+     .library(name: "Preferences", targets: ["Preferences"]),
+-    .library(name: "PrivateCDN", targets: ["PrivateCDN"]),
+     .library(name: "CertificateUtilities", targets: ["CertificateUtilities"]),
+-    .library(name: "Playlist", targets: ["Playlist"]),
+     .library(name: "UserAgent", targets: ["UserAgent"]),
+     .library(name: "CredentialProviderUI", targets: ["CredentialProviderUI"]),
+-    .library(name: "PlaylistUI", targets: ["PlaylistUI"]),
+     .library(name: "BrowserMenu", targets: ["BrowserMenu"]),
+     .library(name: "Web", targets: ["Web"]),
+-    .library(name: "BraveTalk", targets: ["BraveTalk"]),
+-    .library(name: "Origin", targets: ["Origin"]),
+     .plugin(name: "IntentBuilderPlugin", targets: ["IntentBuilderPlugin"]),
+     .plugin(name: "LoggerPlugin", targets: ["LoggerPlugin"]),
+   ],
+@@ -60,20 +44,12 @@ var package = Package(
+     .package(url: "https://github.com/cezheng/Fuzi", from: "3.1.3"),
+     .package(url: "https://github.com/airbnb/lottie-spm", from: "4.4.3"),
+     .package(url: "https://github.com/SDWebImage/SDWebImage", exact: "5.10.3"),
+-    .package(url: "https://github.com/SDWebImage/SDWebImageSwiftUI", from: "2.2.0"),
+-    .package(url: "https://github.com/nmdias/FeedKit", from: "9.1.2"),
+     .package(url: "https://github.com/apple/swift-collections", from: "1.0.0"),
+-    .package(url: "https://github.com/siteline/SwiftUI-Introspect", from: "26.0.2"),
+-    .package(url: "https://github.com/apple/swift-algorithms", from: "1.0.0"),
+     .package(url: "https://github.com/devxoul/Then", from: "2.7.0"),
+-    .package(name: "Swift-BigInt", path: "../third_party/swift-bigint"),
+-    .package(url: "https://github.com/GuardianFirewall/GuardianConnect", exact: "2.1.1"),
+-    .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "0.6.0"),
+     .package(
+       url: "https://github.com/venmo/Static",
+       revision: "622a6804d39515600ead16e6259cb5d5e50f40df"
+     ),
+-    .package(name: "JitsiMeet", path: "../third_party/JitsiMeet"),
+   ],
+   targets: [
+     .target(
+@@ -81,7 +57,6 @@ var package = Package(
+       dependencies: [
+         "SumoShared",
+         "Shared",
+-        "BraveWallet",
+         "SumoCore",
+         "PartitionAllocSupport",
+         "SumoUI",
+@@ -95,27 +70,18 @@ var package = Package(
+         "Then",
+         "BrowserIntentsModels",
+         "SumoWidgetsModels",
+-        "SumoVPN",
+-        "SumoNews",
+-        "AIChat",
+-        "SumoStore",
+         "Onboarding",
+-        "Growth",
+         "SpeechRecognition",
+-        "CodableHelpers",
+         "Preferences",
+         "Favicon",
+         "CertificateUtilities",
+-        "Playlist",
+         "UserAgent",
+         .product(name: "Lottie", package: "lottie-spm"),
+         .product(name: "Collections", package: "swift-collections"),
+-        "PlaylistUI",
+         "BrowserMenu",
+         "Web",
+         "SumoShields",
+-        "BraveTalk",
+-        "Origin",
++        "SumoAssistant",
+       ],
+       exclude: [
+         "Frontend/UserContent/UserScripts/AllFrames",
+@@ -144,28 +110,15 @@ var package = Package(
+         .copy("Assets/Fonts/FiraSans-UltraLight.ttf"),
+         .copy("Assets/InterstitialPages/Pages/BlockedDomain.html"),
+         .copy("Assets/InterstitialPages/Pages/HTTPBlocked.html"),
+-        .copy("Assets/InterstitialPages/Pages/Web3Domain.html"),
+-        .copy("Assets/InterstitialPages/Images/Info.svg"),
+         .copy("Assets/InterstitialPages/Images/warning-triangle-outline.svg"),
+         .copy("Assets/InterstitialPages/Styles/BlockedDomain.css"),
+         .copy("Assets/InterstitialPages/Styles/InterstitialStyles.css"),
+-        .copy("Assets/InterstitialPages/Styles/Web3Domain.css"),
+         .copy("Assets/Lottie/shred.json"),
+         .copy("Assets/SearchPlugins"),
++        .copy("Assets/ShieldsLists"),
+         .copy("Frontend/Reader/Reader.css"),
+         .copy("Frontend/Reader/Reader.html"),
+         .copy("Frontend/Reader/ReaderViewLoading.html"),
+-        .copy("Frontend/Browser/NewTabPage/Backgrounds/Assets/NTP_Images/corwin-prescott-3.jpg"),
+-        .copy("Frontend/Browser/TopSites/Data/top_sites_by_region.json"),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/BraveSearchResultAdScript.js"
+-        ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/BraveSearchScript.js"
+-        ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/SumoSkusScript.js"
+-        ),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/FrameCheckWrapper.js"
+         ),
+@@ -179,37 +132,18 @@ var package = Package(
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/MediaBackgroundingScript.js"
+         ),
+-        .copy("Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/PlaylistScript.js"),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/PlaylistSwizzlerScript.js"
+-        ),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/RequestBlockingScript.js"
+         ),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/TrackingProtectionStats.js"
+         ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/WalletEthereumProviderScript.js"
+-        ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/WalletSolanaProviderScript.js"
+-        ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/WalletCardanoProviderScript.js"
+-        ),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Paged/YoutubeQualityScript.js"
+         ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Sandboxed/TextContentDistillerScript.js"
+-        ),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Sandboxed/DarkReaderScript.js"
+         ),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Sandboxed/SumoTranslateScript.js"
+-        ),
+         .copy("Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Sandboxed/DeAmpScript.js"),
+         .copy(
+           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/Sandboxed/FaviconScript.js"
+@@ -221,10 +155,6 @@ var package = Package(
+         .copy("WebFilters/ContentBlocker/Lists/block-cookies.json"),
+         .copy("WebFilters/ContentBlocker/Lists/block-trackers.json"),
+         .copy("WebFilters/ContentBlocker/Lists/mixed-content-upgrade.json"),
+-        .copy("WebFilters/ShieldStats/Adblock/Resources/ABPFilterParserData.dat"),
+-        .copy(
+-          "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/SumoTalkScript.js"
+-        ),
+       ],
+       plugins: ["LoggerPlugin"]
+     ),
+@@ -257,15 +187,22 @@ var package = Package(
+         .copy("Certificates/certviewer/github.com.cer"),
+       ]
+     ),
+-    .target(name: "SumoStrings", dependencies: ["Strings", "Preferences"]),
+     .target(
+-      name: "Growth",
+-      dependencies: [
+-        "SumoVPN", "Shared", "SumoShared", "Strings", "SnapKit", "CertificateUtilities",
+-        .product(name: "OrderedCollections", package: "swift-collections"),
+-      ],
+-      plugins: ["LoggerPlugin"]
++      name: "SumoAssistant",
++      dependencies: ["DesignSystem", "SumoLinkCore"],
++      resources: [
++        .copy("Page/nodes.js"),
++        .copy("Page/tree.js"),
++        .copy("Page/input.js"),
++        .copy("Page/page.js"),
++        .process("Media.xcassets"),
++      ]
+     ),
++    .binaryTarget(
++      name: "SumoLinkCore",
++      path: "../../../out/SumoLinkCore.xcframework"
++    ),
++    .target(name: "SumoStrings", dependencies: ["Strings", "Preferences"]),
+     .target(
+       name: "SpeechRecognition",
+       dependencies: ["SumoUI", "Shared", "SumoShared", "Preferences", "Data"],
+@@ -278,7 +215,6 @@ var package = Package(
+         "DesignSystem",
+         "SDWebImage",
+         "SnapKit",
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+         "Then",
+         "Static",
+         "Preferences",
+@@ -318,10 +254,6 @@ var package = Package(
+       path: "../../../out/ios_current_link/PartitionAllocSupport.xcframework"
+     ),
+     .binaryTarget(name: "SumoCore", path: "../../../out/ios_current_link/SumoCore.xcframework"),
+-    .binaryTarget(
+-      name: "GRDWireGuardKit",
+-      path: "../third_party/GRDWireGuardKit/GRDWireGuardKit.xcframework"
+-    ),
+     .target(
+       name: "Data",
+       dependencies: ["SumoShared", "Strings", "Preferences", "Shared"],
+@@ -335,34 +267,8 @@ var package = Package(
+         "SumoStrings",
+         "SumoUI",
+         "DesignSystem",
+-        "Growth",
+-        "Strings",
+-        .product(name: "Collections", package: "swift-collections"),
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .target(
+-      name: "BraveWallet",
+-      dependencies: [
+-        "Data",
+-        "SumoCore",
+-        "PartitionAllocSupport",
+-        "SumoShared",
+-        "SumoUI",
+-        "DesignSystem",
+-        "Favicon",
+         "Strings",
+-        "SDWebImageSwiftUI",
+-        "SnapKit",
+-        "Then",
+-        "Shared",
+-        "SumoStrings",
+-        "Web",
+-        .product(name: "BigNumber", package: "Swift-BigInt"),
+-        .product(name: "Algorithms", package: "swift-algorithms"),
+         .product(name: "Collections", package: "swift-collections"),
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+       ],
+       plugins: ["LoggerPlugin"]
+     ),
+@@ -384,78 +290,6 @@ var package = Package(
+       plugins: ["IntentBuilderPlugin", "LoggerPlugin"]
+     ),
+     .target(name: "TestHelpers", dependencies: ["Data", "SumoShared"]),
+-    .target(
+-      name: "SumoVPN",
+-      dependencies: [
+-        "SumoCore",
+-        "SumoStore",
+-        "SumoStrings",
+-        "SnapKit",
+-        "Then",
+-        "Data",
+-        "GuardianConnect",
+-        "SumoUI",
+-        .product(name: "Lottie", package: "lottie-spm"),
+-      ],
+-      resources: [.copy("Resources/vpncheckmark.json")],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .target(
+-      name: "SumoNews",
+-      dependencies: [
+-        "SumoCore",
+-        "SumoShared",
+-        "SumoStrings",
+-        "SumoUI",
+-        "CodableHelpers",
+-        "Data",
+-        "DesignSystem",
+-        "FeedKit",
+-        "Fuzi",
+-        "Growth",
+-        "Preferences",
+-        "Shared",
+-        "SnapKit",
+-        "Strings",
+-        "Then",
+-        .product(name: "Collections", package: "swift-collections"),
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+-        .product(name: "Lottie", package: "lottie-spm"),
+-      ],
+-      resources: [
+-        .copy("LottieAssets/sumo-today-welcome-graphic.json")
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .target(
+-      name: "AIChat",
+-      dependencies: [
+-        "SumoCore",
+-        "SumoShared",
+-        "SumoStore",
+-        "SumoStrings",
+-        "SumoUI",
+-        "DesignSystem",
+-        "Preferences",
+-        "Strings",
+-        "Web",
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .target(
+-      name: "SumoStore",
+-      dependencies: [
+-        "SumoCore",
+-        "SumoShared",
+-        "SumoStrings",
+-        "SumoUI",
+-        "DesignSystem",
+-        "Preferences",
+-        .product(name: "Collections", package: "swift-collections"),
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+     .target(name: "Preferences", dependencies: ["Shared"], plugins: ["LoggerPlugin"]),
+     .target(
+       name: "Onboarding",
+@@ -465,29 +299,17 @@ var package = Package(
+         "SumoStrings",
+         "SumoUI",
+         "DesignSystem",
+-        "Growth",
+         .product(name: "Lottie", package: "lottie-spm"),
+         "Preferences",
+         "Shared",
+         "SnapKit",
+       ],
+       resources: [
+-        .copy("LottieAssets/onboarding-rewards.json"),
+-        .copy("LottieAssets/playlist-confetti.json"),
+         .copy("WelcomeFocus/Resources/LottieAssets"),
+         .copy("WelcomeFocus/Resources/Videos"),
+       ],
+       plugins: ["LoggerPlugin"]
+     ),
+-    .testTarget(
+-      name: "SumoNewsTests",
+-      dependencies: ["SumoNews"],
+-      resources: [
+-        .copy("opml-test-files/subscriptionList.opml"),
+-        .copy("opml-test-files/states.opml"),
+-      ]
+-    ),
+-    .target(name: "CodableHelpers"),
+     .target(name: "FaviconModels", dependencies: ["Shared"]),
+     .target(
+       name: "Favicon",
+@@ -504,7 +326,7 @@ var package = Package(
+       ],
+       plugins: ["LoggerPlugin"]
+     ),
+-    .target(name: "UserAgent", dependencies: ["Preferences", "SumoCore"]),
++    .target(name: "UserAgent"),
+     .target(
+       name: "CredentialProviderUI",
+       dependencies: ["SumoCore", "DesignSystem", "SumoShared", "Strings", "SumoUI"]
+@@ -515,18 +337,6 @@ var package = Package(
+       name: "SumoSharedTests",
+       dependencies: ["SumoShared", "Preferences"]
+     ),
+-    .testTarget(
+-      name: "SumoVPNTests",
+-      dependencies: ["SumoVPN", "SumoShared", "GuardianConnect"]
+-    ),
+-    .testTarget(
+-      name: "SumoWalletTests",
+-      dependencies: [
+-        "BraveWallet",
+-        "TestHelpers",
+-        .product(name: "CustomDump", package: "swift-custom-dump"),
+-      ]
+-    ),
+     .testTarget(name: "DataTests", dependencies: ["Data", "TestHelpers", "SumoShields"]),
+     .testTarget(
+       name: "ClientTests",
+@@ -547,39 +357,11 @@ var package = Package(
+     ),
+     .target(name: "Strings"),
+     .target(name: "RuntimeWarnings"),
+-    .target(name: "PrivateCDN", dependencies: ["SDWebImage"]),
+-    .target(
+-      name: "Playlist",
+-      dependencies: [
+-        "Data", "SumoShared", "Shared", "Preferences", "Strings", "CodableHelpers",
+-        "UserAgent", "Then", "SumoShields",
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .testTarget(name: "PrivateCDNTests", dependencies: ["PrivateCDN"]),
+-    .testTarget(
+-      name: "GrowthTests",
+-      dependencies: ["Growth", "Shared", "SumoShared", "SumoVPN"]
+-    ),
+-    .target(
+-      name: "PlaylistUI",
+-      dependencies: [
+-        "Favicon", "Data", "DesignSystem", "Playlist", "SDWebImage", "SnapKit", "Strings",
+-        "CodableHelpers", .product(name: "Algorithms", package: "swift-algorithms"), "SumoStrings",
+-        .product(name: "OrderedCollections", package: "swift-collections"), "SumoUI",
+-      ],
+-      resources: [.copy("Resources/oembed_providers.json")]
+-    ),
+-    .testTarget(
+-      name: "PlaylistUITests",
+-      dependencies: ["PlaylistUI", "Playlist", "Preferences", "Data", "TestHelpers"],
+-      resources: [.copy("Resources/Big_Buck_Bunny_360_10s_1MB.mp4")]
+-    ),
+     .target(
+       name: "BrowserMenu",
+       dependencies: [
+-        "DesignSystem", "SumoUI", "Preferences", "Strings", "SumoStrings", "SumoVPN",
+-        "GuardianConnect", "BraveWallet", "SumoShields",
++        "DesignSystem", "SumoUI", "Preferences", "Strings", "SumoStrings",
++        "SumoShields",
+       ]
+     ),
+     .target(
+@@ -594,31 +376,6 @@ var package = Package(
+     .testTarget(name: "BrowserMenuTests", dependencies: ["BrowserMenu"]),
+     .plugin(name: "IntentBuilderPlugin", capability: .buildTool()),
+     .plugin(name: "LoggerPlugin", capability: .buildTool()),
+-    .target(
+-      name: "BraveTalk",
+-      dependencies: [
+-        "Shared", "Preferences", "JitsiMeet", "SumoCore", "Web",
+-        .product(name: "Collections", package: "swift-collections"),
+-      ],
+-      plugins: ["LoggerPlugin"]
+-    ),
+-    .testTarget(
+-      name: "SumoTalkTests",
+-      dependencies: [
+-        "BraveTalk", "Shared", "TestHelpers", "SumoCore",
+-        .product(name: "Collections", package: "swift-collections"),
+-      ]
+-    ),
+-    .target(
+-      name: "Origin",
+-      dependencies: [
+-        "DesignSystem",
+-        "Strings",
+-        "SumoCore",
+-        "SumoStore",
+-        .product(name: "SwiftUIIntrospect", package: "SwiftUI-Introspect"),
+-      ]
+-    ),
+   ],
+   swiftLanguageModes: [.v5],
+   cxxLanguageStandard: .cxx17

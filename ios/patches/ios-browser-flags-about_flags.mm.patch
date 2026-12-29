@@ -1,0 +1,346 @@
+diff --git a/ios/browser/flags/about_flags.mm b/ios/browser/flags/about_flags.mm
+index 0ff8b3c87ed885e26fdc24ba0d73bedec94b4c78..cf213f60cb5caee09bd0750eee6cf666049d135c 100644
+--- a/ios/browser/flags/about_flags.mm
++++ b/ios/browser/flags/about_flags.mm
+@@ -5,28 +5,13 @@
+ 
+ // This file is included into //ios/chrome/browser/flags/about_flags.mm
+ 
+-#include "brave/components/ai_chat/core/common/features.h"
+-#include "brave/components/brave_ads/buildflags/buildflags.h"
+-#include "brave/components/brave_component_updater/browser/features.h"
+-#include "brave/components/brave_origin/features.h"
+-#include "brave/components/brave_recap/common/features.h"
+-#include "brave/components/brave_rewards/core/features.h"
+ #include "brave/components/brave_shields/core/common/features.h"
+ #include "brave/components/brave_sync/features.h"
+-#include "brave/components/brave_user_agent/common/features.h"
+-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+ #include "brave/components/de_amp/common/features.h"
+ #include "brave/components/debounce/core/common/features.h"
+-#include "brave/components/playlist/core/common/features.h"
+-#include "brave/components/skus/common/features.h"
+-#include "brave/ios/browser/api/translate/features.h"
+ #include "brave/ios/browser/most_visited_sites/features.h"
+-#include "brave/ios/browser/playlist/features.h"
+ #include "brave/ios/browser/saved_tab_groups/features.h"
+ #include "brave/ios/browser/search_engines/features.h"
+-#include "brave/ios/browser/toolbar/features.h"
+-#include "brave/ios/browser/ui/quick_search/features.h"
+-#include "brave/ios/browser/ui/quick_view/features.h"
+ #include "brave/ios/browser/ui/web_view/features.h"
+ #include "build/build_config.h"
+ #include "components/webui/flags/feature_entry.h"
+@@ -34,102 +19,8 @@
+ #include "components/webui/flags/flags_state.h"
+ #include "net/base/features.h"
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_ADS)
+-#include "brave/components/brave_ads/core/public/ads_internals/ads_internals_verbose_mode_feature.h"
+-#endif
+-
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-#include "brave/components/brave_wallet/common/features.h"
+-#include "brave/ios/browser/brave_wallet/features.h"
+-#endif
+-
+ #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-const flags_ui::FeatureEntry::FeatureParam
+-    kZCashShieldedTransactionsDisabled[] = {
+-        {"zcash_shielded_transactions_enabled", "false"}};
+-const flags_ui::FeatureEntry::FeatureParam kZCashShieldedTransactionsEnabled[] =
+-    {{"zcash_shielded_transactions_enabled", "true"}};
+-const flags_ui::FeatureEntry::FeatureParam kZCashIronwoodEnabled[] = {
+-    {"zcash_ironwood_enabled", "true"},
+-    {"zcash_shielded_transactions_enabled", "true"}};
+-const flags_ui::FeatureEntry::FeatureVariation kZCashFeatureVariations[] = {
+-    {"- Shielded support disabled", kZCashShieldedTransactionsDisabled,
+-     nullptr},
+-    {"- Shielded support enabled (WebUI Only)",
+-     kZCashShieldedTransactionsEnabled, nullptr},
+-    {"- Ironwood support enabled", kZCashIronwoodEnabled, nullptr}};
+-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
+-
+-const flags_ui::FeatureEntry::FeatureParam kSumoIOSUserAgentVersion[] = {
+-    {"default_user_agent", "1"}};
+-const flags_ui::FeatureEntry::FeatureParam kSumoIOSUserAgentSuffix[] = {
+-    {"default_user_agent", "2"}};
+-const flags_ui::FeatureEntry::FeatureParam kSumoIOSUserAgentSuffixComment[] = {
+-    {"default_user_agent", "3"}};
+-const flags_ui::FeatureEntry::FeatureVariation
+-    kSumoIOSUserAgentFeatureVariations[] = {
+-        {"- Version", kSumoIOSUserAgentVersion, nullptr},
+-        {"- Suffix", kSumoIOSUserAgentSuffix, nullptr},
+-        {"- Suffix Comment", kSumoIOSUserAgentSuffixComment, nullptr}};
+-
+-#define SUMO_SKU_SDK_FEATURE_ENTRIES                   \
+-  EXPAND_FEATURE_ENTRIES({                              \
+-      "skus-sdk",                                       \
+-      "Enable experimental SKU SDK",                    \
+-      "Experimental SKU SDK support",                   \
+-      flags_ui::kOsIos,                                 \
+-      FEATURE_VALUE_TYPE(skus::features::kSkusFeature), \
+-  })
+-
+-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+-#define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES                                   \
+-  EXPAND_FEATURE_ENTRIES(                                                     \
+-      {                                                                       \
+-          "brave-wallet-zcash",                                               \
+-          "Enable BraveWallet ZCash support by option",                       \
+-          "Zcash support for Sumo Wallet",                                   \
+-          flags_ui::kOsIos,                                                   \
+-          FEATURE_WITH_PARAMS_VALUE_TYPE(                                     \
+-              brave_wallet::features::kBraveWalletZCashFeature,               \
+-              kZCashFeatureVariations, "BraveWalletZCash"),                   \
+-      },                                                                      \
+-      {                                                                       \
+-          "brave-wallet-bitcoin",                                             \
+-          "Enable Sumo Wallet Bitcoin support",                              \
+-          "Bitcoin support for native Sumo Wallet",                          \
+-          flags_ui::kOsIos,                                                   \
+-          FEATURE_VALUE_TYPE(                                                 \
+-              brave_wallet::features::kBraveWalletBitcoinFeature),            \
+-      },                                                                      \
+-      {                                                                       \
+-          "brave-wallet-enable-ankr-balances",                                \
+-          "Enable Ankr balances",                                             \
+-          "Enable usage of Ankr Advanced API for fetching balances in Sumo " \
+-          "Wallet",                                                           \
+-          flags_ui::kOsIos,                                                   \
+-          FEATURE_VALUE_TYPE(                                                 \
+-              brave_wallet::features::kBraveWalletAnkrBalancesFeature),       \
+-      },                                                                      \
+-      {                                                                       \
+-          "brave-wallet-enable-transaction-simulations",                      \
+-          "Enable transaction simulations",                                   \
+-          "Enable usage of Blowfish API for running transaction simulations " \
+-          "in Sumo Wallet",                                                  \
+-          flags_ui::kOsIos,                                                   \
+-          FEATURE_VALUE_TYPE(brave_wallet::features::                         \
+-                                 kBraveWalletTransactionSimulationsFeature),  \
+-      },                                                                      \
+-      {                                                                       \
+-          "brave-wallet-enable-cardano",                                      \
+-          "Enable Sumo Wallet(WebUI) Cardano support",                       \
+-          "Cardano support for Sumo Wallet(WebUI)",                          \
+-          flags_ui::kOsIos,                                                   \
+-          FEATURE_VALUE_TYPE(                                                 \
+-              brave_wallet::features::kBraveWalletCardanoFeature),            \
+-      })
+-
+ #define SUMO_SHIELDS_FEATURE_ENTRIES                                          \
+   EXPAND_FEATURE_ENTRIES(                                                      \
+       {                                                                        \
+@@ -222,82 +113,6 @@ const flags_ui::FeatureEntry::FeatureVariation
+               brave_shields::features::kTransitionToUpstreamHttpsUpgrades),    \
+       })
+ 
+-#define BRAVE_AI_CHAT_FEATURE_ENTRIES                                       \
+-  EXPAND_FEATURE_ENTRIES(                                                   \
+-      {                                                                     \
+-          "brave-ai-chat",                                                  \
+-          "Sumo AI Chat",                                                  \
+-          "Summarize articles and engage in conversation with AI",          \
+-          flags_ui::kOsIos,                                                 \
+-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChat),                   \
+-      },                                                                    \
+-      {                                                                     \
+-          "brave-ai-chat-history",                                          \
+-          "Sumo AI Chat History",                                          \
+-          "Enables AI Chat History persistence and management",             \
+-          flags_ui::kOsIos,                                                 \
+-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatHistory),            \
+-      },                                                                    \
+-      {                                                                     \
+-          "brave-ai-chat-allow-private-ips",                                \
+-          "Private IP Addresses for Custom Model Endpoints",                \
+-          "Permits the use of private IP addresses as model endpoint URLs", \
+-          flags_ui::kOsIos,                                                 \
+-          FEATURE_VALUE_TYPE(ai_chat::features::kAllowPrivateIPs),          \
+-      },                                                                    \
+-      {                                                                     \
+-          "brave-ai-chat-rich-search-widgets",                              \
+-          "Sumo AI Chat Rich Search Widgets",                              \
+-          "Enables AI Chat Rich Search Widgets",                            \
+-          flags_ui::kOsIos,                                                 \
+-          FEATURE_VALUE_TYPE(ai_chat::features::kRichSearchWidgets),        \
+-      },                                                                    \
+-      {                                                                     \
+-          "brave-ai-chat-user-choice-tool",                                 \
+-          "Sumo AI Chat User Choice Tool",                                 \
+-          "AI can offer a multiple choice question to the user during a "   \
+-          "conversation.",                                                  \
+-          flags_ui::kOsIos,                                                 \
+-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatUserChoiceTool),     \
+-      })
+-
+-#define SUMO_WALLET_FEATURE_ENTRIES                                      \
+-  EXPAND_FEATURE_ENTRIES(                                                 \
+-      {                                                                   \
+-          "brave-wallet-cardano-dapp-support-ios",                        \
+-          "Enable Cardano dApp Support for Sumo Wallet(WebUI) iOS",      \
+-          "Enables Cardano dApp Support for Sumo Wallet(WebUI)",         \
+-          flags_ui::kOsIos,                                               \
+-          FEATURE_VALUE_TYPE(                                             \
+-              brave_wallet::features::kSumoWalletCardanoDAppSupportIOS), \
+-      })
+-#else
+-#define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES
+-#define SUMO_WALLET_FEATURE_ENTRIES
+-#endif
+-
+-#if BUILDFLAG(ENABLE_BRAVE_ADS)
+-#define ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES                      \
+-  EXPAND_FEATURE_ENTRIES({                                              \
+-      "ads-internals-verbose-mode",                                     \
+-      "Enable sumo://ads-internals verbose mode",                      \
+-      "Shows extra debugging tabs and tools on sumo://ads-internals.", \
+-      flags_ui::kOsIos,                                                 \
+-      FEATURE_VALUE_TYPE(brave_ads::kAdsInternalsVerboseModeFeature),   \
+-  })
+-#else
+-#define ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES
+-#endif
+-
+-#define SUMO_PLAYLIST_FEATURE_ENTRIES                   \
+-  EXPAND_FEATURE_ENTRIES({                               \
+-      "brave-playlist",                                  \
+-      "Enable Sumo Playlist",                           \
+-      "Enables the Sumo Playlist feature.",             \
+-      flags_ui::kOsIos,                                  \
+-      FEATURE_VALUE_TYPE(playlist::features::kPlaylist), \
+-  })
+-
+ #define TOPSITES_FEATURE_ENTRIES                                \
+   EXPAND_FEATURE_ENTRIES({                                      \
+       "topsites",                                               \
+@@ -311,15 +126,6 @@ const flags_ui::FeatureEntry::FeatureVariation
+ 
+ #define BRAVE_ABOUT_FLAGS_FEATURE_ENTRIES                                      \
+   EXPAND_FEATURE_ENTRIES(                                                      \
+-      {                                                                        \
+-          "use-dev-updater-url",                                               \
+-          "Use dev updater url",                                               \
+-          "Use the dev url for the component updater. This is "                \
+-          "for internal "                                                      \
+-          "testing only.",                                                     \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave_component_updater::kUseDevUpdaterUrl),      \
+-      },                                                                       \
+       {                                                                        \
+           "brave-sync-default-passwords",                                      \
+           "Enable password syncing by default",                                \
+@@ -335,38 +141,6 @@ const flags_ui::FeatureEntry::FeatureVariation
+           flags_ui::kOsIos,                                                    \
+           FEATURE_VALUE_TYPE(brave::features::kUseChromiumWebViewsAutofill),   \
+       },                                                                       \
+-      {                                                                        \
+-          "brave-translate-enabled",                                           \
+-          "Use Sumo Translate",                                               \
+-          "Enables page translation",                                          \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave::features::kSumoTranslateEnabled),         \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-translate-apple-enabled",                                     \
+-          "Use Apple Offline Translate",                                       \
+-          "Enables page translation using Apple APIs",                         \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave::features::kSumoAppleTranslateEnabled),    \
+-      },                                                                       \
+-      {                                                                        \
+-          "use-brave-user-agent",                                              \
+-          "Use Sumo user agent",                                              \
+-          "Includes Sumo version information in the user agent",              \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_WITH_PARAMS_VALUE_TYPE(                                      \
+-              brave_user_agent::features::kUseBraveUserAgent,                  \
+-              kSumoIOSUserAgentFeatureVariations, "SumoIOSUserAgent"),       \
+-      },                                                                       \
+-      {                                                                        \
+-          "should-cancel-requests-for-user-agent-change",                      \
+-          "Cancel requests for user agent change",                             \
+-          "Enables cancelling requests when we need to change the user agent " \
+-          "for the new destination",                                           \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave_user_agent::features::                      \
+-                                 kShouldCancelRequestsForUserAgentChange),     \
+-      },                                                                       \
+       {                                                                        \
+           "brave-use-profile-web-views-configuration",                         \
+           "Use a single web view configuraton per profile",                    \
+@@ -392,35 +166,6 @@ const flags_ui::FeatureEntry::FeatureVariation
+           flags_ui::kOsIos,                                                    \
+           FEATURE_VALUE_TYPE(de_amp::features::kBraveDeAMP),                   \
+       },                                                                       \
+-      {                                                                        \
+-          "brave-rewards-verbose-logging",                                     \
+-          "Enable Sumo Rewards verbose logging",                              \
+-          "Enables detailed logging of Sumo Rewards system "                  \
+-          "events to a log "                                                   \
+-          "file stored on your device. Please note that this log "             \
+-          "file could "                                                        \
+-          "include information such as browsing history and "                  \
+-          "credentials such "                                                  \
+-          "as passwords and access tokens depending on your "                  \
+-          "activity. Please "                                                  \
+-          "do not share it unless asked to by Sumo staff.",                   \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave_rewards::features::kVerboseLoggingFeature), \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-quick-view",                                                  \
+-          "Enable QuickView",                                                  \
+-          "Enable QuickView feature",                                          \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave::features::kQuickViewEnabled),              \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-browser-toolbar-refactor",                                    \
+-          "Enable browser toolbar refactor",                                   \
+-          "Enables the refactored browser toolbar hierarchy",                  \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave::features::kBrowserToolbarRefactorEnabled), \
+-      },                                                                       \
+       {                                                                        \
+           "brave-use-chromium-search-engines",                                 \
+           "Use Chromium search engines",                                       \
+@@ -434,35 +179,7 @@ const flags_ui::FeatureEntry::FeatureVariation
+           "Enables organizing tabs into groups in the tab tray",               \
+           flags_ui::kOsIos,                                                    \
+           FEATURE_VALUE_TYPE(brave::features::kTabGroupsEnabled),              \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-search-engines-verticals-in-quick-search",                    \
+-          "Enable 5 Brave Search Verticals in Quick Search",                   \
+-          "Enable 5 Brave Search Verticals in Quick Search",                   \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave::features::kSumoSearchVerticalsEnabled),   \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-origin",                                                      \
+-          "Enable Sumo Origin",                                               \
+-          "Enables Sumo Origin features and settings.",                       \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave_origin::features::kBraveOrigin),            \
+-      },                                                                       \
+-      {                                                                        \
+-          "brave-recap",                                                       \
+-          "Sumo Recap",                                                       \
+-          "Enables sumo://recap, a shareable summary of what Shields has "    \
+-          "blocked over the lifetime of the profile",                          \
+-          flags_ui::kOsIos,                                                    \
+-          FEATURE_VALUE_TYPE(brave_recap::features::kBraveRecap),              \
+       })                                                                       \
+   SUMO_SHIELDS_FEATURE_ENTRIES                                                \
+-  ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES                                   \
+-  BRAVE_NATIVE_WALLET_FEATURE_ENTRIES                                          \
+-  SUMO_SKU_SDK_FEATURE_ENTRIES                                                \
+-  BRAVE_AI_CHAT_FEATURE_ENTRIES                                                \
+-  SUMO_WALLET_FEATURE_ENTRIES                                                 \
+-  SUMO_PLAYLIST_FEATURE_ENTRIES                                               \
+   TOPSITES_FEATURE_ENTRIES                                                     \
+   LAST_BRAVE_FEATURE_ENTRIES_ITEM  // Keep it as the last item.

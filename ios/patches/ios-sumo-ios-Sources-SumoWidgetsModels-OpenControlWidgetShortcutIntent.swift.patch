@@ -1,0 +1,27 @@
+diff --git a/ios/sumo-ios/Sources/SumoWidgetsModels/OpenControlWidgetShortcutIntent.swift b/ios/sumo-ios/Sources/SumoWidgetsModels/OpenControlWidgetShortcutIntent.swift
+index 674854f627be16195e294b6d21d5ee1518f5520e..bb123ff1b4f780537dd34990b2ff9b87f712bcf8 100644
+--- a/ios/sumo-ios/Sources/SumoWidgetsModels/OpenControlWidgetShortcutIntent.swift
++++ b/ios/sumo-ios/Sources/SumoWidgetsModels/OpenControlWidgetShortcutIntent.swift
+@@ -22,22 +22,3 @@ public struct OpenControlWidgetShortcutIntent: UISceneAppIntent {
+   }
+ }
+ 
+-/// Static Search control. Control Center restores an intent with `init()`, so the intent type is the shortcut.
+-@available(iOS 26.0, *)
+-public struct OpenSumoSearchControlIntent: UISceneAppIntent {
+-  public static let title: LocalizedStringResource = "Brave Search"
+-  public static let openAppWhenRun: Bool = true
+-  public static let isDiscoverable: Bool = false
+-
+-  public init() {}
+-}
+-
+-/// Static Ask Sumo control. Separate from Search so a restored empty intent cannot open Search.
+-@available(iOS 26.0, *)
+-public struct OpenAskSumoControlIntent: UISceneAppIntent {
+-  public static let title: LocalizedStringResource = "Ask Sumo"
+-  public static let openAppWhenRun: Bool = true
+-  public static let isDiscoverable: Bool = false
+-
+-  public init() {}
+-}

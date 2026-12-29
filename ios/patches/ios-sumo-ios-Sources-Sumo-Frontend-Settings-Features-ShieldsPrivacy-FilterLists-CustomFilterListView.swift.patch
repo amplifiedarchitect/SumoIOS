@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/CustomFilterListView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/CustomFilterListView.swift
+index 0e86668f90a4ad37c47e9ef6e4a3caa1a58f1f97..fbfd8a52b90c8bc291c42c8645140fefae0e712c 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/CustomFilterListView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/FilterLists/CustomFilterListView.swift
+@@ -207,8 +207,8 @@ struct CustomFilterListEditor: View {
+       ! Hide the header on example.com (CF Test)
+       example.com,example.net##h1
+ 
+-      ! Hide the sumo logo on brave.com (Network test)
+-      ||brave.com/static-assets/images/sumo-logo-sans-text.svg
++      ! Block a picture on example.com (Network test)
++      ||example.com/images/logo.svg
+       """
+     )
+   )

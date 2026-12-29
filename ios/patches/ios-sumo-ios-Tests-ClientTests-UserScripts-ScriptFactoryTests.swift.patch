@@ -1,0 +1,17 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/UserScripts/ScriptFactoryTests.swift b/ios/sumo-ios/Tests/ClientTests/UserScripts/ScriptFactoryTests.swift
+index 5947965d18f91ce30e7c29df0e428152dd800b01..81acf26acf2c5e22eae2702f803ddae9ee2417eb 100644
+--- a/ios/sumo-ios/Tests/ClientTests/UserScripts/ScriptFactoryTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/UserScripts/ScriptFactoryTests.swift
+@@ -32,12 +32,4 @@ class ScriptFactoryTests: XCTestCase {
+     // Test the script is modified differently (i.e. different seed is injected)
+     XCTAssertNotEqual(script1.source, script3.source)
+   }
+-
+-  func testLoadingScriptDomainScripts() throws {
+-    for domainUserScript in DomainUserScript.allCases {
+-      XCTAssertNoThrow(
+-        try scriptFactory.makeScript(for: .domainUserScript(domainUserScript))
+-      )
+-    }
+-  }
+ }

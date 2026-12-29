@@ -1,0 +1,24 @@
+diff --git a/ios/sumo-ios/Sources/SumoShields/ShieldsPanelView.swift b/ios/sumo-ios/Sources/SumoShields/ShieldsPanelView.swift
+index 1616dc9c8420b8fd83da0977bd56e2e92f3d5357..3a744c6c304dc3e3ba30fd37582977e6eb4c4525 100644
+--- a/ios/sumo-ios/Sources/SumoShields/ShieldsPanelView.swift
++++ b/ios/sumo-ios/Sources/SumoShields/ShieldsPanelView.swift
+@@ -182,16 +182,9 @@ public struct ShieldsPanelView: View {
+   }
+ 
+   @ViewBuilder private var footerView: some View {
+-    Text(
+-      LocalizedStringKey(
+-        String.localizedStringWithFormat(
+-          Strings.Shields.siteSeemsBroken,
+-          URL.Sumo.privacyFeatures.absoluteString
+-        )
+-      )
+-    )
+-    .foregroundStyle(Color.secondary)
+-    .font(.caption)
++    Text(Strings.Shields.siteSeemsBroken)
++      .foregroundStyle(Color.secondary)
++      .font(.caption)
+   }
+ 
+   @ViewBuilder private var advancedShieldsSection: some View {

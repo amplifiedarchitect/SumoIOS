@@ -1,0 +1,102 @@
+diff --git a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuModel.swift b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuModel.swift
+index 99568e4e1033b04499f2a5f380a077c6e99b44ca..af9c4827090eabe5fd9d6e473d68ba178446151f 100644
+--- a/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuModel.swift
++++ b/ios/sumo-ios/Sources/BrowserMenu/BrowserMenuModel.swift
+@@ -5,8 +5,6 @@
+ 
+ import Combine
+ import Foundation
+-import GuardianConnect
+-import NetworkExtension
+ import Preferences
+ import SwiftUI
+ 
+@@ -16,24 +14,18 @@ import SwiftUI
+   @Published var visibleActions: [Action] = []
+   /// The list of hidden actions shown only when the user expands the "More Actions"
+   @Published var hiddenActions: [Action] = []
+-  /// The connected VPN region
+-  @Published private(set) var vpnStatus: VPNStatus = .disconnected
+ 
+   private var actions: [Action]
+   private var actionVisibility: Preferences.Option<[String: Bool]>
+   private var actionRanks: Preferences.Option<[String: Double]>
+-  private var cancellables: Set<AnyCancellable> = []
+ 
+   init(
+     actions: [Action],
+-    vpnStatus: VPNStatus = .disconnected,
+-    vpnStatusPublisher: AnyPublisher<VPNStatus, Never>? = nil,
+     actionVisibility: Preferences.Option<[String: Bool]> = Preferences.BrowserMenu
+       .actionVisibility,
+     actionRanks: Preferences.Option<[String: Double]> = Preferences.BrowserMenu.actionRanks
+   ) {
+     self.actions = actions
+-    self.vpnStatus = vpnStatus
+     self.actionVisibility = actionVisibility
+     self.actionRanks = actionRanks
+ 
+@@ -43,17 +35,6 @@ import SwiftUI
+     assert(duplicates.isEmpty, "Multiple action IDs have the same default rank: \(duplicates)")
+     #endif
+ 
+-    vpnStatusPublisher?
+-      .receive(on: RunLoop.main)
+-      .sink(receiveValue: { [weak self] status in
+-        MainActor.assumeIsolated {
+-          withAnimation {
+-            self?.vpnStatus = status
+-          }
+-        }
+-      })
+-      .store(in: &cancellables)
+-
+     reloadActions()
+   }
+ 
+@@ -139,33 +120,10 @@ import SwiftUI
+ 
+ extension BrowserMenuModel {
+   static var mock: BrowserMenuModel {
+-    let mockStatus: VPNStatus = .connected(
+-      activeRegion: .init(
+-        countryCode: "CA",
+-        displayName: "Canada",
+-        smartProxySupported: false
+-      ),
+-      isSmartProxyRoutingEnabled: false
+-    )
+-    let vpnStatusPublisher = CurrentValueSubject<VPNStatus, Never>(mockStatus)
+     let model = BrowserMenuModel(
+       actions: [
+-        .init(
+-          id: .vpn,
+-          title: "VPN On",
+-          traits: .init(badgeColor: UIColor(sumoSystemName: .primary50)),
+-          state: true
+-        ) { action in
+-          var actionCopy = action
+-          actionCopy.state?.toggle()
+-          actionCopy.title = "VPN \(actionCopy.state! ? "On" : "Off")"
+-          vpnStatusPublisher.send(actionCopy.state! ? mockStatus : .disconnected)
+-          return .updateAction(actionCopy)
+-        },
+         .init(id: .addBookmark, attributes: .disabled),
+         .init(id: .history),
+-        .init(id: .sumoLeo),
+-        .init(id: .playlist),
+         .init(id: .addFavourites),
+         .init(
+           id: .toggleNightMode,
+@@ -177,11 +135,9 @@ extension BrowserMenuModel {
+           return .updateAction(actionCopy)
+         },
+         .init(id: .bookmarks, attributes: .disabled),
+-        .init(id: .sumoNews),
+         .init(id: .createPDF),
+         .init(id: .pageZoom),
+       ],
+-      vpnStatusPublisher: vpnStatusPublisher.eraseToAnyPublisher(),
+       actionVisibility: {
+         let pref = Preferences.Option<[String: Bool]>(
+           key: "browser-menu-mock-action-visibility",

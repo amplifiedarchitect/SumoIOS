@@ -1,0 +1,38 @@
+diff --git a/ios/sumo-ios/App/iOS/PrivacyInfo.xcprivacy b/ios/sumo-ios/App/iOS/PrivacyInfo.xcprivacy
+index 9e442548e3c2852846fee925f1d33d6f9ce85e07..e4adfeaf9099f3c41fe5f22b6eff6e8f0b6e8536 100644
+--- a/ios/sumo-ios/App/iOS/PrivacyInfo.xcprivacy
++++ b/ios/sumo-ios/App/iOS/PrivacyInfo.xcprivacy
+@@ -3,32 +3,7 @@
+ <plist version="1.0">
+ <dict>
+ 	<key>NSPrivacyCollectedDataTypes</key>
+-	<array>
+-		<dict>
+-			<key>NSPrivacyCollectedDataType</key>
+-			<string>NSPrivacyCollectedDataTypeOtherUsageData</string>
+-			<key>NSPrivacyCollectedDataTypeLinked</key>
+-			<false/>
+-			<key>NSPrivacyCollectedDataTypeTracking</key>
+-			<false/>
+-			<key>NSPrivacyCollectedDataTypePurposes</key>
+-			<array>
+-				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+-			</array>
+-		</dict>
+-		<dict>
+-			<key>NSPrivacyCollectedDataType</key>
+-			<string>NSPrivacyCollectedDataTypeUserID</string>
+-			<key>NSPrivacyCollectedDataTypeLinked</key>
+-			<false/>
+-			<key>NSPrivacyCollectedDataTypeTracking</key>
+-			<false/>
+-			<key>NSPrivacyCollectedDataTypePurposes</key>
+-			<array>
+-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+-			</array>
+-		</dict>
+-	</array>
++	<array/>
+ 	<key>NSPrivacyTrackingDomains</key>
+ 	<array/>
+ 	<key>NSPrivacyTracking</key>

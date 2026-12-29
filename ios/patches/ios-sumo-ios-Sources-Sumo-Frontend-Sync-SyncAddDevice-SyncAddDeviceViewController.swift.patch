@@ -1,0 +1,12 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncAddDevice/SyncAddDeviceViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncAddDevice/SyncAddDeviceViewController.swift
+index 413c9831d94da7c1757aaf13f27d6bae34a895a3..49c0b021ba164ddee4bda80f659522a88198254b 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncAddDevice/SyncAddDeviceViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncAddDevice/SyncAddDeviceViewController.swift
+@@ -5,7 +5,6 @@
+ import SumoCore
+ import SumoShared
+ import SumoUI
+-import BraveWallet
+ import Data
+ import Shared
+ import UIKit

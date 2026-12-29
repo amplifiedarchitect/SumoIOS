@@ -1,0 +1,411 @@
+diff --git a/ios/browser/api/web_view/sumo_web_view.mm b/ios/browser/api/web_view/sumo_web_view.mm
+index 670384eb1d6632db7c85f67dff55d6b8f7c2437b..8b9b386c291eae97daae9e791b5e553ebd721646 100644
+--- a/ios/browser/api/web_view/sumo_web_view.mm
++++ b/ios/browser/api/web_view/sumo_web_view.mm
+@@ -13,25 +13,10 @@
+ #include "base/functional/bind.h"
+ #include "base/notreached.h"
+ #include "base/strings/sys_string_conversions.h"
+-#include "brave/components/ai_chat/ios/browser/ai_chat_associated_content_page_fetcher.h"
+-#include "brave/components/ai_chat/ios/browser/ai_chat_tab_helper.h"
+-#include "brave/components/brave_talk/buildflags/buildflags.h"
+-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
+-#include "brave/components/serp_metrics/serp_metrics_feature.h"
+-#include "brave/ios/browser/ai_chat/ai_chat_ui_handler_bridge_holder.h"
+-#include "brave/ios/browser/ai_chat/tab_data_web_state_observer.h"
+-#include "brave/ios/browser/ai_chat/tab_tracker_service_factory.h"
+ #include "brave/ios/browser/api/web_view/autofill/sumo_autofill_controller.h"
+ #include "brave/ios/browser/api/web_view/autofill/sumo_web_view_autofill_client.h"
+ #include "brave/ios/browser/api/web_view/sumo_web_frame_internal.h"
+ #include "brave/ios/browser/api/web_view/passwords/sumo_web_view_password_manager_client.h"
+-#include "brave/ios/browser/brave_account/brave_account_dialog_mode_holder.h"
+-#include "brave/ios/browser/brave_account/sumo_account_screen_opener_bridge.h"
+-#include "brave/ios/browser/brave_account/sumo_account_screen_opener_bridge_holder.h"
+-#include "brave/ios/browser/brave_ads/ads_tab_helper.h"
+-#include "brave/ios/browser/brave_search/sumo_search_ad_results_javascript_feature.h"
+-#include "brave/ios/browser/brave_search/sumo_search_make_default_tab_helper.h"
+-#include "brave/ios/browser/brave_search/sumo_search_make_default_tab_helper_bridge.h"
+ #include "brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_tab_helper.h"
+ #include "brave/ios/browser/brave_shields/element_picker/element_picker_javascript_feature.h"
+ #include "brave/ios/browser/brave_shields/element_picker/element_picker_tab_helper.h"
+@@ -39,19 +24,13 @@
+ #include "brave/ios/browser/brave_shields/protection_stats_tab_helper_bridge.h"
+ #include "brave/ios/browser/brave_shields/request_blocking/request_blocking_tab_helper.h"
+ #include "brave/ios/browser/brave_shields/scriptlets/scriptlets_tab_helper.h"
+-#include "brave/ios/browser/brave_talk/sumo_talk_tab_helper_bridge.h"
+-#include "brave/ios/browser/brave_wallet/cardano_provider_tab_helper.h"
+-#include "brave/ios/browser/brave_wallet/ethereum_provider_tab_helper.h"
+ #include "brave/ios/browser/favicon/sumo_ios_web_favicon_driver.h"
+-#include "brave/ios/browser/serp_metrics/serp_metrics_tab_helper.h"
+ #include "brave/ios/browser/ui/web_view/features.h"
+-#include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
+ #include "brave/ios/browser/web/force_paste/force_paste_javascript_feature.h"
+ #include "brave/ios/browser/web/logins/logins_tab_helper.h"
+ #include "brave/ios/browser/web/logins/logins_tab_helper_bridge.h"
+ #include "brave/ios/browser/web/page_metadata/page_metadata_javascript_feature.h"
+ #include "brave/ios/browser/web/reader_mode/reader_mode_javascript_feature.h"
+-#include "brave/ios/browser/web/text_content_distiller/text_content_distiller_javascript_feature.h"
+ #include "brave/ios/browser/youtube/youtube_network_change_observer.h"
+ #include "components/autofill/core/browser/logging/log_manager.h"
+ #include "components/autofill/core/browser/logging/log_router.h"
+@@ -82,7 +61,6 @@
+ #include "ios/chrome/browser/signin/model/identity_manager_factory.h"
+ #include "ios/chrome/browser/sync/model/sync_service_factory.h"
+ #include "ios/chrome/browser/tabs/model/tab_helper_util.h"
+-#include "ios/chrome/browser/translate/model/translate_ranker_factory.h"
+ #include "ios/chrome/browser/web/model/error_page_util.h"
+ #include "ios/chrome/browser/web/model/print/print_handler.h"
+ #include "ios/chrome/browser/web/model/print/print_tab_helper.h"
+@@ -108,17 +86,6 @@
+ #include "net/http/http_status_code.h"
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
+ 
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-#include "brave/ios/browser/brave_talk/sumo_talk_tab_helper.h"
+-#endif
+-
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-#include "brave/ios/browser/playlist/playlist_compatibility_flag_data.h"
+-#include "brave/ios/browser/playlist/playlist_javascript_feature.h"
+-#include "brave/ios/browser/playlist/playlist_tab_helper.h"
+-#include "brave/ios/browser/playlist/playlist_tab_helper_bridge.h"
+-#endif
+-
+ @interface SumoNavigationAction ()
+ - (instancetype)initWithRequest:(NSURLRequest*)request
+                     requestInfo:
+@@ -288,23 +255,7 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+ 
+ @interface SumoWebView () <FaviconDriverObserverBridge,
+                             CRWWebFramesManagerObserver>
+-@property(nonatomic, weak)
+-    id<AIChatUIHandlerBridge, AIChatAssociatedContentPageFetcher>
+-        aiChatUIHandler;
+-@property(nonatomic) BraveAccountDialogMode sumoAccountDialogMode;
+-@property(nonatomic, weak) id<SumoAccountScreenOpenerBridge>
+-    sumoAccountScreenOpener;
+-@property(nonatomic, weak) id<WalletPageHandlerBridge> walletPageHandler;
+ @property(nonatomic, weak) id<LoginsTabHelperBridge> loginsHelper;
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-@property(nonatomic, weak) id<SumoTalkTabHelperBridge> sumoTalkHelper;
+-#endif
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-@property(nonatomic, weak) id<PlaylistTabHelperBridge> playlistHelper;
+-@property(nonatomic) BOOL isPlaylistCompatibilityModeEnabled;
+-#endif
+-@property(nonatomic, weak) id<BraveSearchMakeDefaultTabHelperBridge>
+-    braveSearchHelper;
+ @property(nonatomic, weak) id<ProtectionStatsTabHelperBridge>
+     protectionStatsHelper;
+ @property(nonatomic, weak) id<PrintHandler> printHandler;
+@@ -316,8 +267,6 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+     elementPickerTabHelperBridge;
+ @property(nonatomic, weak) id<ScriptletsTabHelperBridge>
+     scriptletsTabHelperBridge;
+-@property(nonatomic, weak) id<BraveWalletProviderDelegate>
+-    walletProviderDelegate;
+ @end
+ 
+ @implementation SumoWebView {
+@@ -413,77 +362,12 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+   [super attachSecurityInterstitialHelpersToWebStateIfNecessary];
+   AttachTabHelpers(self.webState);
+ 
+-  ai_chat::UIHandlerBridgeHolder::CreateForWebState(self.webState);
+-  ai_chat::UIHandlerBridgeHolder::FromWebState(self.webState)
+-      ->SetBridge(self.aiChatUIHandler);
+-  ai_chat::AIChatTabHelper::CreateForWebState(self.webState);
+-  ai_chat::AIChatTabHelper::FromWebState(self.webState)
+-      ->SetPageFetcher(self.aiChatUIHandler);
+-
+-  brave_account::BraveAccountDialogModeHolder::CreateForWebState(self.webState);
+-  brave_account::BraveAccountDialogModeHolder::FromWebState(self.webState)
+-      ->SetDialogMode(static_cast<brave_account::mojom::DialogMode>(
+-          self.sumoAccountDialogMode));
+-
+-  brave_account::SumoAccountScreenOpenerBridgeHolder::CreateForWebState(
+-      self.webState);
+-  brave_account::SumoAccountScreenOpenerBridgeHolder::FromWebState(
+-      self.webState)
+-      ->SetBridge(self.sumoAccountScreenOpener);
+-
+-  brave_wallet::PageHandlerBridgeHolder::CreateForWebState(self.webState);
+-  brave_wallet::PageHandlerBridgeHolder::FromWebState(self.webState)
+-      ->SetBridge(self.walletPageHandler);
+-
+   ProfileIOS* profile =
+       ProfileIOS::FromBrowserState(self.webState->GetBrowserState());
+-  ai_chat::TabTrackerService* tab_tracker_service =
+-      ai_chat::TabTrackerServiceFactory::GetForProfile(profile);
+-  if (tab_tracker_service) {
+-    ai_chat::TabDataWebStateObserver::CreateForWebState(self.webState,
+-                                                        *tab_tracker_service);
+-  }
+-
+-  brave_ads::AdsTabHelper::MaybeCreateForWebState(self.webState);
+-  if (base::FeatureList::IsEnabled(serp_metrics::kSerpMetricsFeature)) {
+-    serp_metrics::SerpMetricsTabHelper::MaybeCreateForWebState(self.webState);
+-  }
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-  SumoTalkTabHelper::CreateForWebState(self.webState);
+-  SumoTalkTabHelper::FromWebState(self.webState)
+-      ->SetBridge(self.sumoTalkHelper);
+-#endif
+-
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-  playlist::PlaylistTabHelper::CreateForWebState(self.webState);
+-  playlist::PlaylistTabHelper::FromWebState(self.webState)
+-      ->SetBridge(self.playlistHelper);
+-  if (self.isPlaylistCompatibilityModeEnabled) {
+-    playlist::PlaylistCompatibilityFlagData::CreateForWebState(self.webState);
+-  }
+-#endif
+-
+-  BraveSearchMakeDefaultTabHelper::CreateForWebState(self.webState);
+-  BraveSearchMakeDefaultTabHelper::FromWebState(self.webState)
+-      ->SetBridge(self.braveSearchHelper);
+-
+   brave_shields::ProtectionStatsTabHelper::CreateForWebState(self.webState);
+   brave_shields::ProtectionStatsTabHelper::FromWebState(self.webState)
+       ->SetBridge(self.protectionStatsHelper);
+ 
+-  brave_wallet::EthereumProviderTabHelper::MaybeCreateForWebState(
+-      self.webState);
+-  if (auto* tabHelper = brave_wallet::EthereumProviderTabHelper::FromWebState(
+-          self.webState)) {
+-    tabHelper->SetBridge(self.walletProviderDelegate);
+-  }
+-
+-  brave_wallet::CardanoProviderTabHelper::MaybeCreateForWebState(self.webState);
+-  if (auto* tabHelper =
+-          brave_wallet::CardanoProviderTabHelper::FromWebState(self.webState)) {
+-    tabHelper->SetBridge(self.walletProviderDelegate);
+-  }
+-
+   LoginsTabHelper::MaybeCreateForWebState(self.webState, _loginsHelper);
+ 
+   if (base::FeatureList::IsEnabled(
+@@ -587,23 +471,6 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+          passwordController:passwordController];
+ }
+ 
+-- (CWVTranslationController*)newTranslationController {
+-  // Reimplements CWVWebView's `newTranslationController` method to  create a
+-  // CWVTranslationController using Chrome factories instead of `//ios/web_view`
+-  // specific factories.
+-  auto* profile =
+-      ProfileIOS::FromBrowserState(self.webState->GetBrowserState());
+-  auto translateClient = std::make_unique<ios_web_view::WebViewTranslateClient>(
+-      profile->GetPrefs(),
+-      translate::TranslateRankerFactory::GetForProfile(profile),
+-      LanguageModelManagerFactory::GetForProfile(profile)->GetPrimaryModel(),
+-      UrlLanguageHistogramFactory::GetForProfile(profile), self.webState,
+-      AcceptLanguagesServiceFactory::GetForProfile(profile));
+-  return [[CWVTranslationController alloc]
+-      initWithWebState:self.webState
+-       translateClient:std::move(translateClient)];
+-}
+-
+ #pragma mark - CRWWebStateDelegate
+ 
+ - (id<CRWResponderInputView>)webStateInputViewProvider:
+@@ -718,99 +585,6 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+ 
+ @end
+ 
+-@implementation SumoWebView (AdsNotifier)
+-
+-- (void)notifyTabDidStartPlayingMedia:(NSInteger)playerId {
+-  auto* adsTabHelper = brave_ads::AdsTabHelper::FromWebState(self.webState);
+-  if (!adsTabHelper) {
+-    return;
+-  }
+-  adsTabHelper->NotifyTabDidStartPlayingMedia(static_cast<int>(playerId));
+-}
+-
+-- (void)notifyTabDidStopPlayingMedia:(NSInteger)playerId {
+-  auto* adsTabHelper = brave_ads::AdsTabHelper::FromWebState(self.webState);
+-  if (!adsTabHelper) {
+-    return;
+-  }
+-  adsTabHelper->NotifyTabDidStopPlayingMedia(static_cast<int>(playerId));
+-}
+-
+-@end
+-
+-@implementation SumoWebView (AIChatDistiller)
+-
+-- (void)fetchMainArticle:(void (^)(NSString* text))completionHandler {
+-  TextContentDistillerJavaScriptFeature::GetInstance()->GetTextContent(
+-      self.webState, base::BindOnce(^(std::string text) {
+-        completionHandler(base::SysUTF8ToNSString(text));
+-      }));
+-}
+-
+-@end
+-
+-@implementation SumoWebView (AIChat)
+-
+-- (void)setAiChatUIHandler:
+-    (id<AIChatUIHandlerBridge, AIChatAssociatedContentPageFetcher>)bridge {
+-  _aiChatUIHandler = bridge;
+-
+-  ai_chat::UIHandlerBridgeHolder::CreateForWebState(self.webState);
+-  ai_chat::UIHandlerBridgeHolder::FromWebState(self.webState)
+-      ->SetBridge(bridge);
+-  ai_chat::AIChatTabHelper::CreateForWebState(self.webState);
+-  ai_chat::AIChatTabHelper::FromWebState(self.webState)
+-      ->SetPageFetcher(self.aiChatUIHandler);
+-}
+-
+-@end
+-
+-@implementation SumoWebView (SumoAccountWebUI)
+-
+-- (void)setSumoAccountDialogMode:(BraveAccountDialogMode)dialogMode {
+-  _sumoAccountDialogMode = dialogMode;
+-  brave_account::BraveAccountDialogModeHolder::CreateForWebState(self.webState);
+-  brave_account::BraveAccountDialogModeHolder::FromWebState(self.webState)
+-      ->SetDialogMode(
+-          static_cast<brave_account::mojom::DialogMode>(dialogMode));
+-}
+-
+-- (void)setSumoAccountScreenOpener:
+-    (id<SumoAccountScreenOpenerBridge>)sumoAccountScreenOpener {
+-  _sumoAccountScreenOpener = sumoAccountScreenOpener;
+-  brave_account::SumoAccountScreenOpenerBridgeHolder::CreateForWebState(
+-      self.webState);
+-  brave_account::SumoAccountScreenOpenerBridgeHolder::FromWebState(
+-      self.webState)
+-      ->SetBridge(sumoAccountScreenOpener);
+-}
+-
+-@end
+-
+-@implementation SumoWebView (Wallet)
+-
+-- (void)setWalletPageHandler:(id<WalletPageHandlerBridge>)bridge {
+-  _walletPageHandler = bridge;
+-  brave_wallet::PageHandlerBridgeHolder::CreateForWebState(self.webState);
+-  brave_wallet::PageHandlerBridgeHolder::FromWebState(self.webState)
+-      ->SetBridge(bridge);
+-}
+-
+-- (void)setWalletProviderDelegate:
+-    (id<BraveWalletProviderDelegate>)walletProviderDelegate {
+-  _walletProviderDelegate = walletProviderDelegate;
+-  if (auto* tabHelper = brave_wallet::EthereumProviderTabHelper::FromWebState(
+-          self.webState)) {
+-    tabHelper->SetBridge(_walletProviderDelegate);
+-  }
+-  if (auto* tabHelper =
+-          brave_wallet::CardanoProviderTabHelper::FromWebState(self.webState)) {
+-    tabHelper->SetBridge(_walletProviderDelegate);
+-  }
+-}
+-
+-@end
+-
+ @implementation SumoWebView (ForcePaste)
+ 
+ - (void)forcePasteContents:(NSString*)contents {
+@@ -891,79 +665,6 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+ 
+ @end
+ 
+-@implementation SumoWebView (BraveSearchAdResults)
+-
+-- (void)fetchSearchAdCreatives:
+-    (void (^)(NSString* _Nullable json))completionHandler {
+-  BraveSearchAdResultsJavaScriptFeature::GetInstance()->GetCreatives(
+-      self.webState, base::BindOnce(^(const base::Value* value) {
+-        if (value && value->is_string()) {
+-          completionHandler(base::SysUTF8ToNSString(value->GetString()));
+-          return;
+-        }
+-        completionHandler(nil);
+-      }));
+-}
+-
+-@end
+-
+-@implementation SumoWebView (BraveTalk)
+-
+-/// A bridge for handling Sumo Talk tab features
+-- (void)setSumoTalkHelper:(id<SumoTalkTabHelperBridge>)sumoTalkHelper {
+-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+-  _sumoTalkHelper = sumoTalkHelper;
+-  SumoTalkTabHelper* tab_helper =
+-      SumoTalkTabHelper::FromWebState(self.webState);
+-  if (tab_helper) {
+-    tab_helper->SetBridge(sumoTalkHelper);
+-  }
+-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
+-}
+-
+-@end
+-
+-@implementation SumoWebView (Playlist)
+-
+-- (void)setPlaylistHelper:(id<PlaylistTabHelperBridge>)playlistHelper {
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-  _playlistHelper = playlistHelper;
+-  playlist::PlaylistTabHelper* tab_helper =
+-      playlist::PlaylistTabHelper::FromWebState(self.webState);
+-  if (tab_helper) {
+-    tab_helper->SetBridge(playlistHelper);
+-  }
+-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
+-}
+-
+-- (void)playlistCurrentTimeForTag:(NSString*)tag
+-                       completion:(void (^)(double currentTime))completion {
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-  playlist::PlaylistJavaScriptFeature::GetInstance()
+-      ->GetCurrentTimeForVideoWithTag(self.webState,
+-                                      base::SysNSStringToUTF8(tag),
+-                                      base::BindOnce(^(double currentTime) {
+-                                        completion(currentTime);
+-                                      }));
+-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
+-}
+-
+-- (void)playlistLongPressedAtPoint:(CGPoint)point {
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-  playlist::PlaylistJavaScriptFeature::GetInstance()->LongPressedAtLocation(
+-      self.webState, point.x, point.y);
+-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
+-}
+-
+-- (void)enablePlaylistCompatibilityMode {
+-#if BUILDFLAG(ENABLE_PLAYLIST)
+-  _isPlaylistCompatibilityModeEnabled = YES;
+-  playlist::PlaylistCompatibilityFlagData::CreateForWebState(self.webState);
+-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
+-}
+-
+-@end
+-
+ @implementation SumoWebView (Print)
+ 
+ - (void)setPrintHandler:(id<PrintHandler>)printHandler {
+@@ -976,19 +677,6 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
+ 
+ @end
+ 
+-@implementation SumoWebView (BraveSearchHelper)
+-
+-- (void)setSumoSearchHelper:
+-    (id<BraveSearchMakeDefaultTabHelperBridge>)braveSearchHelper {
+-  _sumoSearchHelper = braveSearchHelper;
+-  if (BraveSearchMakeDefaultTabHelper* tab_helper =
+-          BraveSearchMakeDefaultTabHelper::FromWebState(self.webState)) {
+-    tab_helper->SetBridge(braveSearchHelper);
+-  }
+-}
+-
+-@end
+-
+ @implementation SumoWebView (ProtectionStats)
+ 
+ - (void)setProtectionStatsHelper:

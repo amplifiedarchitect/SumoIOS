@@ -1,0 +1,102 @@
+diff --git a/ios/sumo-ios/App/Client.xcodeproj/Sumo.xctestplan b/ios/sumo-ios/App/Client.xcodeproj/Sumo.xctestplan
+index fd64ebff29c73829626d3f0a7826662724d4aab6..cb8fd6626984fada0ad20dc0c560062a5a3e7d8e 100644
+--- a/ios/sumo-ios/App/Client.xcodeproj/Sumo.xctestplan
++++ b/ios/sumo-ios/App/Client.xcodeproj/Sumo.xctestplan
+@@ -3,9 +3,7 @@
+     {
+       "id" : "BAC87EDD-E63E-4DAA-ADE5-F432C92DE8F4",
+       "name" : "Configuration 1",
+-      "options" : {
+-
+-      }
++      "options" : {}
+     }
+   ],
+   "defaultOptions" : {
+@@ -29,23 +27,6 @@
+     "testRepetitionMode" : "retryOnFailure"
+   },
+   "testTargets" : [
+-    {
+-      "skippedTests" : [
+-        "DecentralizedDNSHelperTests"
+-      ],
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "SumoWalletTests",
+-        "name" : "SumoWalletTests"
+-      }
+-    },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "PrivateCDNTests",
+-        "name" : "PrivateCDNTests"
+-      }
+-    },
+     {
+       "target" : {
+         "containerPath" : "container:..",
+@@ -70,13 +51,6 @@
+         "name" : "SumoShieldsTests"
+       }
+     },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "GrowthTests",
+-        "name" : "GrowthTests"
+-      }
+-    },
+     {
+       "skippedTests" : [
+         "NavigationRouterTests",
+@@ -91,13 +65,6 @@
+         "name" : "ClientTests"
+       }
+     },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "SumoTalkTests",
+-        "name" : "SumoTalkTests"
+-      }
+-    },
+     {
+       "target" : {
+         "containerPath" : "container:..",
+@@ -105,13 +72,6 @@
+         "name" : "SharedTests"
+       }
+     },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "SumoNewsTests",
+-        "name" : "SumoNewsTests"
+-      }
+-    },
+     {
+       "target" : {
+         "containerPath" : "container:..",
+@@ -135,20 +95,6 @@
+         "identifier" : "DataTests",
+         "name" : "DataTests"
+       }
+-    },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "SumoVPNTests",
+-        "name" : "SumoVPNTests"
+-      }
+-    },
+-    {
+-      "target" : {
+-        "containerPath" : "container:..",
+-        "identifier" : "PlaylistUITests",
+-        "name" : "PlaylistUITests"
+-      }
+     }
+   ],
+   "version" : 1

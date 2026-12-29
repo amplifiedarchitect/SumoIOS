@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Sources/Web/TabState.swift b/ios/sumo-ios/Sources/Web/TabState.swift
+index 0c6d9af598d9628368d5b2b134995c0684404d6a..c27d8580bf4268cbad0cdcc9d485b73cc70a5026 100644
+--- a/ios/sumo-ios/Sources/Web/TabState.swift
++++ b/ios/sumo-ios/Sources/Web/TabState.swift
+@@ -254,6 +254,10 @@ public protocol TabState: AnyObject {
+     in frame: WKFrameInfo?,
+     contentWorld: WKContentWorld
+   ) async throws -> Any?
++  /// Keeps the web view in `view` while the tab is not visible, so that its page can go on working there.
++  var worksWhenHidden: Bool { get set }
++  /// Whether a WKWebView, such as one that a script message came from, is this tab's own
++  func isUnderlyingWebView(_ webView: WKWebView) -> Bool
+   /// The configuration assosciated with the underlying WKWebView.
+   ///
+   /// This will be the initial configuration passed in TabStateFactory until `isWebViewCreated`

@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/DebugFlag.swift b/ios/sumo-ios/Sources/Sumo/Frontend/DebugFlag.swift
+index de40369a89d81863bb18fff78153313fbf10b91c..59c390526ac080f435cbcc66d4457c9cdd228e69 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/DebugFlag.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/DebugFlag.swift
+@@ -15,7 +15,7 @@ extension Preferences {
+ 
+     static let skipOnboardingIntro = boolOrNil(for: "BRSkipOnboarding")
+     static let skipEduPopups = boolOrNil(for: "BRSkipEduPopups")
+-    /// Skips default browser, Sumo VPN and other in-app callouts.
++    /// Skips the default browser callout and other in-app callouts.
+     static let skipNTPCallouts = boolOrNil(for: "BRSkipAppLaunchPopups")
+     /// Enables Screen Time by default
+     static let enableScreenTimeByDefault = boolOrNil(for: "BREnableScreenTimeByDefault")

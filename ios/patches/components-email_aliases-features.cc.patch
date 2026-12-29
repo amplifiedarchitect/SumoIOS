@@ -1,0 +1,13 @@
+diff --git a/components/email_aliases/features.cc b/components/email_aliases/features.cc
+index cda1febb3ea34b654e3b5aadfb8173f6217d1316..dc82eff13a43b6b6b58a6511b96e2f2a2e09ef7d 100644
+--- a/components/email_aliases/features.cc
++++ b/components/email_aliases/features.cc
+@@ -13,7 +13,7 @@ namespace email_aliases::features {
+ BASE_FEATURE(kEmailAliases, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ bool IsEmailAliasesEnabled() {
+-  return base::FeatureList::IsEnabled(kEmailAliases);
++  return false;  // Sumo: no Brave Account, so no Email Aliases.
+ }
+ 
+ bool IsEmailAliasesEnabledForProfile(const PrefService& pref_service) {

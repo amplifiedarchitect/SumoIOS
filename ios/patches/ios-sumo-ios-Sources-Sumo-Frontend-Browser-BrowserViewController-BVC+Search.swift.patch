@@ -1,0 +1,46 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Search.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Search.swift
+index 3a2f3a27dc60b10a8e9301a62bc486720588565d..13233ccbc729381d2f7d5e7a64036d09a47a654e 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Search.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Search.swift
+@@ -33,35 +33,15 @@ extension BrowserViewController {
+ 
+   /// Returns the search results page URL for the given query using the default search engine of
+   /// the selected tab.
+-  func templateURLSearchURL(
+-    for query: String,
+-    isSumoSearchPromotion: Bool,
+-    isWidgetSearchAttribution: Bool
+-  ) -> URL? {
++  func templateURLSearchURL(for query: String) -> URL? {
+     guard let templateURLService = searchTemplateURLService else {
+       return nil
+     }
+-    var templateURL = defaultSearchProvider(in: templateURLService)
+-    if isSumoSearchPromotion,
+-      let braveSearch = templateURLService.templateURL(forPrepopulateID: .sumo)
+-    {
+-      templateURL = braveSearch
+-    }
+-    guard
+-      var searchURL = templateURL?.urlRef.replaceSearchTerms(
+-        .init(searchTerms: query),
+-        searchTermsData: templateURLService.searchTermsData
+-      )
+-    else {
+-      return nil
+-    }
+-    if isSumoSearchPromotion {
+-      searchURL = searchURL.withQueryParam("action", value: "makeDefault")
+-    }
+-    if isWidgetSearchAttribution {
+-      searchURL = OpenSearchEngine.applyWidgetSearchAttribution(to: searchURL) ?? searchURL
+-    }
+-    return searchURL
++    let templateURL = defaultSearchProvider(in: templateURLService)
++    return templateURL?.urlRef.replaceSearchTerms(
++      .init(searchTerms: query),
++      searchTermsData: templateURLService.searchTermsData
++    )
+   }
+ 
+   /// Returns the search terms from `url` if it is a search results page of the default search

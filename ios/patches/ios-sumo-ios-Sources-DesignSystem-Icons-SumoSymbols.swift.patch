@@ -1,0 +1,19 @@
+diff --git a/ios/sumo-ios/Sources/DesignSystem/Icons/SumoSymbols.swift b/ios/sumo-ios/Sources/DesignSystem/Icons/SumoSymbols.swift
+index 6c44b94df2099fed94e939acc9661a25d3adf18c..fd9d9152d22671b3d6b12e8fe18eab5aa67930f0 100644
+--- a/ios/sumo-ios/Sources/DesignSystem/Icons/SumoSymbols.swift
++++ b/ios/sumo-ios/Sources/DesignSystem/Icons/SumoSymbols.swift
+@@ -27,12 +27,12 @@ extension Image {
+ }
+ 
+ extension Label where Title == Text, Icon == Image {
+-  /// Creates a label with a sumo system icon image and a title generated from a string.
++  /// Creates a label with a sumo system icon image, which VoiceOver leaves out, and a title generated from a string.
+   public init<S: StringProtocol>(_ title: S, sumoSystemImage name: String) {
+     self.init {
+       Text(title)
+     } icon: {
+-      Image(sumoSystemName: name)
++      Image(decorative: name, bundle: .nalaAssets)
+     }
+   }
+ }

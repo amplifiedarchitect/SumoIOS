@@ -1,0 +1,16 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/yandex.xml b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/yandex.xml
+index 59c211d8dd3f96a09f149532e2ab9a1d3ec3c077..9db1ffd77965e7bb64a2c1b39643ab9cdcac2861 100644
+--- a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/yandex.xml
++++ b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/yandex.xml
+@@ -9,11 +9,9 @@
+ <Url type="application/x-suggestions+json" method="GET" template="https://suggest.yandex.ru/suggest-ff.cgi">
+   <Param name="part" value="{searchTerms}"/>
+   <!-- Despite name, this param applies to both desktop and mobile clients. -->
+-  <Param name="srv" value="sumo_desktop"/>
+ </Url>
+ <Url type="text/html" method="GET" template="https://yandex.ru/search">
+   <Param name="text" value="{searchTerms}"/>
+-  <Param name="clid" value="2423859"/>
+ </Url>
+ <SearchForm>https://www.yandex.kz/</SearchForm>
+ </SearchPlugin>

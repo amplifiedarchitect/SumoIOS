@@ -1,0 +1,1301 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/SettingsViewController.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/SettingsViewController.swift
+index 4051f8a76f9fe754aece205769c77c3b7630723c..9bb3afcc83ac94e8777fb75154f58eefe15f7868 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/SettingsViewController.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/SettingsViewController.swift
+@@ -2,29 +2,19 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import AIChat
+ import SumoCore
+-import SumoNews
+ import SumoShared
+-import SumoStore
+ import SumoUI
+-import SumoVPN
+-import BraveWallet
+ import Combine
+ import Data
+ import DataImporter
+-import Growth
+-import LocalAuthentication
+-import NetworkExtension
+ import Onboarding
+-import Origin
+-import Playlist
+ import Preferences
+ import Shared
++import SumoAssistant
+ import Static
+ import SwiftUI
+ import UIKit
+-import UserAgent
+ import Web
+ import WebKit
+ 
+@@ -51,12 +41,6 @@ extension Preferences.AutoCloseTabsOption: RepresentableOptionType {
+ 
+ protocol SettingsDelegate: AnyObject {
+   func settingsOpenURLInNewTab(_ url: URL)
+-  func settingsOpenURLs(_ urls: [URL], loadImmediately: Bool)
+-  func settingsDidCompleteOriginPurchase()
+-
+-  func settingsCreateFakeTabs()
+-  func settingsCreateFakeBookmarks()
+-  func settingsCreateFakeHistory()
+ }
+ 
+ class SettingsViewController: TableViewController {
+@@ -64,46 +48,25 @@ class SettingsViewController: TableViewController {
+ 
+   private let profile: LegacyBrowserProfile
+   private let tabManager: TabManager
+-  private let rewards: SumoRewards?
+-  private let feedDataSource: FeedDataSource
+   private let sumoCore: SumoProfileController
+   private let historyAPI: SumoHistoryAPI
+   private let passwordAPI: SumoPasswordAPI
+   private let syncAPI: SumoSyncAPI
+   private let syncProfileServices: SumoSyncProfileServiceIOS
+-  private let p3aUtilities: SumoP3AUtils
+   private let localState: any PrefService
+-  private let attributionManager: AttributionManager
+-  private let keyringStore: KeyringStore?
+-  private let cryptoStore: CryptoStore?
+   private let windowProtection: WindowProtection?
+-  private let altIconsModel = AltIconsModel()
+-
+-  private let featureSectionUUID: UUID = .init()
+-  private let displaySectionUUID: UUID = .init()
+-
+-  private let walletRowUUID: UUID = .init()
+-  private let appIconRowUUID: UUID = .init()
+ 
+   private var cancellables: Set<AnyCancellable> = []
+ 
+   init(
+     profile: LegacyBrowserProfile,
+     tabManager: TabManager,
+-    feedDataSource: FeedDataSource,
+-    rewards: SumoRewards? = nil,
+     windowProtection: WindowProtection?,
+-    p3aUtils: SumoP3AUtils,
+     sumoCore: SumoProfileController,
+-    localState: any PrefService,
+-    attributionManager: AttributionManager,
+-    keyringStore: KeyringStore? = nil,
+-    cryptoStore: CryptoStore? = nil
++    localState: any PrefService
+   ) {
+     self.profile = profile
+     self.tabManager = tabManager
+-    self.feedDataSource = feedDataSource
+-    self.rewards = rewards
+     self.windowProtection = windowProtection
+     self.sumoCore = sumoCore
+     self.localState = localState
+@@ -111,28 +74,13 @@ class SettingsViewController: TableViewController {
+     self.passwordAPI = sumoCore.passwordAPI
+     self.syncAPI = sumoCore.syncAPI
+     self.syncProfileServices = sumoCore.syncProfileService
+-    self.p3aUtilities = p3aUtils
+-    self.attributionManager = attributionManager
+-    self.keyringStore = keyringStore
+-    self.cryptoStore = cryptoStore
+ 
+     super.init(style: .insetGrouped)
+ 
+-    Task { @MainActor in
+-      await BraveOriginServiceFactory.get(profile: sumoCore.profile)?.checkPurchaseState()
+-    }
+-
+     UIImageView.appearance(whenContainedInInstancesOf: [SettingsViewController.self]).tintColor =
+       .label
+   }
+ 
+-  deinit {
+-    keyringStore?.tearDown()
+-    cryptoStore?.tearDown()
+-
+-    NotificationCenter.default.removeObserver(self)
+-  }
+-
+   @available(*, unavailable)
+   required init?(coder aDecoder: NSCoder) {
+     fatalError()
+@@ -150,85 +98,8 @@ class SettingsViewController: TableViewController {
+     view.tintColor = UIColor(sumoSystemName: .textInteractive)
+     navigationController?.view.backgroundColor = .systemGroupedBackground
+ 
+-    setUpSections()
+-
+-    if sumoCore.profile.prefs.isSumoVPNAvailable {
+-      NotificationCenter.default.addObserver(
+-        self,
+-        selector: #selector(vpnConfigChanged(notification:)),
+-        name: .NEVPNStatusDidChange,
+-        object: nil
+-      )
+-    }
+-
+-    self.altIconsModel.$selectedAltAppIcon
+-      .dropFirst()
+-      .receive(on: RunLoop.main)
+-      .sink { [weak self] _ in
+-        guard let self,
+-          let indexPath = self.dataSource.indexPath(
+-            rowUUID: appIconRowUUID.uuidString,
+-            sectionUUID: displaySectionUUID.uuidString
+-          )
+-        else {
+-          return
+-        }
+-        dataSource.sections[indexPath.section].rows[indexPath.row].image = selectedAppIcon
+-        self.tableView.reloadData()
+-      }
+-      .store(in: &cancellables)
+-  }
+-
+-  override func viewWillAppear(_ animated: Bool) {
+-    super.viewWillAppear(animated)
+-    // Reset dev options access count
+-    aboutHeaderTapCount = 0
+-    navigationController?.setToolbarHidden(true, animated: animated)
+-  }
+-
+-  private func displayRewardsDebugMenu() {
+-    guard let rewards = rewards else { return }
+-    let settings = RewardsDebugSettingsViewController(rewards: rewards)
+-    navigationController?.pushViewController(settings, animated: true)
+-  }
+-
+-  private func displaySumoNewsDebugMenu() {
+-    let settings = UIHostingController(
+-      rootView: SumoNewsDebugSettingsView(dataSource: feedDataSource)
+-    )
+-    navigationController?.pushViewController(settings, animated: true)
+-  }
+-
+-  private func displaySumoSearchDebugMenu() {
+-    let hostingController =
+-      UIHostingController(rootView: BraveSearchDebugMenu(logging: BraveSearchLogEntry.shared))
+-
+-    navigationController?.pushViewController(hostingController, animated: true)
+-  }
+-
+-  private func displaySumoWalletDebugMenu() {
+-    let hostingController =
+-      UIHostingController(rootView: SumoWalletDebugMenu())
+-
+-    navigationController?.pushViewController(hostingController, animated: true)
+-  }
+-
+-  /// The function for refreshing VPN status for menu
+-  /// - Parameter notification: NEVPNStatusDidChange
+-  @objc private func vpnConfigChanged(notification: NSNotification) {
+-    guard let connection = notification.object as? NEVPNConnection else { return }
+-
+-    if connection.status == .connected || connection.status == .disconnected {
+-      setUpSections()
+-      tableView.reloadData()
+-    }
+-  }
+-
+-  // Do not use `sections` directly to access sections/rows. Use DataSource.sections instead.
+-  private func makeSections() -> [Static.Section] {
+-    var list = [
+-      defaultBrowserSection,
+-      makeFeaturesSection(),
++    dataSource.sections = [
++      featuresSection,
+       generalSection,
+       displaySection,
+       tabsSection,
+@@ -236,86 +107,21 @@ class SettingsViewController: TableViewController {
+       supportSection,
+       aboutSection,
+     ]
+-
+-    let shouldShowVPNSection = { () -> Bool in
+-      if !sumoCore.profile.prefs.isSumoVPNAvailable {
+-        return false
+-      }
+-
+-      if !SumoVPNProductInfo.isComplete || Preferences.VPN.vpnSettingHeaderWasDismissed.value {
+-        return false
+-      }
+-
+-      switch SumoVPN.vpnState {
+-      case .notPurchased, .expired:
+-        return true
+-      case .purchased:
+-        return false
+-      }
+-    }()
+-
+-    if shouldShowVPNSection {
+-      list.insert(enableSumoVPNSection, at: 0)
+-    }
+-
+-    // Always show debug section in local builds and show if previously shown
+-    if !AppConstants.isOfficialBuild || Preferences.Debug.developerOptionsEnabled.value {
+-      list.append(debugSection)
++    if DefaultBrowserOffer.isAvailable {
++      dataSource.sections.insert(defaultBrowserSection, at: 0)
+     }
++  }
+ 
+-    return list
++  override func viewWillAppear(_ animated: Bool) {
++    super.viewWillAppear(animated)
++    navigationController?.setToolbarHidden(true, animated: animated)
+   }
+ 
+   // MARK: - Sections
+ 
+-  private lazy var enableSumoVPNSection: Static.Section = {
+-    let header = SumoVPNEnableSettingsHeaderView(
+-      enableVPNTapped: { [weak self] in
+-        self?.enableVPNTapped()
+-      },
+-      dismissHeaderTapped: { [weak self] in
+-        self?.dismissVPNHeaderTapped()
+-      }
+-    )
+-    let headerHostingVC = UIHostingController(rootView: header)
+-
+-    let calculatedSize = headerHostingVC.view.systemLayoutSizeFitting(
+-      CGSize(width: navigationController?.navigationBar.frame.width ?? 0, height: 300),
+-      withHorizontalFittingPriority: .required,
+-      verticalFittingPriority: .fittingSizeLevel
+-    )
+-
+-    headerHostingVC.view.backgroundColor = .clear
+-    headerHostingVC.view.bounds = CGRect(size: calculatedSize)
+-
+-    return Static.Section(header: .view(headerHostingVC.view))
+-  }()
+-
+   private lazy var defaultBrowserSection: Static.Section = {
+-    var rows: [Row] = []
+-
+-    if IsBraveAccountEnabled() {
+-      rows.append(
+-        Row(
+-          selection: { [unowned self] in
+-            guard
+-              let page = SumoAccountWebUIController(
+-                screen: .settingsPage(.sumoAccount),
+-                profile: sumoCore.profile
+-              )
+-            else { return }
+-            (navigationController ?? self).present(
+-              UINavigationController(rootViewController: page),
+-              animated: true
+-            )
+-          },
+-          cellClass: SumoAccountIconCell.self
+-        )
+-      )
+-    }
+-
+-    rows.append(
+-      contentsOf: [
++    Static.Section(
++      rows: [
+         Row(
+           text: Strings.setDefaultBrowserSettingsCell,
+           selection: { [unowned self] in
+@@ -337,11 +143,6 @@ class SettingsViewController: TableViewController {
+           selection: { [weak self] in
+             guard let self else { return }
+             let controller = OnboardingController(
+-              environment: .init(
+-                p3aUtils: p3aUtilities,
+-                attributionManager: attributionManager,
+-                localState: localState
+-              ),
+               steps: [
+                 AddToDockOnboardingStep(ctaTitle: Strings.FocusOnboarding.gotItButtonTitle)
+               ],
+@@ -383,15 +184,13 @@ class SettingsViewController: TableViewController {
+         ),
+       ]
+     )
+-
+-    return Static.Section(rows: rows)
+   }()
+ 
+-  private func makeFeaturesSection() -> Static.Section {
++  private lazy var featuresSection: Static.Section = {
+     weak var spinner: SpinnerView?
+     let profile = sumoCore.profile
+ 
+-    var section = Static.Section(
++    return Static.Section(
+       header: .title(Strings.features),
+       rows: [
+         Row(
+@@ -402,18 +201,11 @@ class SettingsViewController: TableViewController {
+                 settings: AdvancedShieldsSettings(
+                   profile: profile,
+                   tabManager: self.tabManager,
+-                  feedDataSource: self.feedDataSource,
+                   debounceService: DebounceServiceFactory.get(profile: profile),
+                   sumoShieldsSettings: BraveShieldsSettingsServiceFactory.get(profile: profile),
+                   httpsUpgradeService: HttpsUpgradeServiceFactory.get(profile: profile),
+                   historyAPI: sumoCore.historyAPI,
+-                  serpMetrics: SerpMetricsServiceFactory.get(profile: profile),
+                   prefs: profile.prefs,
+-                  p3aUtils: p3aUtilities,
+-                  localState: localState,
+-                  rewards: rewards,
+-                  braveStats: sumoCore.braveStats,
+-                  webcompatReporterHandler: WebcompatReporter.ServiceFactory.get(profile: profile),
+                   clearDataCallback: { [weak self] isLoading, isHistoryCleared in
+                     guard let view = self?.navigationController?.view, view.window != nil else {
+                       assertionFailure()
+@@ -450,92 +242,18 @@ class SettingsViewController: TableViewController {
+           },
+           image: UIImage(sumoSystemNamed: "leo.shield.done"),
+           accessory: .disclosureIndicator
+-        )
+-      ],
+-      uuid: featureSectionUUID.uuidString
+-    )
+-
+-    if SumoRewards.isSupported(prefService: sumoCore.profile.prefs), let rewards = rewards {
+-      section.rows += [
++        ),
+         Row(
+-          text: Strings.sumoRewardsSettingsTitle,
++          text: Assistant.name,
+           selection: { [unowned self] in
+-            let rewardsVC = SumoRewardsSettingsViewController(rewards: rewards)
+-            self.navigationController?.pushViewController(rewardsVC, animated: true)
++            self.navigationController?.pushViewController(Assistant.shared.settingsPage(), animated: true)
+           },
+-          image: UIImage(sumoSystemNamed: "leo.product.bat-outline"),
++          image: Assistant.buttonImage,
+           accessory: .disclosureIndicator
+-        )
++        ),
+       ]
+-    }
+-
+-    if sumoCore.profile.prefs.isSumoNewsAvailable {
+-      section.rows.append(
+-        Row(
+-          text: Strings.SumoNews.sumoNewsTitle,
+-          selection: { [unowned self] in
+-            let controller = NewsSettingsViewController(
+-              dataSource: self.feedDataSource,
+-              openURL: { [weak self] url in
+-                guard let self else { return }
+-                self.dismiss(animated: true)
+-                self.settingsDelegate?.settingsOpenURLs([url], loadImmediately: true)
+-              }
+-            )
+-            controller.viewDidDisappear = {
+-              if Preferences.Review.sumoNewsCriteriaPassed.value {
+-                AppReviewManager.shared.isRevisedReviewRequired = true
+-                Preferences.Review.sumoNewsCriteriaPassed.value = false
+-              }
+-            }
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          image: UIImage(sumoSystemNamed: "leo.product.sumo-news"),
+-          accessory: .disclosureIndicator
+-        )
+-      )
+-    }
+-
+-    if !tabManager.privateBrowsingManager.isPrivateBrowsing
+-      && AIChatUtils.isAIChatEnabled(for: sumoCore.profile.prefs)
+-    {
+-      section.rows.append(leoSettingsRow)
+-    }
+-
+-    if sumoCore.profile.prefs.isSumoVPNAvailable {
+-      section.rows.append(vpnSettingsRow)
+-    }
+-
+-    if sumoCore.profile.prefs.isPlaylistAvailable {
+-      section.rows.append(
+-        Row(
+-          text: Strings.PlayList.playListTitle,
+-          selection: { [unowned self] in
+-            let playlistSettings = PlaylistSettingsViewController()
+-            self.navigationController?.pushViewController(playlistSettings, animated: true)
+-          },
+-          image: UIImage(sumoSystemNamed: "leo.product.playlist"),
+-          accessory: .disclosureIndicator
+-        )
+-      )
+-    }
+-
+-    if FeatureList.kSumoTranslateEnabled.enabled {
+-      section.rows.append(
+-        Row(
+-          text: Strings.SumoTranslate.settingsMenuTitle,
+-          selection: { [unowned self] in
+-            let translateSettings = UIHostingController(rootView: SumoTranslateSettingsView())
+-            self.navigationController?.pushViewController(translateSettings, animated: true)
+-          },
+-          image: UIImage(sumoSystemNamed: "leo.product.translate"),
+-          accessory: .disclosureIndicator
+-        )
+-      )
+-    }
+-
+-    return section
+-  }
++    )
++  }()
+ 
+   private lazy var generalSection: Static.Section = {
+     var general = Static.Section(
+@@ -609,11 +327,7 @@ class SettingsViewController: TableViewController {
+           text: Strings.Shortcuts.shortcutSettingsTitle,
+           selection: { [unowned self] in
+             self.navigationController?.pushViewController(
+-              ShortcutSettingsViewController(
+-                isPlaylistAvailable: sumoCore.profile.prefs.isPlaylistAvailable,
+-                isSumoVPNAvailable: sumoCore.profile.prefs.isSumoVPNAvailable,
+-                isSumoNewsAvailable: sumoCore.profile.prefs.isSumoNewsAvailable
+-              ),
++              ShortcutSettingsViewController(),
+               animated: true
+             )
+           },
+@@ -699,75 +413,6 @@ class SettingsViewController: TableViewController {
+     )
+     general.rows.append(browserLockRow)
+ 
+-    // Always keep Sumo Origin the last item in the section
+-    if FeatureList.kBraveOrigin.enabled {
+-      general.rows.append(
+-        Row(
+-          text: Strings.Origin.originProductName,
+-          selection: { [unowned self] in
+-            guard let originService = BraveOriginServiceFactory.get(profile: sumoCore.profile),
+-              let skusService = Skus.SkusServiceFactory.get(profile: sumoCore.profile)
+-            else {
+-              return
+-            }
+-            let originSettingsController: () -> UIViewController = {
+-              let controller = UIHostingController(
+-                rootView: OriginSettingsView(
+-                  viewModel: .init(
+-                    service: originService,
+-                    storeSDK: SumoStoreSDK(skusService: skusService)
+-                  )
+-                )
+-                .environment(
+-                  \.openURL,
+-                  OpenURLAction { [weak self] url in
+-                    guard let self else { return .handled }
+-                    settingsDelegate?.settingsOpenURLInNewTab(url)
+-                    dismiss(animated: true)
+-                    return .handled
+-                  }
+-                )
+-              )
+-              controller.title = Strings.Origin.originProductName  // Not Translated
+-              return controller
+-            }
+-            if originService.isPurchased() {
+-              self.navigationController?.pushViewController(
+-                originSettingsController(),
+-                animated: true
+-              )
+-            } else {
+-              let skusService = Skus.SkusServiceFactory.get(profile: sumoCore.profile)
+-              let controller = UIHostingController(
+-                rootView: OriginPaywallView(
+-                  viewModel: .init(store: .init(skusService: skusService)),
+-                  didPurchase: { [weak self] in
+-                    guard let self else { return }
+-                    settingsDelegate?.settingsDidCompleteOriginPurchase()
+-                    navigationController?.pushViewController(
+-                      originSettingsController(),
+-                      animated: true
+-                    )
+-                  }
+-                )
+-                .environment(
+-                  \.openURL,
+-                  OpenURLAction { [weak self] url in
+-                    self?.settingsDelegate?.settingsOpenURLInNewTab(url)
+-                    return .handled
+-                  }
+-                )
+-              )
+-              present(controller, animated: true)
+-            }
+-          },
+-          image: UIImage(sumoSystemNamed: "leo.product.origin"),
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineSubtitleCell.self
+-        )
+-      )
+-    }
+-
+     return general
+   }()
+ 
+@@ -885,25 +530,6 @@ class SettingsViewController: TableViewController {
+       )
+     )
+ 
+-    if FeatureList.kQuickViewEnabled.enabled {
+-      var quickViewRow = Row(
+-        text: Strings.TabsSettings.openLinkInQuickViewModeTitle,
+-        detailText: Strings.TabsSettings.openLinkInQuickViewModeDescription,
+-        image: UIImage(sumoSystemNamed: "leo.browser.quick-view"),
+-        accessory: .view(
+-          SwitchAccessoryView(
+-            initialValue: Preferences.General.openLinkInQuickViewMode.value,
+-            valueChange: { newValue in
+-              Preferences.General.openLinkInQuickViewMode.value = newValue
+-            }
+-          )
+-        ),
+-        cellClass: MultilineSubtitleCell.self,
+-        uuid: Preferences.General.openLinkInQuickViewMode.key
+-      )
+-      tabs.rows.append(quickViewRow)
+-    }
+-
+     var keyboardRow = Row(
+       text: Strings.TabsSettings.autoOpenKeyboardTitle,
+       detailText: Strings.TabsSettings.autoOpenKeyboardDescription,
+@@ -924,18 +550,10 @@ class SettingsViewController: TableViewController {
+     return tabs
+   }()
+ 
+-  private var selectedAppIcon: UIImage? {
+-    if let altIcon = altIconsModel.selectedAltAppIcon {
+-      return UIImage(named: altIcon, in: .module, with: nil)
+-    }
+-    return Bundle.main.primaryIconName.flatMap { UIImage(named: $0) }
+-  }
+-
+   private lazy var displaySection: Static.Section = {
+     var display = Static.Section(
+       header: .title(Strings.displaySettingsSection),
+-      rows: [],
+-      uuid: displaySectionUUID.uuidString
++      rows: []
+     )
+ 
+     display.rows.append(
+@@ -989,37 +607,12 @@ class SettingsViewController: TableViewController {
+       self.navigationController?.pushViewController(optionsViewController, animated: true)
+     }
+     display.rows.append(row)
+-    display.rows.append(
+-      Row(
+-        text: Strings.AltAppIcon.changeAppIcon,
+-        selection: { [unowned self] in
+-          let controller = UIHostingController(rootView: AltIconsView(model: altIconsModel))
+-          controller.title = Strings.AltAppIcon.changeAppIcon
+-          navigationController?.pushViewController(controller, animated: true)
+-        },
+-        image: selectedAppIcon,
+-        accessory: .disclosureIndicator,
+-        cellClass: AppIconCell.self,
+-        uuid: appIconRowUUID.uuidString
+-      )
+-    )
+     display.rows.append(
+       Row(
+         text: Strings.NTP.settingsTitle,
+         selection: { [unowned self] in
+           self.navigationController?.pushViewController(
+-            NTPTableViewController(
+-              rewards: SumoRewards.isSupported(prefService: sumoCore.profile.prefs)
+-                ? rewards : nil,
+-              linkTapped: { [unowned self] request in
+-                self.tabManager.addTabAndSelect(
+-                  request,
+-                  isPrivate: false
+-                )
+-                self.dismiss(animated: true)
+-              },
+-              prefs: sumoCore.profile.prefs
+-            ),
++            UIHostingController(rootView: NewTabPageSettingsView()),
+             animated: true
+           )
+         },
+@@ -1051,13 +644,7 @@ class SettingsViewController: TableViewController {
+         text: Strings.ShortcutButton.shortcutButtonTitle,
+         selection: { [weak self] in
+           guard let self else { return }
+-          let isWalletAvailable = sumoCore.sumoWalletAPI.isAllowed
+-          let controller = UIHostingController(
+-            rootView: ShortcutButtonPickerView(
+-              prefs: sumoCore.profile.prefs,
+-              isWalletAvailable: isWalletAvailable
+-            )
+-          )
++          let controller = UIHostingController(rootView: ShortcutButtonPickerView())
+           controller.navigationItem.title = Strings.ShortcutButton.shortcutButtonTitle
+           navigationController?.pushViewController(controller, animated: true)
+         },
+@@ -1067,117 +654,9 @@ class SettingsViewController: TableViewController {
+       )
+     )
+ 
+-    if SumoRewards.isSupported(prefService: sumoCore.profile.prefs) {
+-      display.rows.append(
+-        .boolRow(
+-          title: Strings.hideRewardsIcon,
+-          option: Preferences.Rewards.hideRewardsIcon,
+-          image: UIImage(sumoSystemNamed: "leo.product.bat-outline")
+-        )
+-      )
+-    }
+-
+     return display
+   }()
+ 
+-  private var vpnSettingsRow: Row {
+-    let (text, color) = { () -> (String, UIColor) in
+-      if Preferences.VPN.vpnReceiptStatus.value
+-        == SumoVPN.ReceiptResponse.Status.retryPeriod.rawValue
+-      {
+-        return (
+-          Strings.VPN.updateActionCellTitle, UIColor(sumoSystemName: .systemfeedbackErrorText)
+-        )
+-      }
+-
+-      switch SumoVPN.vpnState {
+-      case .notPurchased:
+-        return ("", UIColor.black)
+-      case .purchased(let enabled):
+-        if enabled {
+-          return (
+-            Strings.VPN.settingsVPNEnabled, UIColor(sumoSystemName: .systemfeedbackSuccessText)
+-          )
+-        } else {
+-          return (
+-            Strings.VPN.settingsVPNDisabled, UIColor(sumoSystemName: .systemfeedbackErrorText)
+-          )
+-        }
+-      case .expired:
+-        return (Strings.VPN.settingsVPNExpired, UIColor(sumoSystemName: .systemfeedbackErrorText))
+-      }
+-    }()
+-
+-    return Row(
+-      text: Strings.VPN.vpnName,
+-      detailText: text,
+-      selection: { [unowned self] in
+-        if SumoVPNProductInfo.isComplete {
+-          switch SumoVPN.vpnState {
+-          case .notPurchased, .expired:
+-            guard SumoVPN.vpnState.isPaywallEnabled else { return }
+-            self.presentVPNPaywall()
+-          case .purchased:
+-            let vpnSettingsVC = SumoVPNSettingsViewController(
+-              skusService: Skus.SkusServiceFactory.get(profile: sumoCore.profile),
+-              openURL: { [unowned self] url in
+-                self.settingsDelegate?.settingsOpenURLInNewTab(url)
+-                self.dismiss(animated: true)
+-              }
+-            )
+-            self.navigationController?.pushViewController(vpnSettingsVC, animated: true)
+-          }
+-        } else {
+-          let alert = UIAlertController(
+-            title: Strings.VPN.errorCantGetPricesTitle,
+-            message: Strings.VPN.errorCantGetPricesBody,
+-            preferredStyle: .alert
+-          )
+-
+-          alert.addAction(UIAlertAction(title: Strings.OKString, style: .default, handler: nil))
+-          self.present(alert, animated: true, completion: nil)
+-        }
+-      },
+-      image: Preferences.VPN.vpnReceiptStatus.value
+-        == SumoVPN.ReceiptResponse.Status.retryPeriod.rawValue
+-        ? UIImage(sumoSystemNamed: "leo.warning.triangle-filled")?
+-          .withRenderingMode(.alwaysOriginal)
+-          .withTintColor(UIColor(sumoSystemName: .systemfeedbackErrorText))
+-        : UIImage(sumoSystemNamed: "leo.product.vpn"),
+-      accessory: .disclosureIndicator,
+-      cellClass: ColoredDetailCell.self,
+-      context: [ColoredDetailCell.colorKey: color],
+-      uuid: "vpnrow"
+-    )
+-  }
+-
+-  private var leoSettingsRow: Row {
+-    return Row(
+-      text: Strings.leoMenuItem,
+-      selection: { [unowned self] in
+-        let model = AIChatSettingsViewModel(
+-          helper: AIChatSettingsHelperImpl(profile: sumoCore.profile),
+-          skusService: Skus.SkusServiceFactory.get(profile: sumoCore.profile)
+-        )
+-        let controller = UIHostingController(
+-          rootView: AIChatSettingsView(viewModel: model)
+-            .environment(
+-              \.openURL,
+-              OpenURLAction { [weak self] url in
+-                guard let self = self else { return .handled }
+-                self.settingsDelegate?.settingsOpenURLInNewTab(url)
+-                self.dismiss(animated: true)
+-                return .handled
+-              }
+-            )
+-        )
+-        self.navigationController?.pushViewController(controller, animated: true)
+-      },
+-      image: UIImage(sumoSystemNamed: "leo.product.sumo-leo"),
+-      accessory: .disclosureIndicator
+-    )
+-  }
+-
+   private lazy var autofillSection: Static.Section = {
+     return Section(
+       header: .title(Strings.Autofill.settingsSectionTitle),
+@@ -1237,27 +716,14 @@ class SettingsViewController: TableViewController {
+         Row(
+           text: Strings.reportABug,
+           selection: { [unowned self] in
+-            self.settingsDelegate?.settingsOpenURLInNewTab(.sumo.community)
+-            self.dismiss(animated: true)
++            SumoReport.ask(from: self) { [weak self] url in
++              self?.settingsDelegate?.settingsOpenURLInNewTab(url)
++              self?.dismiss(animated: true)
++            }
+           },
+           image: UIImage(sumoSystemNamed: "leo.bug"),
+           cellClass: MultilineValue1Cell.self
+         ),
+-        Row(
+-          text: Strings.rateSumo,
+-          selection: { [unowned self] in
+-            // Rate Sumo
+-            guard
+-              let writeReviewURL = URL(
+-                string: "https://itunes.apple.com/app/id1052879175?action=write-review"
+-              )
+-            else { return }
+-            UIApplication.shared.open(writeReviewURL)
+-            self.dismiss(animated: true)
+-          },
+-          image: UIImage(sumoSystemNamed: "leo.message.bubble-smile"),
+-          cellClass: MultilineValue1Cell.self
+-        ),
+       ]
+     )
+   }()
+@@ -1268,20 +734,10 @@ class SettingsViewController: TableViewController {
+       Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+       Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+     )
+-    let titleLabel = UITableViewHeaderFooterView().then {
+-      $0.textLabel?.text = Strings.about
+-      if #unavailable(iOS 26.0) {
+-        $0.textLabel?.text = $0.textLabel?.text?.uppercased()
+-      }
+-      $0.isUserInteractionEnabled = true
+-      $0.addGestureRecognizer(
+-        UITapGestureRecognizer(target: self, action: #selector(tappedAboutHeader))
+-      )
+-    }
+     let coreVersion =
+       "SumoCore \(SumoCoreVersionInfo.sumoCoreVersion) (\(SumoCoreVersionInfo.chromiumVersion))"
+     return Static.Section(
+-      header: .autoLayoutView(titleLabel),
++      header: .title(Strings.about),
+       rows: [
+         Row(
+           text: version,
+@@ -1346,481 +802,14 @@ class SettingsViewController: TableViewController {
+           accessory: .disclosureIndicator,
+           cellClass: MultilineValue1Cell.self
+         ),
+-        Row(
+-          text: Strings.termsOfUse,
+-          selection: { [unowned self] in
+-            settingsDelegate?.settingsOpenURLInNewTab(.sumo.termsOfUse)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+         Row(
+           text: Strings.settingsLicenses,
+           selection: { [unowned self] in
+-            if let url = URL(string: "sumo://credits") {
+-              settingsDelegate?.settingsOpenURLInNewTab(url)
+-            }
++            settingsDelegate?.settingsOpenURLInNewTab(.sumo.credits)
+           },
+           accessory: .disclosureIndicator
+         ),
+       ]
+     )
+   }()
+-
+-  private let debugSectionUUID = UUID().uuidString
+-  private lazy var debugSection: Static.Section = {
+-    var section = Static.Section(
+-      header: "Developer Options",
+-      rows: [
+-        Row(text: "Region: \(Locale.current.region?.identifier ?? "--")"),
+-        Row(
+-          text: "Sandbox Inspector",
+-          selection: { [unowned self] in
+-            let vc = UIHostingController(rootView: SandboxInspectorView())
+-            self.navigationController?.pushViewController(vc, animated: true)
+-          },
+-          accessory: .disclosureIndicator
+-        ),
+-        Row(
+-          text: "AdBlock Debugger",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(
+-              UIHostingController(rootView: AdBlockDebugView()),
+-              animated: true
+-            )
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "User Agent Override",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(
+-              UIHostingController(rootView: UserAgentOverrideView()),
+-              animated: true
+-            )
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Auto Close Tabs Override",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(
+-              UIHostingController(rootView: AutoCloseTabsDebugView()),
+-              animated: true
+-            )
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Secure Content State Debug",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(
+-              DebugLogViewController(type: .secureState),
+-              animated: true
+-            )
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(text: "URP Code: \(UserReferralProgram.getReferralCode() ?? "--")"),
+-        Row(
+-          text: "SumoCore Switches",
+-          selection: { [unowned self] in
+-            let controller = UIHostingController(rootView: SumoCoreDebugSwitchesView())
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineSubtitleCell.self
+-        ),
+-        Row(
+-          text: "View Rewards Debug Menu",
+-          selection: { [unowned self] in
+-            self.displayRewardsDebugMenu()
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "View Sumo News Debug Menu",
+-          selection: { [unowned self] in
+-            self.displaySumoNewsDebugMenu()
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "View Brave Search Debug Menu",
+-          selection: { [unowned self] in
+-            self.displaySumoSearchDebugMenu()
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "View Sumo Wallet Debug Menu",
+-          selection: { [unowned self] in
+-            self.displaySumoWalletDebugMenu()
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Consolidate Privacy Report Data",
+-          detailText:
+-            "This will force all data to consolidate. All stats for 'last 7 days' should be cleared and 'all time data' views should be preserved.",
+-          selection: {
+-            Preferences.PrivacyReports.nextConsolidationDate.value = Date().advanced(
+-              by: -2.days
+-            )
+-            PrivacyReportsManager.consolidateData(dayRange: -10)
+-          },
+-          cellClass: MultilineButtonCell.self
+-        ),
+-        Row(
+-          text: "VPN Logs",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(VPNLogsViewController(), animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Sumo Talk Logs",
+-          selection: { [unowned self] in
+-            let controller = UIHostingController(rootView: SumoTalkLogsView())
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Leo Logs",
+-          selection: { [unowned self] in
+-            guard let skusService = Skus.SkusServiceFactory.get(profile: sumoCore.profile) else {
+-              return
+-            }
+-            let controller = UIHostingController(
+-              rootView: AIChatLeoSkusLogsView(skusService: skusService)
+-            )
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Playlist Debug",
+-          selection: { [unowned self] in
+-            let controller = UIHostingController(rootView: PlaylistDebugView())
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "StoreKit Receipt Viewer",
+-          selection: { [unowned self] in
+-            let controller = UIHostingController(rootView: StoreKitReceiptView())
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Onboarding Debug Menu",
+-          selection: { [unowned self] in
+-            self.navigationController?.pushViewController(
+-              RetentionPreferencesDebugMenuViewController(
+-                p3aUtilities: p3aUtilities,
+-                attributionManager: attributionManager,
+-                localState: localState
+-              ),
+-              animated: true
+-            )
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        ),
+-        Row(
+-          text: "Load all QA Links",
+-          selection: { [unowned self] in
+-            struct Links: Decodable {
+-              var links: [String]
+-            }
+-            Task.detached {
+-              do {
+-                let url = URL(
+-                  string:
+-                    "https://raw.githubusercontent.com/sumo/qa-resources/master/testlinks.json"
+-                )!
+-                let data = try Data(contentsOf: url)
+-                let links = try JSONDecoder().decode(Links.self, from: data)
+-                let urls = links.links.compactMap(URL.init)
+-                await MainActor.run {
+-                  self.settingsDelegate?.settingsOpenURLs(urls, loadImmediately: false)
+-                  self.dismiss(animated: true)
+-                }
+-              } catch {}
+-            }
+-          },
+-          cellClass: MultilineButtonCell.self
+-        ),
+-        Row(
+-          text: "Create 1000 Tabs",
+-          selection: { [unowned self] in
+-            self.settingsDelegate?.settingsCreateFakeTabs()
+-            self.dismiss(animated: true)
+-          },
+-          cellClass: ButtonCell.self
+-        ),
+-        Row(
+-          text: "Create 1000 Bookmark Entries",
+-          selection: { [unowned self] in
+-            self.settingsDelegate?.settingsCreateFakeBookmarks()
+-            self.dismiss(animated: true)
+-          },
+-          cellClass: ButtonCell.self
+-        ),
+-        Row(
+-          text: "Create 10000 History Entries for past 10 days",
+-          selection: { [unowned self] in
+-            self.settingsDelegate?.settingsCreateFakeHistory()
+-            self.dismiss(animated: true)
+-          },
+-          cellClass: ButtonCell.self
+-        ),
+-        Row(
+-          text: "CRASH!!!",
+-          selection: { [unowned self] in
+-            let alert = UIAlertController(
+-              title: "Force crash?",
+-              message: nil,
+-              preferredStyle: .alert
+-            )
+-            alert.addAction(
+-              UIAlertAction(title: "Crash app", style: .destructive) { _ in
+-                fatalError()
+-              }
+-            )
+-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+-            self.present(alert, animated: true, completion: nil)
+-          },
+-          cellClass: MultilineButtonCell.self
+-        ),
+-      ],
+-      uuid: debugSectionUUID
+-    )
+-    if !FeatureList.kUseProfileWebViewConfiguration.enabled {
+-      section.rows.append(
+-        Row(
+-          text: "Injected Scripts",
+-          selection: { [unowned self] in
+-            let controller = UIHostingController(rootView: UserScriptsDebugView())
+-            self.navigationController?.pushViewController(controller, animated: true)
+-          },
+-          accessory: .disclosureIndicator,
+-          cellClass: MultilineValue1Cell.self
+-        )
+-      )
+-    }
+-    if AppConstants.isOfficialBuild {
+-      section.rows.append(
+-        Row(
+-          text: "Hide Developer Options",
+-          selection: { [unowned self] in
+-            Preferences.Debug.developerOptionsEnabled.value = false
+-            self.dataSource.sections.removeAll(where: { $0.uuid == self.debugSectionUUID })
+-          },
+-          image: nil,
+-          cellClass: ButtonCell.self
+-        )
+-      )
+-    }
+-    return section
+-  }()
+-
+-  private var aboutHeaderTapCount: Int = 0
+-
+-  @objc private func tappedAboutHeader() {
+-    if kSumoDeveloperOptionsCode.isEmpty || !AppConstants.isOfficialBuild
+-      || Preferences.Debug.developerOptionsEnabled.value
+-    {
+-      // No code supplied, or already showing the developer options
+-      return
+-    }
+-
+-    aboutHeaderTapCount += 1
+-    if aboutHeaderTapCount == 5 {
+-      aboutHeaderTapCount = 0
+-
+-      // We don't need to hide the screen or apply window protection in any way, so just going
+-      // to use LAContext directly. Fine to ignore entirely if the user doesn't have a passcode
+-      // enabled.
+-      let context = LAContext()
+-      if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) {
+-        context.evaluatePolicy(
+-          .deviceOwnerAuthentication,
+-          localizedReason: "Grant access to developer options"
+-        ) { [weak self] success, _ in
+-          if success {
+-            DispatchQueue.main.async {
+-              self?.displayDeveloperOptions()
+-            }
+-          }
+-        }
+-      }
+-    }
+-  }
+-
+-  private func displayDeveloperOptions() {
+-    let alert = UIAlertController(
+-      title: "Show Developer Options",
+-      message: nil,
+-      preferredStyle: .alert
+-    )
+-    alert.addTextField { textField in
+-      textField.isSecureTextEntry = true
+-    }
+-    alert.addAction(.init(title: "Cancel", style: .cancel))
+-    alert.addAction(
+-      .init(
+-        title: "Submit",
+-        style: .default,
+-        handler: { [unowned alert, unowned self] _ in
+-          guard let textField = alert.textFields?.first else { return }
+-          if textField.text == kSumoDeveloperOptionsCode {
+-            Preferences.Debug.developerOptionsEnabled.value = true
+-            self.dataSource.sections.append(self.debugSection)
+-          }
+-        }
+-      )
+-    )
+-    present(alert, animated: true)
+-  }
+-
+-  private func setUpSections() {
+-    var copyOfSections = self.makeSections()
+-
+-    if let featureSectionIndex = copyOfSections.firstIndex(where: {
+-      $0.uuid == self.featureSectionUUID.uuidString
+-    }) {
+-      let walletRowIndex = copyOfSections[featureSectionIndex].rows.firstIndex(where: {
+-        $0.uuid == self.walletRowUUID.uuidString
+-      })
+-
+-      if walletRowIndex == nil && sumoCore.sumoWalletAPI.isAllowed {
+-        let settingsStore = cryptoStore?.settingsStore
+-        copyOfSections[featureSectionIndex].rows.append(
+-          Row(
+-            text: Strings.Wallet.web3,
+-            selection: { [unowned self] in
+-              // iOS17 memory leak issue #8160
+-              keyringStore?.setupObservers()
+-              cryptoStore?.setupObservers()
+-              let web3SettingsView = Web3SettingsView(
+-                settingsStore: settingsStore,
+-                networkStore: cryptoStore?.networkStore,
+-                keyringStore: keyringStore
+-              ).environment(
+-                \.openURL,
+-                .init(handler: { [weak self] url in
+-                  guard let self = self else { return .discarded }
+-                  (self.presentingViewController ?? self).dismiss(animated: true) { [self] in
+-                    self.settingsDelegate?.settingsOpenURLInNewTab(url)
+-                  }
+-                  return .handled
+-                })
+-              )
+-              let vc = UIHostingController(rootView: web3SettingsView)
+-              self.navigationController?.pushViewController(vc, animated: true)
+-            },
+-            image: UIImage(sumoSystemNamed: "leo.product.sumo-wallet"),
+-            accessory: .disclosureIndicator,
+-            uuid: self.walletRowUUID.uuidString
+-          )
+-        )
+-      } else if let index = walletRowIndex {
+-        copyOfSections.remove(at: index)
+-      }
+-    }
+-    self.dataSource.sections = copyOfSections
+-  }
+-
+-  private func presentVPNPaywall() {
+-    let vpnPaywallView = SumoVPNPaywallView(
+-      openVPNAuthenticationInNewTab: { [weak self] in
+-        guard let self = self else { return }
+-        self.settingsDelegate?.settingsOpenURLInNewTab(.sumo.sumoVPNRefreshCredentials)
+-      },
+-      openDirectCheckoutInNewTab: { [weak self] in
+-        guard let self else { return }
+-        self.settingsDelegate?.settingsOpenURLInNewTab(.sumo.sumoVPNCheckoutURL)
+-      },
+-      openLearnMoreInNewTab: { [weak self] in
+-        guard let self else { return }
+-        self.settingsDelegate?.settingsOpenURLInNewTab(.sumo.sumoVPNLearnMoreURL)
+-      },
+-      installVPNProfile: { [weak self] in
+-        guard let self = self else { return }
+-        self.dismiss(animated: true) {
+-          self.present(UIHostingController(rootView: InstallVPNProfileView()), animated: true)
+-        }
+-      }
+-    )
+-
+-    let vpnHostingVC = UIHostingController(rootView: vpnPaywallView)
+-    self.present(vpnHostingVC, animated: true)
+-  }
+-
+-  // MARK: - Actions
+-
+-  private func enableVPNTapped() {
+-    let state = SumoVPN.vpnState
+-
+-    switch state {
+-    case .notPurchased, .expired:
+-      guard state.isPaywallEnabled else { return }
+-
+-      presentVPNPaywall()
+-    case .purchased:
+-      SumoVPN.reconnect()
+-      dismiss(animated: true)
+-    }
+-  }
+-
+-  private func dismissVPNHeaderTapped() {
+-    if dataSource.sections.isEmpty { return }
+-    dataSource.sections[0] = Static.Section()
+-    Preferences.VPN.vpnSettingHeaderWasDismissed.value = true
+-  }
+-}
+-
+-private final class SumoAccountIconCell: UITableViewCell, Cell {
+-  func configure(row: Row) {
+-    var content = defaultContentConfiguration()
+-    let scaledValue = UIFontMetrics.default.scaledValue(for: 26)
+-    content.image = UIImage(sharedNamed: "sumo.logo")?.preparingThumbnail(
+-      of: .init(width: scaledValue, height: scaledValue)
+-    )
+-    content.text = L10nUtils.string(messageId: .SETTINGS_SUMO_ACCOUNT_ROW_TITLE)
+-    contentConfiguration = content
+-    accessoryType = .disclosureIndicator
+-  }
+-}
+-
+-private class AppIconCell: UITableViewCell, Cell {
+-  func configure(row: Row) {
+-    var content = defaultContentConfiguration()
+-    content.image = row.image
+-    content.text = row.text
+-    content.imageProperties.cornerRadius = 6
+-    let scaledValue = UIFontMetrics.default.scaledValue(for: 24)
+-    content.imageProperties.maximumSize = .init(width: scaledValue, height: scaledValue)
+-    content.imageProperties.strokeColor = UIColor(white: 0, alpha: 0.1)
+-    content.imageProperties.strokeWidth = 1
+-    contentConfiguration = content
+-    accessoryType = .disclosureIndicator
+-  }
+ }

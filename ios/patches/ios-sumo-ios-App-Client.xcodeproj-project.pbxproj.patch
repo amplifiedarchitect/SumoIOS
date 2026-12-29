@@ -1,0 +1,3372 @@
+diff --git a/ios/sumo-ios/App/Client.xcodeproj/project.pbxproj b/ios/sumo-ios/App/Client.xcodeproj/project.pbxproj
+index 6b2d0bfa1a09a0ecdda7d35c5aa024df20a13f32..73ef0f4cc273aba97f75268baccf333e358ca5cf 100644
+--- a/ios/sumo-ios/App/Client.xcodeproj/project.pbxproj
++++ b/ios/sumo-ios/App/Client.xcodeproj/project.pbxproj
+@@ -7,9 +7,7 @@
+ 	objects = {
+ 
+ /* Begin PBXBuildFile section */
+-		0A1DF486244A2ECB00541FE4 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A1DF485244A2ECB00541FE4 /* NetworkExtension.framework */; };
+ 		0A5E04F923FEADA800E5A3E9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 0A5E04F823FEADA800E5A3E9 /* LaunchScreen.storyboard */; };
+-		0A5E04FB23FEB53700E5A3E9 /* LaunchScreen.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0A5E04FA23FEB53700E5A3E9 /* LaunchScreen.xcassets */; };
+ 		270ECFC82838210F0089B8B7 /* Sumo in Frameworks */ = {isa = PBXBuildFile; productRef = 270ECFC72838210F0089B8B7 /* Sumo */; };
+ 		2714EE6B2AF2D4CD002090A9 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2714EE6A2AF2D4CD002090A9 /* AuthenticationServices.framework */; };
+ 		2714EE6E2AF2D4CD002090A9 /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2714EE6D2AF2D4CD002090A9 /* CredentialProviderViewController.swift */; };
+@@ -19,18 +17,10 @@
+ 		271C57792B07F036008D824E /* CredentialProviderUI in Frameworks */ = {isa = PBXBuildFile; productRef = 271C57782B07F036008D824E /* CredentialProviderUI */; };
+ 		271D3F9A2E007B220093539A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 2FE7D54B2B50A11A0039FBA4 /* InfoPlist.strings */; };
+ 		271D3F9B2E007B2A0093539A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 59B6912121B695A400E9388E /* InfoPlist.strings */; };
+-		272947DE29C8DB2000BF2FDC /* topics_news.en_US.json in Resources */ = {isa = PBXBuildFile; fileRef = 27444B6A29831BBE002E1EBE /* topics_news.en_US.json */; };
+-		272947E329C8F86A00BF2FDC /* NewsTopicsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272947E029C8F6F200BF2FDC /* NewsTopicsModel.swift */; };
+-		272FC5AF2979EA700027C53D /* TopNewsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272FC5AE2979E9D60027C53D /* TopNewsWidget.swift */; };
+ 		27462BEA29DF39EE00715268 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = 27462BE929DF39EE00715268 /* OrderedCollections */; };
+ 		27466BB1288EDB9C00584C90 /* RuntimeWarnings in Frameworks */ = {isa = PBXBuildFile; productRef = 27466BB0288EDB9C00584C90 /* RuntimeWarnings */; };
+-		2749F5CA2D088E6500A5DAAB /* SumoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2749F5C92D088E6500A5DAAB /* SumoCore */; };
+-		2759468D29CCB62F0094BDDE /* GRDWireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2759468C29CCB62F0094BDDE /* GRDWireGuardKit */; };
+-		2759468F29CCB6350094BDDE /* GRDWireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2759468E29CCB6350094BDDE /* GRDWireGuardKit */; };
+ 		2787B06A2B7ED260004796F8 /* SumoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2787B0692B7ED260004796F8 /* SumoCore */; };
+-		278852E42ACDC26B005395CF /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = 278852E32ACDC26B005395CF /* Playlist */; };
+ 		278852E62ACDE795005395CF /* UserAgent in Frameworks */ = {isa = PBXBuildFile; productRef = 278852E52ACDE795005395CF /* UserAgent */; };
+-		278BB9FF297B0A1E00690BE3 /* TopNewsListWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278BB9FE297B0A1E00690BE3 /* TopNewsListWidget.swift */; };
+ 		279366882EB26E0300599776 /* OpenInSumoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279366872EB26DD400599776 /* OpenInSumoViewController.swift */; };
+ 		279366892EB26E0300599776 /* OpenInSumoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279366872EB26DD400599776 /* OpenInSumoViewController.swift */; };
+ 		279A828E28FEF01E00F55A5E /* SumoWidgets.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = CA0391E5271E1382000EB13C /* SumoWidgets.intentdefinition */; settings = {ATTRIBUTES = (no_codegen, ); }; };
+@@ -45,20 +35,16 @@
+ 		27D5907129B7BA1B00AE9989 /* Preferences in Frameworks */ = {isa = PBXBuildFile; productRef = 27D5907029B7BA1B00AE9989 /* Preferences */; };
+ 		27D6761A282DA10700BCE16E /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 27D67619282DA10700BCE16E /* Icons.xcassets */; };
+ 		27D67623282DAD3700BCE16E /* BrowserIntents.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 27D67621282DAD3700BCE16E /* BrowserIntents.intentdefinition */; settings = {ATTRIBUTES = (no_codegen, ); }; };
+-		27D7FF4A29B7BF030096DD93 /* CodableHelpers in Frameworks */ = {isa = PBXBuildFile; productRef = 272FC5B02979F3AD0027C53D /* CodableHelpers */; };
+ 		27D7FF5329BA69330096DD93 /* SumoShields in Frameworks */ = {isa = PBXBuildFile; productRef = 27D7FF5229BA69330096DD93 /* SumoShields */; };
+ 		27D7FF5529BA69E50096DD93 /* SumoShields in Frameworks */ = {isa = PBXBuildFile; productRef = 27D7FF5429BA69E50096DD93 /* SumoShields */; };
+ 		27D7FF5B29BA75FB0096DD93 /* WidgetStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D7FF5A29BA75AD0096DD93 /* WidgetStrings.swift */; };
+ 		27D7FF5E29BA784C0096DD93 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 27D7FF6029BA784C0096DD93 /* Localizable.strings */; };
+-		27D7FF7329BB816E0096DD93 /* PrivateCDN in Frameworks */ = {isa = PBXBuildFile; productRef = 27D7FF7229BB816E0096DD93 /* PrivateCDN */; };
+-		27D972E628BD4D9900DDCF79 /* SumoNews in Frameworks */ = {isa = PBXBuildFile; productRef = 27D972E528BD4D9900DDCF79 /* SumoNews */; };
+ 		27DB270828BE9CB4005CB7AC /* LockScreenFavoriteWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DB270728BE9CAE005CB7AC /* LockScreenFavoriteWidget.swift */; };
+ 		27E998272B7BE1BC00D9ECF7 /* SumoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 27E998262B7BE1BC00D9ECF7 /* SumoCore */; };
+ 		27F4439F2135E11200296C58 /* ShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 27F443952135E11200296C58 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		27FA21752837F8EA00FA2C45 /* BrowserIntentsModels in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA21742837F8EA00FA2C45 /* BrowserIntentsModels */; };
+ 		27FA217B2837F95400FA2C45 /* Strings in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA217A2837F95400FA2C45 /* Strings */; };
+ 		27FA217F2837FB0100FA2C45 /* SumoShared in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA217E2837FB0100FA2C45 /* SumoShared */; };
+-		27FA21812837FB0100FA2C45 /* BraveWallet in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA21802837FB0100FA2C45 /* BraveWallet */; };
+ 		27FA21832837FB0100FA2C45 /* Data in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA21822837FB0100FA2C45 /* Data */; };
+ 		27FA21892837FB0100FA2C45 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = 27FA21882837FB0100FA2C45 /* Shared */; };
+ 		27FA21A42838019000FA2C45 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 27FA21902838018E00FA2C45 /* InfoPlist.strings */; };
+@@ -67,9 +53,6 @@
+ 		2F6931B7260CFB3700ECEB38 /* IntentHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6931B6260CFB3700ECEB38 /* IntentHandler.swift */; };
+ 		2F6931BB260CFB3700ECEB38 /* BrowserIntents.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 2F6931B4260CFB3700ECEB38 /* BrowserIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		2FC7DF7B2B5AE98E0092553B /* ActionExtensionIcons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2FC7DF7A2B5AE98E0092553B /* ActionExtensionIcons.xcassets */; };
+-		2FD860C229C3D677005AADD1 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A1DF485244A2ECB00541FE4 /* NetworkExtension.framework */; };
+-		2FD860C529C3D686005AADD1 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD860C429C3D686005AADD1 /* PacketTunnelProvider.swift */; };
+-		2FD860CA29C3D686005AADD1 /* SumoWireGuard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 2FD860C129C3D677005AADD1 /* SumoWireGuard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		2FE7D51D2B509DA40039FBA4 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FE7D51C2B509DA40039FBA4 /* UniformTypeIdentifiers.framework */; };
+ 		2FE7D5292B509DA50039FBA4 /* ActionExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 2FE7D51B2B509DA40039FBA4 /* ActionExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ 		441A6360272445F9001492C3 /* StatDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441A635F272444DE001492C3 /* StatDataModel.swift */; };
+@@ -78,10 +61,7 @@
+ 		44A8A37B2BADE8D2004D1BF1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 44A8A37A2BADE8D2004D1BF1 /* PrivacyInfo.xcprivacy */; };
+ 		44A8A37D2BADE919004D1BF1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 44A8A37C2BADE919004D1BF1 /* PrivacyInfo.xcprivacy */; };
+ 		5E0A9A6F306DD52A0011BA35 /* ShortcutControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A9A6E306DD52A0011BA35 /* ShortcutControlWidget.swift */; };
+-		5E4C2A133040B2930081E1DE /* BraveSearchControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4C2A0C3040B2930081E1DE /* BraveSearchControlWidget.swift */; };
+-		5E4C2A163040B2930081E1DE /* AskSumoControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4C2A0E3040B2930081E1DE /* AskSumoControlWidget.swift */; };
+ 		5E8CD8E123D5E3DA00548FC0 /* libarchive.2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8CD8E023D5E3D100548FC0 /* libarchive.2.tbd */; };
+-		5EE5918123A290E000E8E8DE /* CoreNFC.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F926647A234D4EF400359492 /* CoreNFC.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+ 		7DDE6308292FEC9500B8B585 /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = 7DDE6307292FEC9500B8B585 /* SDWebImage */; };
+ 		CA0391B4271E1023000EB13C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CA0391B3271E1023000EB13C /* WidgetKit.framework */; };
+ 		CA0391B6271E1023000EB13C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CA0391B5271E1023000EB13C /* SwiftUI.framework */; };
+@@ -96,7 +76,6 @@
+ 		CA986FB2298C1249000C6DD8 /* SumoWidgetsModels in Frameworks */ = {isa = PBXBuildFile; productRef = CA986FB1298C1249000C6DD8 /* SumoWidgetsModels */; };
+ 		CA986FB4298C1254000C6DD8 /* SumoWidgetsModels in Frameworks */ = {isa = PBXBuildFile; productRef = CA986FB3298C1254000C6DD8 /* SumoWidgetsModels */; };
+ 		CAADEFE026E2707F0020DC4C /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAADEFDF26E2707F0020DC4C /* SceneDelegate.swift */; };
+-		CAAE653D287C9FCF00FA44A3 /* CPTemplateApplicationSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAE653C287C9FCF00FA44A3 /* CPTemplateApplicationSceneDelegate.swift */; };
+ 		CABDE77F2A55DD1C00A388A4 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CABDE77E2A55DD1C00A388A4 /* AppState.swift */; };
+ 		D522706430375C3200BC8DCD /* SumoStrings in Frameworks */ = {isa = PBXBuildFile; productRef = D522706330375C3200BC8DCD /* SumoStrings */; };
+ 		E6231C011B90A44F005ABB0D /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = E6231C001B90A44F005ABB0D /* libz.tbd */; };
+@@ -126,13 +105,6 @@
+ 			remoteGlobalIDString = 2F6931B3260CFB3700ECEB38;
+ 			remoteInfo = BrowserIntents;
+ 		};
+-		2FD860C829C3D686005AADD1 /* PBXContainerItemProxy */ = {
+-			isa = PBXContainerItemProxy;
+-			containerPortal = F84B21B61A090F8100AAB793 /* Project object */;
+-			proxyType = 1;
+-			remoteGlobalIDString = 2FD860C029C3D676005AADD1;
+-			remoteInfo = SumoWireGuard;
+-		};
+ 		2FE7D5272B509DA50039FBA4 /* PBXContainerItemProxy */ = {
+ 			isa = PBXContainerItemProxy;
+ 			containerPortal = F84B21B61A090F8100AAB793 /* Project object */;
+@@ -169,7 +141,6 @@
+ 				CA8B4AF0276A8339002120F7 /* SumoWidgetsExtension.appex in Embed App Extensions */,
+ 				27F4439F2135E11200296C58 /* ShareExtension.appex in Embed App Extensions */,
+ 				2714EE762AF2D4CD002090A9 /* AutoFillProvider.appex in Embed App Extensions */,
+-				2FD860CA29C3D686005AADD1 /* SumoWireGuard.appex in Embed App Extensions */,
+ 				2FE7D5292B509DA50039FBA4 /* ActionExtension.appex in Embed App Extensions */,
+ 				2F6931BB260CFB3700ECEB38 /* BrowserIntents.appex in Embed App Extensions */,
+ 			);
+@@ -179,14 +150,9 @@
+ /* End PBXCopyFilesBuildPhase section */
+ 
+ /* Begin PBXFileReference section */
+-		0A1DF485244A2ECB00541FE4 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
+-		0A24F837233EB5B4004D2F3A /* Release-AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release-AppStore.xcconfig"; sourceTree = "<group>"; };
+ 		0A24F838233EB5B4004D2F3A /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+-		0A24F839233EB5B4004D2F3A /* Beta.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Beta.xcconfig; sourceTree = "<group>"; };
+-		0A24F846233EB5B5004D2F3A /* Nightly.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Nightly.xcconfig; sourceTree = "<group>"; };
+ 		0A24F847233EB5B5004D2F3A /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+ 		0A5E04F823FEADA800E5A3E9 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+-		0A5E04FA23FEB53700E5A3E9 /* LaunchScreen.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LaunchScreen.xcassets; sourceTree = "<group>"; };
+ 		0A60A1882358AF9E00953CA8 /* Sumo.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; name = Sumo.xctestplan; path = Client.xcodeproj/Sumo.xctestplan; sourceTree = "<group>"; };
+ 		0A6AC4E824484FBC003D1ED7 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+ 		2703FC14284FDB6300970FD2 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = Shortcuts/ru.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+@@ -195,7 +161,6 @@
+ 		2714EE6A2AF2D4CD002090A9 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
+ 		2714EE6D2AF2D4CD002090A9 /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
+ 		2714EE722AF2D4CD002090A9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+-		2714EE802AF2FFBC002090A9 /* AutoFillProvider.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AutoFillProvider.entitlements; sourceTree = "<group>"; };
+ 		2714EE8C2AF3F476002090A9 /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
+ 		271D0F3A284FDB12002BCF91 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = Shortcuts/it.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		271D3F9C2E007EC40093539A /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+@@ -211,16 +176,11 @@
+ 		271D3FA62E007ED30093539A /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+ 		271D3FA72E007ED50093539A /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+ 		27262B4C28BEB3D800A2E526 /* Intents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Intents.framework; path = System/Library/Frameworks/Intents.framework; sourceTree = SDKROOT; };
+-		272947E029C8F6F200BF2FDC /* NewsTopicsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsTopicsModel.swift; sourceTree = "<group>"; };
+-		272FC5AE2979E9D60027C53D /* TopNewsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopNewsWidget.swift; sourceTree = "<group>"; };
+ 		273DFB18284FDB1D007781AF /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = Shortcuts/ja.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+-		27444B6A29831BBE002E1EBE /* topics_news.en_US.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = topics_news.en_US.json; sourceTree = "<group>"; };
+ 		27465DC3284FDB6F0056FDB2 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = Shortcuts/sv.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+-		2749F5B72D088E0100A5DAAB /* WebShell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WebShell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		275A4C39284FDB290016F5A8 /* ko-KR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko-KR"; path = "Shortcuts/ko-KR.lproj/BrowserIntents.strings"; sourceTree = "<group>"; };
+ 		276FEA8B284FDB7A001A0718 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = Shortcuts/tr.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		277CA004284FDB34002E8470 /* ms */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ms; path = Shortcuts/ms.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+-		278BB9FE297B0A1E00690BE3 /* TopNewsListWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopNewsListWidget.swift; sourceTree = "<group>"; };
+ 		279366872EB26DD400599776 /* OpenInSumoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenInSumoViewController.swift; sourceTree = "<group>"; };
+ 		27995074284FDAE400BC2054 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = Shortcuts/de.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		279AC848284FDB8600238C32 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = Shortcuts/uk.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+@@ -228,7 +188,6 @@
+ 		279F8EE3300FFE9600B80983 /* MarketplaceKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MarketplaceKit.framework; path = System/Library/Frameworks/MarketplaceKit.framework; sourceTree = SDKROOT; };
+ 		27A28ED428C00C19001466A4 /* LockScreenShortcutWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenShortcutWidget.swift; sourceTree = "<group>"; };
+ 		27AC169623834510004BE19C /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+-		27AC7CF724C759BE00441317 /* Enterprise.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Enterprise.entitlements; sourceTree = "<group>"; };
+ 		27BFC5AB284FDAEF003F428E /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Shortcuts/es.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		27C3AF2C284FDB4C0079BFBE /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = Shortcuts/pl.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		27C601AC284FDB91002BAF19 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = Shortcuts/zh.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+@@ -255,10 +214,7 @@
+ 		27DB270728BE9CAE005CB7AC /* LockScreenFavoriteWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenFavoriteWidget.swift; sourceTree = "<group>"; };
+ 		27DD1330284FDAFB004E1E1F /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = Shortcuts/fr.lproj/BrowserIntents.strings; sourceTree = "<group>"; };
+ 		27E30417284FDB57009A07F2 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "Shortcuts/pt-BR.lproj/BrowserIntents.strings"; sourceTree = "<group>"; };
+-		27EDE18129A7D98000F34870 /* Debug (AppStore).entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Debug (AppStore).entitlements"; sourceTree = "<group>"; };
+-		27EDE18229A7DA0E00F34870 /* Debug-AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Debug-AppStore.xcconfig"; sourceTree = "<group>"; };
+ 		27EEEDB52507CE1C00024038 /* Release.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+-		27EEEDB72507D51E00024038 /* Release (AppStore).entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Release (AppStore).entitlements"; sourceTree = "<group>"; };
+ 		27F443952135E11200296C58 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		27F4439C2135E11200296C58 /* ShareExtension.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ShareExtension.plist; sourceTree = "<group>"; };
+ 		27FA21912838018E00FA2C45 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = SupportingFiles/fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+@@ -284,19 +240,7 @@
+ 		2F6931B4260CFB3700ECEB38 /* BrowserIntents.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BrowserIntents.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		2F6931B6260CFB3700ECEB38 /* IntentHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentHandler.swift; sourceTree = "<group>"; };
+ 		2F6931B8260CFB3700ECEB38 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+-		2F6931CD260CFB5300ECEB38 /* BrowserIntents.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BrowserIntents.entitlements; sourceTree = "<group>"; };
+-		2F69320A260D021D00ECEB38 /* BrowserIntentsDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BrowserIntentsDebug.entitlements; sourceTree = "<group>"; };
+-		2F69320C260D03B000ECEB38 /* BrowserIntentsRelease (AppStore).entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "BrowserIntentsRelease (AppStore).entitlements"; sourceTree = "<group>"; };
+-		2F69320D260D048400ECEB38 /* BrowserIntentsRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BrowserIntentsRelease.entitlements; sourceTree = "<group>"; };
+-		2F69320E260D056100ECEB38 /* BrowserIntentsBeta.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BrowserIntentsBeta.entitlements; sourceTree = "<group>"; };
+-		2F93A97B29C8CD6C00C7C158 /* SumoWireGuardBeta.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = SumoWireGuardBeta.entitlements; sourceTree = "<group>"; };
+-		2F93A97C29C8CDB200C7C158 /* SumoWireGuardDebug.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = SumoWireGuardDebug.entitlements; sourceTree = "<group>"; };
+-		2F93A97E29C8CF1300C7C158 /* SumoWireGuardNightly.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = SumoWireGuardNightly.entitlements; sourceTree = "<group>"; };
+-		2F93A98029C8CFAF00C7C158 /* SumoWireGuardRelease.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = SumoWireGuardRelease.entitlements; sourceTree = "<group>"; };
+ 		2FC7DF7A2B5AE98E0092553B /* ActionExtensionIcons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = ActionExtensionIcons.xcassets; sourceTree = "<group>"; };
+-		2FD860C129C3D677005AADD1 /* SumoWireGuard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SumoWireGuard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+-		2FD860C429C3D686005AADD1 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
+-		2FD860C629C3D686005AADD1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+ 		2FE7D51B2B509DA40039FBA4 /* ActionExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ActionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		2FE7D51C2B509DA40039FBA4 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+ 		2FE7D5262B509DA50039FBA4 /* ActionExtension.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ActionExtension.plist; sourceTree = "<group>"; };
+@@ -437,8 +381,6 @@
+ 		59B691DE21B6965C00E9388E /* ko-KR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko-KR"; path = "ko-KR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+ 		59B691E921B6966C00E9388E /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+ 		5E0A9A6E306DD52A0011BA35 /* ShortcutControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutControlWidget.swift; sourceTree = "<group>"; };
+-		5E4C2A0C3040B2930081E1DE /* BraveSearchControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BraveSearchControlWidget.swift; sourceTree = "<group>"; };
+-		5E4C2A0E3040B2930081E1DE /* AskSumoControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSumoControlWidget.swift; sourceTree = "<group>"; };
+ 		5E8CD8E023D5E3D100548FC0 /* libarchive.2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libarchive.2.tbd; path = usr/lib/libarchive.2.tbd; sourceTree = SDKROOT; };
+ 		7D2697692E7B9AE20058A3DF /* sr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sr; path = "sr-Cyrl.lproj/SumoWidgets.strings"; sourceTree = "<group>"; };
+ 		7D26976A2E7B9AE20058A3DF /* sr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sr; path = "sr-Cyrl.lproj/Localizable.strings"; sourceTree = "<group>"; };
+@@ -494,44 +436,22 @@
+ 		CA0391B8271E1023000EB13C /* SumoWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SumoWidgets.swift; sourceTree = "<group>"; };
+ 		CA0391BB271E1026000EB13C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+ 		CA0391BD271E1026000EB13C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+-		CA0391BE271E1026000EB13C /* SumoWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SumoWidgets.entitlements; sourceTree = "<group>"; };
+-		CA0391DB271E12F7000EB13C /* WidgetNightly.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = WidgetNightly.entitlements; sourceTree = "<group>"; };
+-		CA0391DC271E12F7000EB13C /* WidgetRelease.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = WidgetRelease.entitlements; sourceTree = "<group>"; };
+-		CA0391DD271E12F7000EB13C /* WidgetBeta.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = WidgetBeta.entitlements; sourceTree = "<group>"; };
+-		CA0391DE271E12F8000EB13C /* WidgetDebug.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = WidgetDebug.entitlements; sourceTree = "<group>"; };
+ 		CA0391E4271E1382000EB13C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.intentdefinition; name = Base; path = Base.lproj/SumoWidgets.intentdefinition; sourceTree = "<group>"; };
+ 		CA0391F3271E143F000EB13C /* ShortcutsWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutsWidget.swift; sourceTree = "<group>"; };
+ 		CA0391F4271E143F000EB13C /* FavoritesWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FavoritesWidget.swift; sourceTree = "<group>"; };
+ 		CA0391F6271E143F000EB13C /* StatsWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatsWidget.swift; sourceTree = "<group>"; };
+ 		CA0391F7271E143F000EB13C /* SingleStatWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SingleStatWidget.swift; sourceTree = "<group>"; };
+ 		CAADEFDF26E2707F0020DC4C /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+-		CAAE653C287C9FCF00FA44A3 /* CPTemplateApplicationSceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPTemplateApplicationSceneDelegate.swift; sourceTree = "<group>"; };
+ 		CABDE77E2A55DD1C00A388A4 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+ 		E6231C001B90A44F005ABB0D /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+ 		E6231C041B90A472005ABB0D /* libxml2.2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libxml2.2.tbd; path = usr/lib/libxml2.2.tbd; sourceTree = SDKROOT; };
+-		E62AC15F1E956AFC00843532 /* Nightly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Nightly.entitlements; sourceTree = "<group>"; };
+-		E6F738741EB7A8D300B50143 /* Debug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Debug.entitlements; sourceTree = "<group>"; };
+-		E6F738751EB7A97100B50143 /* Beta.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Beta.entitlements; sourceTree = "<group>"; };
+-		E6F738761EB7A97500B50143 /* Release.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Release.entitlements; sourceTree = "<group>"; };
+ 		F84B21BE1A090F8100AAB793 /* Client.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Client.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		F84B21E51A0910F600AAB793 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; lineEnding = 0; path = AppDelegate.swift; sourceTree = "<group>"; };
+ 		F84B22431A09165600AAB793 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = SupportingFiles/Info.plist; sourceTree = "<group>"; };
+-		F926647A234D4EF400359492 /* CoreNFC.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreNFC.framework; path = System/Library/Frameworks/CoreNFC.framework; sourceTree = SDKROOT; };
+ /* End PBXFileReference section */
+ 
+-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+-		2749F5CC2D08904200A5DAAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+-			membershipExceptions = (
+-				Info.plist,
+-			);
+-			target = 2749F5B62D088E0100A5DAAB /* WebShell */;
+-		};
+-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+-
+ /* Begin PBXFileSystemSynchronizedRootGroup section */
+ 		272B79CE2E71D9D10034698E /* AppIcons */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AppIcons; sourceTree = "<group>"; };
+-		2749F5B82D088E0100A5DAAB /* WebShell */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2749F5CC2D08904200A5DAAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WebShell; sourceTree = "<group>"; };
+ /* End PBXFileSystemSynchronizedRootGroup section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -545,14 +465,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2749F5B42D088E0100A5DAAB /* Frameworks */ = {
+-			isa = PBXFrameworksBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-				2749F5CA2D088E6500A5DAAB /* SumoCore in Frameworks */,
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		27F443922135E11200296C58 /* Frameworks */ = {
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -569,21 +481,14 @@
+ 				27FA21832837FB0100FA2C45 /* Data in Frameworks */,
+ 				27FA21892837FB0100FA2C45 /* Shared in Frameworks */,
+ 				27C1C5ED29B6AA8800739BE5 /* Preferences in Frameworks */,
+-				5EE5918123A290E000E8E8DE /* CoreNFC.framework in Frameworks */,
+ 				5E8CD8E123D5E3DA00548FC0 /* libarchive.2.tbd in Frameworks */,
+ 				E6231C051B90A472005ABB0D /* libxml2.2.tbd in Frameworks */,
+ 				E6231C011B90A44F005ABB0D /* libz.tbd in Frameworks */,
+-				2759468F29CCB6350094BDDE /* GRDWireGuardKit in Frameworks */,
+-				27D972E628BD4D9900DDCF79 /* SumoNews in Frameworks */,
+ 				27D7FF5329BA69330096DD93 /* SumoShields in Frameworks */,
+ 				27FA217F2837FB0100FA2C45 /* SumoShared in Frameworks */,
+-				27D7FF7329BB816E0096DD93 /* PrivateCDN in Frameworks */,
+ 				279F8EE4300FFE9600B80983 /* MarketplaceKit.framework in Frameworks */,
+ 				2714EE8E2AF3F656002090A9 /* AuthenticationServices.framework in Frameworks */,
+ 				278852E62ACDE795005395CF /* UserAgent in Frameworks */,
+-				27FA21812837FB0100FA2C45 /* BraveWallet in Frameworks */,
+-				278852E42ACDC26B005395CF /* Playlist in Frameworks */,
+-				0A1DF486244A2ECB00541FE4 /* NetworkExtension.framework in Frameworks */,
+ 				27466BB1288EDB9C00584C90 /* RuntimeWarnings in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -599,15 +504,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2FD860BE29C3D676005AADD1 /* Frameworks */ = {
+-			isa = PBXFrameworksBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-				2759468D29CCB62F0094BDDE /* GRDWireGuardKit in Frameworks */,
+-				2FD860C229C3D677005AADD1 /* NetworkExtension.framework in Frameworks */,
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		2FE7D5182B509DA40039FBA4 /* Frameworks */ = {
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -621,7 +517,6 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				27462BEA29DF39EE00715268 /* OrderedCollections in Frameworks */,
+-				27D7FF4A29B7BF030096DD93 /* CodableHelpers in Frameworks */,
+ 				D522706430375C3200BC8DCD /* SumoStrings in Frameworks */,
+ 				27FA217B2837F95400FA2C45 /* Strings in Frameworks */,
+ 				27D5906F29B7BA1000AE9989 /* SumoShared in Frameworks */,
+@@ -643,11 +538,7 @@
+ 			children = (
+ 				0A24F847233EB5B5004D2F3A /* Base.xcconfig */,
+ 				0A24F838233EB5B4004D2F3A /* Debug.xcconfig */,
+-				27EDE18229A7DA0E00F34870 /* Debug-AppStore.xcconfig */,
+-				0A24F846233EB5B5004D2F3A /* Nightly.xcconfig */,
+-				0A24F839233EB5B4004D2F3A /* Beta.xcconfig */,
+ 				27EEEDB52507CE1C00024038 /* Release.xcconfig */,
+-				0A24F837233EB5B4004D2F3A /* Release-AppStore.xcconfig */,
+ 			);
+ 			path = Configuration;
+ 			sourceTree = "<group>";
+@@ -662,8 +553,6 @@
+ 				4493D2EB2BA324EE00E063BB /* PrivacyInfo.xcprivacy */,
+ 				E652F6F91BF66A79007FFDD6 /* Delegates */,
+ 				0A5E04F823FEADA800E5A3E9 /* LaunchScreen.storyboard */,
+-				0A5E04FA23FEB53700E5A3E9 /* LaunchScreen.xcassets */,
+-				E689C6FF1E0C716F008BAADB /* Entitlements */,
+ 			);
+ 			path = iOS;
+ 			sourceTree = "<group>";
+@@ -671,7 +560,6 @@
+ 		2714EE6C2AF2D4CD002090A9 /* AutoFillProvider */ = {
+ 			isa = PBXGroup;
+ 			children = (
+-				2714EE7F2AF2FFBC002090A9 /* Entitlements */,
+ 				2714EE6D2AF2D4CD002090A9 /* CredentialProviderViewController.swift */,
+ 				2714EE722AF2D4CD002090A9 /* Info.plist */,
+ 				2714EE8C2AF3F476002090A9 /* Main.storyboard */,
+@@ -680,30 +568,6 @@
+ 			path = AutoFillProvider;
+ 			sourceTree = "<group>";
+ 		};
+-		2714EE7F2AF2FFBC002090A9 /* Entitlements */ = {
+-			isa = PBXGroup;
+-			children = (
+-				2714EE802AF2FFBC002090A9 /* AutoFillProvider.entitlements */,
+-			);
+-			path = Entitlements;
+-			sourceTree = "<group>";
+-		};
+-		272947DF29C8DE4300BF2FDC /* NewsTopics */ = {
+-			isa = PBXGroup;
+-			children = (
+-				272947E029C8F6F200BF2FDC /* NewsTopicsModel.swift */,
+-			);
+-			path = NewsTopics;
+-			sourceTree = "<group>";
+-		};
+-		27444B6929831B9E002E1EBE /* DevelopmentAssets */ = {
+-			isa = PBXGroup;
+-			children = (
+-				27444B6A29831BBE002E1EBE /* topics_news.en_US.json */,
+-			);
+-			path = DevelopmentAssets;
+-			sourceTree = "<group>";
+-		};
+ 		279366862EB26DC000599776 /* Shared */ = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -721,22 +585,9 @@
+ 			path = ShareExtension;
+ 			sourceTree = "<group>";
+ 		};
+-		2F4A572629E73D1C003454F8 /* Entitlements */ = {
+-			isa = PBXGroup;
+-			children = (
+-				2F69320E260D056100ECEB38 /* BrowserIntentsBeta.entitlements */,
+-				2F69320D260D048400ECEB38 /* BrowserIntentsRelease.entitlements */,
+-				2F69320C260D03B000ECEB38 /* BrowserIntentsRelease (AppStore).entitlements */,
+-				2F69320A260D021D00ECEB38 /* BrowserIntentsDebug.entitlements */,
+-				2F6931CD260CFB5300ECEB38 /* BrowserIntents.entitlements */,
+-			);
+-			path = Entitlements;
+-			sourceTree = "<group>";
+-		};
+ 		2F6931B5260CFB3700ECEB38 /* BrowserIntents */ = {
+ 			isa = PBXGroup;
+ 			children = (
+-				2F4A572629E73D1C003454F8 /* Entitlements */,
+ 				2F6931B6260CFB3700ECEB38 /* IntentHandler.swift */,
+ 				2F6931B8260CFB3700ECEB38 /* Info.plist */,
+ 				44A8A37C2BADE919004D1BF1 /* PrivacyInfo.xcprivacy */,
+@@ -744,27 +595,6 @@
+ 			path = BrowserIntents;
+ 			sourceTree = "<group>";
+ 		};
+-		2F93A98129C8D0FD00C7C158 /* Entitlements */ = {
+-			isa = PBXGroup;
+-			children = (
+-				2F93A97B29C8CD6C00C7C158 /* SumoWireGuardBeta.entitlements */,
+-				2F93A97C29C8CDB200C7C158 /* SumoWireGuardDebug.entitlements */,
+-				2F93A97E29C8CF1300C7C158 /* SumoWireGuardNightly.entitlements */,
+-				2F93A98029C8CFAF00C7C158 /* SumoWireGuardRelease.entitlements */,
+-			);
+-			path = Entitlements;
+-			sourceTree = "<group>";
+-		};
+-		2FD860C329C3D686005AADD1 /* SumoWireGuard */ = {
+-			isa = PBXGroup;
+-			children = (
+-				2F93A98129C8D0FD00C7C158 /* Entitlements */,
+-				2FD860C429C3D686005AADD1 /* PacketTunnelProvider.swift */,
+-				2FD860C629C3D686005AADD1 /* Info.plist */,
+-			);
+-			path = SumoWireGuard;
+-			sourceTree = "<group>";
+-		};
+ 		2FE7D51E2B509DA50039FBA4 /* ActionExtension */ = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -779,11 +609,9 @@
+ 			isa = PBXGroup;
+ 			children = (
+ 				279F8EE3300FFE9600B80983 /* MarketplaceKit.framework */,
+-				0A1DF485244A2ECB00541FE4 /* NetworkExtension.framework */,
+ 				0A6AC4E824484FBC003D1ED7 /* StoreKit.framework */,
+ 				5E8CD8E023D5E3D100548FC0 /* libarchive.2.tbd */,
+ 				27AC169623834510004BE19C /* UserNotifications.framework */,
+-				F926647A234D4EF400359492 /* CoreNFC.framework */,
+ 				E6231C041B90A472005ABB0D /* libxml2.2.tbd */,
+ 				E6231C001B90A44F005ABB0D /* libz.tbd */,
+ 				CA0391B3271E1023000EB13C /* WidgetKit.framework */,
+@@ -798,48 +626,28 @@
+ 		CA0391B7271E1023000EB13C /* SumoWidgets */ = {
+ 			isa = PBXGroup;
+ 			children = (
+-				272947DF29C8DE4300BF2FDC /* NewsTopics */,
+-				27444B6929831B9E002E1EBE /* DevelopmentAssets */,
+-				CA0391DA271E12D9000EB13C /* Entitlements */,
+ 				27A28ED428C00C19001466A4 /* LockScreenShortcutWidget.swift */,
+ 				27DB270728BE9CAE005CB7AC /* LockScreenFavoriteWidget.swift */,
+-				5E4C2A0C3040B2930081E1DE /* BraveSearchControlWidget.swift */,
+-				5E4C2A0E3040B2930081E1DE /* AskSumoControlWidget.swift */,
+ 				CA0391F4271E143F000EB13C /* FavoritesWidget.swift */,
+ 				5E0A9A6E306DD52A0011BA35 /* ShortcutControlWidget.swift */,
+ 				CA0391F3271E143F000EB13C /* ShortcutsWidget.swift */,
+ 				CA0391F6271E143F000EB13C /* StatsWidget.swift */,
+ 				CA0391F7271E143F000EB13C /* SingleStatWidget.swift */,
+ 				441A635F272444DE001492C3 /* StatDataModel.swift */,
+-				272FC5AE2979E9D60027C53D /* TopNewsWidget.swift */,
+-				278BB9FE297B0A1E00690BE3 /* TopNewsListWidget.swift */,
+ 				CA0391B8271E1023000EB13C /* SumoWidgets.swift */,
+ 				27D7FF5A29BA75AD0096DD93 /* WidgetStrings.swift */,
+ 				CA0391E5271E1382000EB13C /* SumoWidgets.intentdefinition */,
+ 				CA0391BB271E1026000EB13C /* Assets.xcassets */,
+ 				CA0391BD271E1026000EB13C /* Info.plist */,
+-				CA0391BE271E1026000EB13C /* SumoWidgets.entitlements */,
+ 				27D7FF6029BA784C0096DD93 /* Localizable.strings */,
+ 				44A8A37A2BADE8D2004D1BF1 /* PrivacyInfo.xcprivacy */,
+ 			);
+ 			path = SumoWidgets;
+ 			sourceTree = "<group>";
+ 		};
+-		CA0391DA271E12D9000EB13C /* Entitlements */ = {
+-			isa = PBXGroup;
+-			children = (
+-				CA0391DD271E12F7000EB13C /* WidgetBeta.entitlements */,
+-				CA0391DE271E12F8000EB13C /* WidgetDebug.entitlements */,
+-				CA0391DB271E12F7000EB13C /* WidgetNightly.entitlements */,
+-				CA0391DC271E12F7000EB13C /* WidgetRelease.entitlements */,
+-			);
+-			path = Entitlements;
+-			sourceTree = "<group>";
+-		};
+ 		E652F6F91BF66A79007FFDD6 /* Delegates */ = {
+ 			isa = PBXGroup;
+ 			children = (
+-				CAAE653C287C9FCF00FA44A3 /* CPTemplateApplicationSceneDelegate.swift */,
+ 				F84B21E51A0910F600AAB793 /* AppDelegate.swift */,
+ 				CABDE77E2A55DD1C00A388A4 /* AppState.swift */,
+ 				CAADEFDF26E2707F0020DC4C /* SceneDelegate.swift */,
+@@ -847,20 +655,6 @@
+ 			path = Delegates;
+ 			sourceTree = "<group>";
+ 		};
+-		E689C6FF1E0C716F008BAADB /* Entitlements */ = {
+-			isa = PBXGroup;
+-			children = (
+-				E6F738761EB7A97500B50143 /* Release.entitlements */,
+-				27EEEDB72507D51E00024038 /* Release (AppStore).entitlements */,
+-				E6F738751EB7A97100B50143 /* Beta.entitlements */,
+-				E6F738741EB7A8D300B50143 /* Debug.entitlements */,
+-				27EDE18129A7D98000F34870 /* Debug (AppStore).entitlements */,
+-				E62AC15F1E956AFC00843532 /* Nightly.entitlements */,
+-				27AC7CF724C759BE00441317 /* Enterprise.entitlements */,
+-			);
+-			path = Entitlements;
+-			sourceTree = "<group>";
+-		};
+ 		F84B21B51A090F8100AAB793 = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -874,9 +668,7 @@
+ 				27F443962135E11200296C58 /* ShareExtension */,
+ 				2F6931B5260CFB3700ECEB38 /* BrowserIntents */,
+ 				CA0391B7271E1023000EB13C /* SumoWidgets */,
+-				2FD860C329C3D686005AADD1 /* SumoWireGuard */,
+ 				2714EE6C2AF2D4CD002090A9 /* AutoFillProvider */,
+-				2749F5B82D088E0100A5DAAB /* WebShell */,
+ 				7B604FC11C496005006EEEC3 /* Frameworks */,
+ 				F84B21BF1A090F8100AAB793 /* Products */,
+ 			);
+@@ -892,10 +684,8 @@
+ 				27F443952135E11200296C58 /* ShareExtension.appex */,
+ 				2F6931B4260CFB3700ECEB38 /* BrowserIntents.appex */,
+ 				CA0391B2271E1023000EB13C /* SumoWidgetsExtension.appex */,
+-				2FD860C129C3D677005AADD1 /* SumoWireGuard.appex */,
+ 				2FE7D51B2B509DA40039FBA4 /* ActionExtension.appex */,
+ 				2714EE692AF2D4CD002090A9 /* AutoFillProvider.appex */,
+-				2749F5B72D088E0100A5DAAB /* WebShell.app */,
+ 			);
+ 			name = Products;
+ 			sourceTree = "<group>";
+@@ -934,29 +724,6 @@
+ 			productReference = 2714EE692AF2D4CD002090A9 /* AutoFillProvider.appex */;
+ 			productType = "com.apple.product-type.app-extension";
+ 		};
+-		2749F5B62D088E0100A5DAAB /* WebShell */ = {
+-			isa = PBXNativeTarget;
+-			buildConfigurationList = 2749F5C82D088E0200A5DAAB /* Build configuration list for PBXNativeTarget "WebShell" */;
+-			buildPhases = (
+-				2749F5B32D088E0100A5DAAB /* Sources */,
+-				2749F5B42D088E0100A5DAAB /* Frameworks */,
+-				2749F5B52D088E0100A5DAAB /* Resources */,
+-			);
+-			buildRules = (
+-			);
+-			dependencies = (
+-			);
+-			fileSystemSynchronizedGroups = (
+-				2749F5B82D088E0100A5DAAB /* WebShell */,
+-			);
+-			name = WebShell;
+-			packageProductDependencies = (
+-				2749F5C92D088E6500A5DAAB /* SumoCore */,
+-			);
+-			productName = WebShell;
+-			productReference = 2749F5B72D088E0100A5DAAB /* WebShell.app */;
+-			productType = "com.apple.product-type.application";
+-		};
+ 		27F443942135E11200296C58 /* ShareExtension */ = {
+ 			isa = PBXNativeTarget;
+ 			buildConfigurationList = 27F443AB2135E11200296C58 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+@@ -999,26 +766,6 @@
+ 			productReference = 2F6931B4260CFB3700ECEB38 /* BrowserIntents.appex */;
+ 			productType = "com.apple.product-type.app-extension";
+ 		};
+-		2FD860C029C3D676005AADD1 /* SumoWireGuard */ = {
+-			isa = PBXNativeTarget;
+-			buildConfigurationList = 2FD860D229C3D68F005AADD1 /* Build configuration list for PBXNativeTarget "SumoWireGuard" */;
+-			buildPhases = (
+-				2FD860BD29C3D676005AADD1 /* Sources */,
+-				2FD860BE29C3D676005AADD1 /* Frameworks */,
+-				2FD860BF29C3D676005AADD1 /* Resources */,
+-			);
+-			buildRules = (
+-			);
+-			dependencies = (
+-			);
+-			name = SumoWireGuard;
+-			packageProductDependencies = (
+-				2759468C29CCB62F0094BDDE /* GRDWireGuardKit */,
+-			);
+-			productName = SumoWireGuard;
+-			productReference = 2FD860C129C3D677005AADD1 /* SumoWireGuard.appex */;
+-			productType = "com.apple.product-type.app-extension";
+-		};
+ 		2FE7D51A2B509DA40039FBA4 /* ActionExtension */ = {
+ 			isa = PBXNativeTarget;
+ 			buildConfigurationList = 2FE7D5312B509DA50039FBA4 /* Build configuration list for PBXNativeTarget "ActionExtension" */;
+@@ -1053,7 +800,6 @@
+ 				27FA217A2837F95400FA2C45 /* Strings */,
+ 				279C432D2853E51E00A9F708 /* DesignSystem */,
+ 				CA986FB1298C1249000C6DD8 /* SumoWidgetsModels */,
+-				272FC5B02979F3AD0027C53D /* CodableHelpers */,
+ 				27D5906E29B7BA1000AE9989 /* SumoShared */,
+ 				27D5907029B7BA1B00AE9989 /* Preferences */,
+ 				27D7FF5429BA69E50096DD93 /* SumoShields */,
+@@ -1083,7 +829,6 @@
+ 				CA8B4AE4276A830F002120F7 /* PBXTargetDependency */,
+ 				27F4439E2135E11200296C58 /* PBXTargetDependency */,
+ 				2F6931BA260CFB3700ECEB38 /* PBXTargetDependency */,
+-				2FD860C929C3D686005AADD1 /* PBXTargetDependency */,
+ 				2FE7D5282B509DA50039FBA4 /* PBXTargetDependency */,
+ 				2714EE752AF2D4CD002090A9 /* PBXTargetDependency */,
+ 			);
+@@ -1093,18 +838,13 @@
+ 			name = Client;
+ 			packageProductDependencies = (
+ 				27FA217E2837FB0100FA2C45 /* SumoShared */,
+-				27FA21802837FB0100FA2C45 /* BraveWallet */,
+ 				27FA21822837FB0100FA2C45 /* Data */,
+ 				27FA21882837FB0100FA2C45 /* Shared */,
+ 				270ECFC72838210F0089B8B7 /* Sumo */,
+ 				27466BB0288EDB9C00584C90 /* RuntimeWarnings */,
+-				27D972E528BD4D9900DDCF79 /* SumoNews */,
+ 				7DDE6307292FEC9500B8B585 /* SDWebImage */,
+-				2759468E29CCB6350094BDDE /* GRDWireGuardKit */,
+ 				27C1C5EC29B6AA8800739BE5 /* Preferences */,
+ 				27D7FF5229BA69330096DD93 /* SumoShields */,
+-				27D7FF7229BB816E0096DD93 /* PrivateCDN */,
+-				278852E32ACDC26B005395CF /* Playlist */,
+ 				278852E52ACDE795005395CF /* UserAgent */,
+ 			);
+ 			productName = Client;
+@@ -1126,9 +866,6 @@
+ 					2714EE682AF2D4CD002090A9 = {
+ 						CreatedOnToolsVersion = 15.0.1;
+ 					};
+-					2749F5B62D088E0100A5DAAB = {
+-						CreatedOnToolsVersion = 16.2;
+-					};
+ 					27F443942135E11200296C58 = {
+ 						CreatedOnToolsVersion = 10.0;
+ 						LastSwiftMigration = 1010;
+@@ -1136,9 +873,6 @@
+ 					2F6931B3260CFB3700ECEB38 = {
+ 						CreatedOnToolsVersion = 12.2;
+ 					};
+-					2FD860C029C3D676005AADD1 = {
+-						CreatedOnToolsVersion = 14.2;
+-					};
+ 					2FE7D51A2B509DA40039FBA4 = {
+ 						CreatedOnToolsVersion = 15.0;
+ 					};
+@@ -1158,9 +892,6 @@
+ 							com.apple.Keychain = {
+ 								enabled = 0;
+ 							};
+-							com.apple.Push = {
+-								enabled = 1;
+-							};
+ 							com.apple.SafariKeychain = {
+ 								enabled = 0;
+ 							};
+@@ -1220,7 +951,6 @@
+ 			mainGroup = F84B21B51A090F8100AAB793;
+ 			packageReferences = (
+ 				7DDE6306292FEC9500B8B585 /* XCRemoteSwiftPackageReference "SDWebImage" */,
+-				272FC5B22979F3DF0027C53D /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
+ 				27F344A429847EEC00933B31 /* XCRemoteSwiftPackageReference "swift-collections" */,
+ 			);
+ 			productRefGroup = F84B21BF1A090F8100AAB793 /* Products */;
+@@ -1232,9 +962,7 @@
+ 				2FE7D51A2B509DA40039FBA4 /* ActionExtension */,
+ 				2F6931B3260CFB3700ECEB38 /* BrowserIntents */,
+ 				CA0391B1271E1023000EB13C /* SumoWidgetsExtension */,
+-				2FD860C029C3D676005AADD1 /* SumoWireGuard */,
+ 				2714EE682AF2D4CD002090A9 /* AutoFillProvider */,
+-				2749F5B62D088E0100A5DAAB /* WebShell */,
+ 			);
+ 		};
+ /* End PBXProject section */
+@@ -1249,13 +977,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2749F5B52D088E0100A5DAAB /* Resources */ = {
+-			isa = PBXResourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		27F443932135E11200296C58 /* Resources */ = {
+ 			isa = PBXResourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -1272,13 +993,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2FD860BF29C3D676005AADD1 /* Resources */ = {
+-			isa = PBXResourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		2FE7D5192B509DA40039FBA4 /* Resources */ = {
+ 			isa = PBXResourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -1293,7 +1007,6 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				CA0391BC271E1026000EB13C /* Assets.xcassets in Resources */,
+-				272947DE29C8DB2000BF2FDC /* topics_news.en_US.json in Resources */,
+ 				44A8A37B2BADE8D2004D1BF1 /* PrivacyInfo.xcprivacy in Resources */,
+ 				27D7FF5E29BA784C0096DD93 /* Localizable.strings in Resources */,
+ 			);
+@@ -1305,7 +1018,6 @@
+ 			files = (
+ 				0A5E04F923FEADA800E5A3E9 /* LaunchScreen.storyboard in Resources */,
+ 				27FA21A42838019000FA2C45 /* InfoPlist.strings in Resources */,
+-				0A5E04FB23FEB53700E5A3E9 /* LaunchScreen.xcassets in Resources */,
+ 				4493D2EC2BA33BA900E063BB /* PrivacyInfo.xcprivacy in Resources */,
+ 				27D6761A282DA10700BCE16E /* Icons.xcassets in Resources */,
+ 			);
+@@ -1345,13 +1057,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2749F5B32D088E0100A5DAAB /* Sources */ = {
+-			isa = PBXSourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		27F443912135E11200296C58 /* Sources */ = {
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -1370,14 +1075,6 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+-		2FD860BD29C3D676005AADD1 /* Sources */ = {
+-			isa = PBXSourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-				2FD860C529C3D686005AADD1 /* PacketTunnelProvider.swift in Sources */,
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+ 		2FE7D5172B509DA40039FBA4 /* Sources */ = {
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+@@ -1390,22 +1087,17 @@
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
+-				272947E329C8F86A00BF2FDC /* NewsTopicsModel.swift in Sources */,
+ 				5E0A9A6F306DD52A0011BA35 /* ShortcutControlWidget.swift in Sources */,
+-				278BB9FF297B0A1E00690BE3 /* TopNewsListWidget.swift in Sources */,
+ 				CA0391FC271E143F000EB13C /* SingleStatWidget.swift in Sources */,
+ 				27A28ED528C00C1D001466A4 /* LockScreenShortcutWidget.swift in Sources */,
+ 				CA0391FB271E143F000EB13C /* StatsWidget.swift in Sources */,
+ 				CA0391F8271E143F000EB13C /* ShortcutsWidget.swift in Sources */,
+-				5E4C2A133040B2930081E1DE /* BraveSearchControlWidget.swift in Sources */,
+-				5E4C2A163040B2930081E1DE /* AskSumoControlWidget.swift in Sources */,
+ 				27DB270828BE9CB4005CB7AC /* LockScreenFavoriteWidget.swift in Sources */,
+ 				441A6360272445F9001492C3 /* StatDataModel.swift in Sources */,
+ 				2F4A572529E608CC003454F8 /* BrowserIntents.intentdefinition in Sources */,
+ 				27D7FF5B29BA75FB0096DD93 /* WidgetStrings.swift in Sources */,
+ 				CA0391B9271E1023000EB13C /* SumoWidgets.swift in Sources */,
+ 				CA0391E3271E1382000EB13C /* SumoWidgets.intentdefinition in Sources */,
+-				272FC5AF2979EA700027C53D /* TopNewsWidget.swift in Sources */,
+ 				CA0391F9271E143F000EB13C /* FavoritesWidget.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -1419,7 +1111,6 @@
+ 				27BEDCCC28AD37CE0073425E /* SumoWidgets.intentdefinition in Sources */,
+ 				CABDE77F2A55DD1C00A388A4 /* AppState.swift in Sources */,
+ 				CAADEFE026E2707F0020DC4C /* SceneDelegate.swift in Sources */,
+-				CAAE653D287C9FCF00FA44A3 /* CPTemplateApplicationSceneDelegate.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -1441,11 +1132,6 @@
+ 			target = 2F6931B3260CFB3700ECEB38 /* BrowserIntents */;
+ 			targetProxy = 2F6931B9260CFB3700ECEB38 /* PBXContainerItemProxy */;
+ 		};
+-		2FD860C929C3D686005AADD1 /* PBXTargetDependency */ = {
+-			isa = PBXTargetDependency;
+-			target = 2FD860C029C3D676005AADD1 /* SumoWireGuard */;
+-			targetProxy = 2FD860C829C3D686005AADD1 /* PBXContainerItemProxy */;
+-		};
+ 		2FE7D5282B509DA50039FBA4 /* PBXTargetDependency */ = {
+ 			isa = PBXTargetDependency;
+ 			target = 2FE7D51A2B509DA40039FBA4 /* ActionExtension */;
+@@ -1758,8 +1444,7 @@
+ 				CLANG_ENABLE_OBJC_WEAK = YES;
+ 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+ 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
++				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/AutoFillProvider.entitlements;
+ 				COPY_PHASE_STRIP = NO;
+ 				DEBUG_INFORMATION_FORMAT = dwarf;
+ 				ENABLE_TESTABILITY = YES;
+@@ -1781,14 +1466,13 @@
+ 				MTL_FAST_MATH = YES;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
++				TARGETED_DEVICE_FAMILY = 1;
+ 			};
+ 			name = Debug;
+ 		};
+-		2714EE782AF2D4CE002090A9 /* Debug (AppStore) */ = {
++		2714EE7C2AF2D4CE002090A9 /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				CLANG_ANALYZER_NONNULL = YES;
+@@ -1797,16 +1481,11 @@
+ 				CLANG_ENABLE_OBJC_WEAK = YES;
+ 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+ 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
++				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/AutoFillProvider.entitlements;
+ 				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+ 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+ 				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GCC_PREPROCESSOR_DEFINITIONS = (
+-					"DEBUG=1",
+-					"$(inherited)",
+-				);
+ 				GENERATE_INFOPLIST_FILE = NO;
+ 				INFOPLIST_FILE = AutoFillProvider/Info.plist;
+ 				INFOPLIST_KEY_CFBundleDisplayName = AutoFillProvider;
+@@ -1815,1941 +1494,179 @@
+ 					"@executable_path/Frameworks",
+ 					"@executable_path/../../Frameworks",
+ 				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+ 				MTL_FAST_MATH = YES;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development AutoFill Provider";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
++				TARGETED_DEVICE_FAMILY = 1;
++				VALIDATE_PRODUCT = YES;
++			};
++			name = Release;
++		};
++		27EEEDA52507CDF900024038 /* Release */ = {
++			isa = XCBuildConfiguration;
++			baseConfigurationReference = 27EEEDB52507CE1C00024038 /* Release.xcconfig */;
++			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_COMMA = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
++				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
++				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
++				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
++				CLANG_WARN_STRICT_PROTOTYPES = YES;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				CURRENT_PROJECT_VERSION = "";
++				DEBUG_ACTIVITY_MODE = "";
++				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
++				ENABLE_BITCODE = NO;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
++				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
++				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
++				MTL_ENABLE_DEBUG_INFO = NO;
++				ONLY_ACTIVE_ARCH = YES;
++				OTHER_LDFLAGS = (
++					"-ObjC",
++					"-lxml2",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
++				SDKROOT = iphoneos;
++				SWIFT_APPROACHABLE_CONCURRENCY = YES;
++				SWIFT_COMPILATION_MODE = wholemodule;
++				SWIFT_OPTIMIZATION_LEVEL = "-O";
++				TARGETED_DEVICE_FAMILY = 1;
++				VALIDATE_WORKSPACE = YES;
++				VERSIONING_SYSTEM = "apple-generic";
++			};
++			name = Release;
++		};
++		27EEEDA62507CDF900024038 /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				CODE_SIGN_ENTITLEMENTS = iOS/Sumo.entitlements;
++				ENABLE_TESTABILITY = YES;
++				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
++				PRODUCT_MODULE_NAME = Client;
++				PRODUCT_NAME = Client;
++				SWIFT_VERSION = 5.0;
+ 			};
+-			name = "Debug (AppStore)";
++			name = Release;
+ 		};
+-		2714EE792AF2D4CE002090A9 /* Nightly */ = {
++		27EEEDA72507CDF900024038 /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
+ 				CLANG_ANALYZER_NONNULL = YES;
+ 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
+ 				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_COMMA = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+ 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
++				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
++				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
++				CLANG_WARN_STRICT_PROTOTYPES = YES;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+ 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
+-				CODE_SIGN_STYLE = Manual;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+ 				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = AutoFillProvider/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = AutoFillProvider;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 					"@executable_path/../../Frameworks",
+ 				);
++				MTL_ENABLE_DEBUG_INFO = NO;
+ 				MTL_FAST_MATH = YES;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly AutoFill Provider";
+ 				SKIP_INSTALL = YES;
++				SWIFT_COMPILATION_MODE = wholemodule;
++				SWIFT_OPTIMIZATION_LEVEL = "-O";
+ 				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
++				TARGETED_DEVICE_FAMILY = 1;
+ 				VALIDATE_PRODUCT = YES;
+ 			};
+-			name = Nightly;
++			name = Release;
+ 		};
+-		2714EE7B2AF2D4CE002090A9 /* Release (AppStore) */ = {
++		27F443A02135E11200296C58 /* Debug */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
+ 				CLANG_ANALYZER_NONNULL = YES;
+ 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = AutoFillProvider/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = AutoFillProvider;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release AutoFill Provider";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		2714EE7C2AF2D4CE002090A9 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = AutoFillProvider/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = AutoFillProvider;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		2714EE7D2AF2D4CE002090A9 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/Entitlements/AutoFillProvider.entitlements;
+-				CODE_SIGN_STYLE = Manual;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = AutoFillProvider/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = AutoFillProvider;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta AutoFill Provider";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		2749F5C22D088E0200A5DAAB /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_TESTABILITY = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = Debug;
+-		};
+-		2749F5C32D088E0200A5DAAB /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_TESTABILITY = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		2749F5C42D088E0200A5DAAB /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Nightly;
+-		};
+-		2749F5C52D088E0200A5DAAB /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		2749F5C62D088E0200A5DAAB /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		2749F5C72D088E0200A5DAAB /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = WebShell/WebShell.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1.0;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "";
+-				DEVELOPMENT_TEAM = KL8N8XSYF4;
+-				ENABLE_PREVIEWS = YES;
+-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = YES;
+-				INFOPLIST_FILE = WebShell/Info.plist;
+-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-				);
+-				MARKETING_VERSION = 1;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = com.sumo.ios.WebShell;
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		2774D3712B682277008A5F42 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				COPY_PHASE_STRIP = NO;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = ActionExtension;
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly Action Extension";
+-				SWIFT_VERSION = 5.0;
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Nightly;
+-		};
+-		27EDE17C29A7D93900F34870 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			baseConfigurationReference = 27EDE18229A7DA0E00F34870 /* Debug-AppStore.xcconfig */;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CODE_SIGN_IDENTITY = "Apple Development";
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_ACTIVITY_MODE = "";
+-				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+-				ENABLE_BITCODE = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_DYNAMIC_NO_PIC = NO;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_OPTIMIZATION_LEVEL = 0;
+-				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+-				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
+-				MTL_ENABLE_DEBUG_INFO = YES;
+-				ONLY_ACTIVE_ARCH = YES;
+-				OTHER_LDFLAGS = (
+-					"-ObjC",
+-					"-lxml2",
+-				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
+-				SDKROOT = iphoneos;
+-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_WORKSPACE = YES;
+-				VERSIONING_SYSTEM = "apple-generic";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		27EDE17D29A7D93900F34870 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Local;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Debug (AppStore).entitlements";
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+-				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+-				PRODUCT_MODULE_NAME = Client;
+-				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development";
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		27EDE17E29A7D93900F34870 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_DYNAMIC_NO_PIC = NO;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_OPTIMIZATION_LEVEL = 0;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development Share Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		27EDE17F29A7D93900F34870 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "BrowserIntents/Entitlements/BrowserIntentsRelease (AppStore).entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development Intents Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		27EDE18029A7D93900F34870 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetRelease.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development Widgets Extension";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		27EEEDA52507CDF900024038 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			baseConfigurationReference = 27EEEDB52507CE1C00024038 /* Release.xcconfig */;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_ACTIVITY_MODE = "";
+-				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+-				ENABLE_BITCODE = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				FRAMEWORK_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+-				);
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+-				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
+-				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				ONLY_ACTIVE_ARCH = YES;
+-				OTHER_LDFLAGS = (
+-					"-ObjC",
+-					"-lxml2",
+-				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
+-				SDKROOT = iphoneos;
+-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_WORKSPACE = YES;
+-				VERSIONING_SYSTEM = "apple-generic";
+-			};
+-			name = Release;
+-		};
+-		27EEEDA62507CDF900024038 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Release.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+-				ENABLE_TESTABILITY = YES;
+-				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+-				PRODUCT_MODULE_NAME = Client;
+-				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Release;
+-		};
+-		27EEEDA72507CDF900024038 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		27F443A02135E11200296C58 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_DYNAMIC_NO_PIC = NO;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_OPTIMIZATION_LEVEL = 0;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = Debug;
+-		};
+-		27F443A12135E11200296C58 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly Share Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Nightly;
+-		};
+-		27F443A22135E11200296C58 /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release Share Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		27F443A32135E11200296C58 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta Share Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		2F6931BD260CFB3800ECEB38 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = BrowserIntents/Entitlements/BrowserIntentsDebug.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = Debug;
+-		};
+-		2F6931BE260CFB3800ECEB38 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = BrowserIntents/Entitlements/BrowserIntents.entitlements;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly Intents Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Nightly;
+-		};
+-		2F6931C0260CFB3800ECEB38 /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "BrowserIntents/Entitlements/BrowserIntentsRelease (AppStore).entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release Intents Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		2F6931C1260CFB3800ECEB38 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = BrowserIntents/Entitlements/BrowserIntentsRelease.entitlements;
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		2F6931C2260CFB3800ECEB38 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = BrowserIntents/Entitlements/BrowserIntentsBeta.entitlements;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = BrowserIntents/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta Intents Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		2FD860CB29C3D68F005AADD1 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardDebug.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = Debug;
+-		};
+-		2FD860CC29C3D68F005AADD1 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardRelease.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development WireGuard Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		2FD860CD29C3D68F005AADD1 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardNightly.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly Wireguard Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Nightly;
+-		};
+-		2FD860CF29C3D68F005AADD1 /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardRelease.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release WireGuard Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		2FD860D029C3D68F005AADD1 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardRelease.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		2FD860D129C3D68F005AADD1 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWireGuard/Entitlements/SumoWireGuardBeta.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = SumoWireGuard/Info.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = SumoWireGuard;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MARKETING_VERSION = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta Wireguard Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_EMIT_LOC_STRINGS = NO;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		2FE7D52A2B509DA50039FBA4 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_IDENTITY = "Apple Development";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "";
+-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = Debug;
+-		};
+-		2FE7D52B2B509DA50039FBA4 /* Debug (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				COPY_PHASE_STRIP = NO;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "";
+-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS - Development Action Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-			};
+-			name = "Debug (AppStore)";
+-		};
+-		2FE7D52E2B509DA50039FBA4 /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				COPY_PHASE_STRIP = NO;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "";
+-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release Action Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		2FE7D52F2B509DA50039FBA4 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_IDENTITY = "Apple Development";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "";
+-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		2FE7D5302B509DA50039FBA4 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
+-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				COPY_PHASE_STRIP = NO;
+-				GCC_C_LANGUAGE_STANDARD = gnu17;
+-				GENERATE_INFOPLIST_FILE = NO;
+-				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
+-				INFOPLIST_KEY_CFBundleDisplayName = "";
+-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta Action Extension";
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Beta;
+-		};
+-		CA0391C0271E1026000EB13C /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetDebug.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Debug;
+-		};
+-		CA0391C1271E1026000EB13C /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetNightly.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly Widgets Extension";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Nightly;
+-		};
+-		CA0391C3271E1026000EB13C /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetRelease.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release Widgets Extension";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		CA0391C4271E1026000EB13C /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetRelease.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Release;
+-		};
+-		CA0391C5271E1026000EB13C /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+-				CLANG_ANALYZER_NONNULL = YES;
+-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+-				CLANG_ENABLE_OBJC_WEAK = YES;
+-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SumoWidgets/Entitlements/WidgetBeta.entitlements";
+-				COPY_PHASE_STRIP = NO;
+-				CURRENT_PROJECT_VERSION = 1;
+-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+-				DEVELOPMENT_ASSET_PATHS = "$(SRCROOT)/SumoWidgets/DevelopmentAssets";
+-				GCC_C_LANGUAGE_STANDARD = gnu11;
+-				INFOPLIST_FILE = SumoWidgets/Info.plist;
+-				LD_RUNPATH_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"@executable_path/../Frameworks",
+-					"@executable_path/../../../../Frameworks",
+-					"@executable_path/../../Frameworks",
+-				);
+-				MTL_FAST_MATH = YES;
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta Widgets Extension";
+-				SDKROOT = iphoneos;
+-				SKIP_INSTALL = YES;
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Beta;
+-		};
+-		E448FC9D1AEE7A6000869B6C /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			baseConfigurationReference = 0A24F837233EB5B4004D2F3A /* Release-AppStore.xcconfig */;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_ACTIVITY_MODE = "";
+-				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+-				ENABLE_BITCODE = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				FRAMEWORK_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+-				);
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+-				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
+-				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				ONLY_ACTIVE_ARCH = YES;
+-				OTHER_LDFLAGS = (
+-					"-ObjC",
+-					"-lxml2",
+-				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
+-				SDKROOT = iphoneos;
+-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_WORKSPACE = YES;
+-				VERSIONING_SYSTEM = "apple-generic";
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		E448FC9E1AEE7A6000869B6C /* Release (AppStore) */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Release (AppStore).entitlements";
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+-				ENABLE_TESTABILITY = YES;
+-				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+-				PRODUCT_MODULE_NAME = Client;
+-				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Release";
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = "Release (AppStore)";
+-		};
+-		E6DCC2051DCBB6F100CEC4B7 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			baseConfigurationReference = 0A24F846233EB5B5004D2F3A /* Nightly.xcconfig */;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_COMMA = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+-				CLANG_WARN_STRICT_PROTOTYPES = YES;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_ACTIVITY_MODE = "";
+-				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+-				ENABLE_BITCODE = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				FRAMEWORK_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+-				);
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_DYNAMIC_NO_PIC = NO;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_OPTIMIZATION_LEVEL = s;
+-				GCC_PREPROCESSOR_DEFINITIONS = "";
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+-				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
+-				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
+-				MTL_ENABLE_DEBUG_INFO = YES;
+-				ONLY_ACTIVE_ARCH = YES;
+-				OTHER_LDFLAGS = (
+-					"-ObjC",
+-					"-lxml2",
+-				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
+-				SDKROOT = iphoneos;
+-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_WORKSPACE = YES;
+-				VERSIONING_SYSTEM = "apple-generic";
+-			};
+-			name = Nightly;
+-		};
+-		E6DCC2061DCBB6F100CEC4B7 /* Nightly */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Nightly;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Nightly.entitlements";
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+-				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+-				PRODUCT_MODULE_NAME = Client;
+-				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Nightly";
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Nightly;
+-		};
+-		E6FCC4291C40562400DF6113 /* Beta */ = {
+-			isa = XCBuildConfiguration;
+-			baseConfigurationReference = 0A24F839233EB5B4004D2F3A /* Beta.xcconfig */;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+ 				CLANG_CXX_LIBRARY = "libc++";
+ 				CLANG_ENABLE_MODULES = YES;
+ 				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_ENABLE_OBJC_WEAK = YES;
+ 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+ 				CLANG_WARN_BOOL_CONVERSION = YES;
+ 				CLANG_WARN_COMMA = YES;
+ 				CLANG_WARN_CONSTANT_CONVERSION = YES;
+ 				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+ 				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+ 				CLANG_WARN_EMPTY_BODY = YES;
+ 				CLANG_WARN_ENUM_CONVERSION = YES;
+ 				CLANG_WARN_INFINITE_RECURSION = YES;
+@@ -3758,66 +1675,225 @@
+ 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+ 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+ 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+ 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+ 				CLANG_WARN_STRICT_PROTOTYPES = YES;
+ 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+ 				CLANG_WARN_UNREACHABLE_CODE = YES;
+ 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				CURRENT_PROJECT_VERSION = "";
+-				DEBUG_ACTIVITY_MODE = "";
+-				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+-				ENABLE_BITCODE = NO;
+-				ENABLE_NS_ASSERTIONS = NO;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
+ 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				FRAMEWORK_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+-				);
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				GCC_DYNAMIC_NO_PIC = NO;
+ 				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
+ 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+ 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+ 				GCC_WARN_UNDECLARED_SELECTOR = YES;
+ 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+ 				GCC_WARN_UNUSED_FUNCTION = YES;
+ 				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+-				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
+-				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				ONLY_ACTIVE_ARCH = YES;
+-				OTHER_LDFLAGS = (
+-					"-ObjC",
+-					"-lxml2",
++				INFOPLIST_FILE = ShareExtension/ShareExtension.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@executable_path/../../Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
++				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = 1;
++			};
++			name = Debug;
++		};
++		2F6931BD260CFB3800ECEB38 /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				CODE_SIGN_ENTITLEMENTS = BrowserIntents/BrowserIntents.entitlements;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				INFOPLIST_FILE = BrowserIntents/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = 1;
++			};
++			name = Debug;
++		};
++		2F6931C1260CFB3800ECEB38 /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				CODE_SIGN_ENTITLEMENTS = BrowserIntents/BrowserIntents.entitlements;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				INFOPLIST_FILE = BrowserIntents/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = 1;
++				VALIDATE_PRODUCT = YES;
++			};
++			name = Release;
++		};
++		2FE7D52A2B509DA50039FBA4 /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
++				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu17;
++				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
++				GENERATE_INFOPLIST_FILE = NO;
++				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
++				INFOPLIST_KEY_CFBundleDisplayName = "";
++				INFOPLIST_KEY_NSHumanReadableCopyright = "";
++				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = 1;
++			};
++			name = Debug;
++		};
++		2FE7D52F2B509DA50039FBA4 /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ASSETCATALOG_COMPILER_APPICON_NAME = ActionExtensionIcons;
++				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				COPY_PHASE_STRIP = NO;
++				GCC_C_LANGUAGE_STANDARD = gnu17;
++				GENERATE_INFOPLIST_FILE = NO;
++				INFOPLIST_FILE = ActionExtension/ActionExtension.plist;
++				INFOPLIST_KEY_CFBundleDisplayName = "";
++				INFOPLIST_KEY_NSHumanReadableCopyright = "";
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = 1;
++				VALIDATE_PRODUCT = YES;
++			};
++			name = Release;
++		};
++		CA0391C0271E1026000EB13C /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
++				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				CODE_SIGN_ENTITLEMENTS = SumoWidgets/SumoWidgets.entitlements;
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				INFOPLIST_FILE = SumoWidgets/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/../Frameworks",
++					"@executable_path/../../../../Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				SDKROOT = iphoneos;
+-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+-				SWIFT_COMPILATION_MODE = wholemodule;
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_WORKSPACE = YES;
+-				VERSIONING_SYSTEM = "apple-generic";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Beta;
++			name = Debug;
+ 		};
+-		E6FCC42A1C40562400DF6113 /* Beta */ = {
++		CA0391C4271E1026000EB13C /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Beta;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Beta.entitlements";
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+-				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+-				PRODUCT_MODULE_NAME = Client;
+-				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Sumo iOS Beta";
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
++				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
++				CLANG_ENABLE_OBJC_WEAK = YES;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
++				CODE_SIGN_ENTITLEMENTS = SumoWidgets/SumoWidgets.entitlements;
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				GCC_C_LANGUAGE_STANDARD = gnu11;
++				INFOPLIST_FILE = SumoWidgets/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/../Frameworks",
++					"@executable_path/../../../../Frameworks",
++					"@executable_path/../../Frameworks",
++				);
++				MTL_FAST_MATH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
+ 				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Beta;
++			name = Release;
+ 		};
+ 		F84B21DB1A090F8100AAB793 /* Debug */ = {
+ 			isa = XCBuildConfiguration;
+@@ -3879,7 +1955,7 @@
+ 				SDKROOT = iphoneos;
+ 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+ 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+-				TARGETED_DEVICE_FAMILY = "1,2";
++				TARGETED_DEVICE_FAMILY = 1;
+ 				VALIDATE_WORKSPACE = YES;
+ 				VERSIONING_SYSTEM = "apple-generic";
+ 			};
+@@ -3889,17 +1965,13 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "windows 3d 80s aqua bat holo neon netscape supernova terminal popart popart-dark";
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Local;
+-				CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/iOS/Entitlements/Debug.entitlements";
+-				CODE_SIGN_STYLE = Automatic;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				CODE_SIGN_ENTITLEMENTS = iOS/Sumo.entitlements;
+ 				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_ASSET_PATHS = "\"$(PROJECT_DIR)/../Sources/Sumo/Frontend/PreviewContent\"";
+ 				GCC_OPTIMIZATION_LEVEL = 0;
+ 				INFOPLIST_FILE = iOS/SupportingFiles/Info.plist;
+ 				PRODUCT_MODULE_NAME = Client;
+ 				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+ 				SWIFT_VERSION = 5.0;
+ 			};
+@@ -3912,24 +1984,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2714EE772AF2D4CE002090A9 /* Debug */,
+-				2714EE782AF2D4CE002090A9 /* Debug (AppStore) */,
+-				2714EE792AF2D4CE002090A9 /* Nightly */,
+-				2714EE7B2AF2D4CE002090A9 /* Release (AppStore) */,
+ 				2714EE7C2AF2D4CE002090A9 /* Release */,
+-				2714EE7D2AF2D4CE002090A9 /* Beta */,
+-			);
+-			defaultConfigurationIsVisible = 0;
+-			defaultConfigurationName = Debug;
+-		};
+-		2749F5C82D088E0200A5DAAB /* Build configuration list for PBXNativeTarget "WebShell" */ = {
+-			isa = XCConfigurationList;
+-			buildConfigurations = (
+-				2749F5C22D088E0200A5DAAB /* Debug */,
+-				2749F5C32D088E0200A5DAAB /* Debug (AppStore) */,
+-				2749F5C42D088E0200A5DAAB /* Nightly */,
+-				2749F5C52D088E0200A5DAAB /* Release (AppStore) */,
+-				2749F5C62D088E0200A5DAAB /* Release */,
+-				2749F5C72D088E0200A5DAAB /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -3938,11 +1993,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				27F443A02135E11200296C58 /* Debug */,
+-				27EDE17E29A7D93900F34870 /* Debug (AppStore) */,
+-				27F443A12135E11200296C58 /* Nightly */,
+-				27F443A22135E11200296C58 /* Release (AppStore) */,
+ 				27EEEDA72507CDF900024038 /* Release */,
+-				27F443A32135E11200296C58 /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -3951,24 +2002,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2F6931BD260CFB3800ECEB38 /* Debug */,
+-				27EDE17F29A7D93900F34870 /* Debug (AppStore) */,
+-				2F6931BE260CFB3800ECEB38 /* Nightly */,
+-				2F6931C0260CFB3800ECEB38 /* Release (AppStore) */,
+ 				2F6931C1260CFB3800ECEB38 /* Release */,
+-				2F6931C2260CFB3800ECEB38 /* Beta */,
+-			);
+-			defaultConfigurationIsVisible = 0;
+-			defaultConfigurationName = Debug;
+-		};
+-		2FD860D229C3D68F005AADD1 /* Build configuration list for PBXNativeTarget "SumoWireGuard" */ = {
+-			isa = XCConfigurationList;
+-			buildConfigurations = (
+-				2FD860CB29C3D68F005AADD1 /* Debug */,
+-				2FD860CC29C3D68F005AADD1 /* Debug (AppStore) */,
+-				2FD860CD29C3D68F005AADD1 /* Nightly */,
+-				2FD860CF29C3D68F005AADD1 /* Release (AppStore) */,
+-				2FD860D029C3D68F005AADD1 /* Release */,
+-				2FD860D129C3D68F005AADD1 /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -3977,11 +2011,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2FE7D52A2B509DA50039FBA4 /* Debug */,
+-				2FE7D52B2B509DA50039FBA4 /* Debug (AppStore) */,
+-				2FE7D52E2B509DA50039FBA4 /* Release (AppStore) */,
+ 				2FE7D52F2B509DA50039FBA4 /* Release */,
+-				2FE7D5302B509DA50039FBA4 /* Beta */,
+-				2774D3712B682277008A5F42 /* Nightly */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -3990,11 +2020,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				CA0391C0271E1026000EB13C /* Debug */,
+-				27EDE18029A7D93900F34870 /* Debug (AppStore) */,
+-				CA0391C1271E1026000EB13C /* Nightly */,
+-				CA0391C3271E1026000EB13C /* Release (AppStore) */,
+ 				CA0391C4271E1026000EB13C /* Release */,
+-				CA0391C5271E1026000EB13C /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -4003,11 +2029,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B21DB1A090F8100AAB793 /* Debug */,
+-				27EDE17C29A7D93900F34870 /* Debug (AppStore) */,
+-				E6DCC2051DCBB6F100CEC4B7 /* Nightly */,
+-				E448FC9D1AEE7A6000869B6C /* Release (AppStore) */,
+ 				27EEEDA52507CDF900024038 /* Release */,
+-				E6FCC4291C40562400DF6113 /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -4016,11 +2038,7 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B21DE1A090F8100AAB793 /* Debug */,
+-				27EDE17D29A7D93900F34870 /* Debug (AppStore) */,
+-				E6DCC2061DCBB6F100CEC4B7 /* Nightly */,
+-				E448FC9E1AEE7A6000869B6C /* Release (AppStore) */,
+ 				27EEEDA62507CDF900024038 /* Release */,
+-				E6FCC42A1C40562400DF6113 /* Beta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Debug;
+@@ -4028,14 +2046,6 @@
+ /* End XCConfigurationList section */
+ 
+ /* Begin XCRemoteSwiftPackageReference section */
+-		272FC5B22979F3DF0027C53D /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+-			isa = XCRemoteSwiftPackageReference;
+-			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI";
+-			requirement = {
+-				kind = upToNextMajorVersion;
+-				minimumVersion = 2.2.0;
+-			};
+-		};
+ 		27F344A429847EEC00933B31 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
+ 			isa = XCRemoteSwiftPackageReference;
+ 			repositoryURL = "https://github.com/apple/swift-collections.git";
+@@ -4063,10 +2073,6 @@
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = CredentialProviderUI;
+ 		};
+-		272FC5B02979F3AD0027C53D /* CodableHelpers */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = CodableHelpers;
+-		};
+ 		27462BE929DF39EE00715268 /* OrderedCollections */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			package = 27F344A429847EEC00933B31 /* XCRemoteSwiftPackageReference "swift-collections" */;
+@@ -4076,26 +2082,10 @@
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = RuntimeWarnings;
+ 		};
+-		2749F5C92D088E6500A5DAAB /* SumoCore */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = SumoCore;
+-		};
+-		2759468C29CCB62F0094BDDE /* GRDWireGuardKit */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = GRDWireGuardKit;
+-		};
+-		2759468E29CCB6350094BDDE /* GRDWireGuardKit */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = GRDWireGuardKit;
+-		};
+ 		2787B0692B7ED260004796F8 /* SumoCore */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = SumoCore;
+ 		};
+-		278852E32ACDC26B005395CF /* Playlist */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = Playlist;
+-		};
+ 		278852E52ACDE795005395CF /* UserAgent */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = UserAgent;
+@@ -4132,14 +2122,6 @@
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = SumoShields;
+ 		};
+-		27D7FF7229BB816E0096DD93 /* PrivateCDN */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = PrivateCDN;
+-		};
+-		27D972E528BD4D9900DDCF79 /* SumoNews */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = SumoNews;
+-		};
+ 		27E998262B7BE1BC00D9ECF7 /* SumoCore */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = SumoCore;
+@@ -4156,10 +2138,6 @@
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = SumoShared;
+ 		};
+-		27FA21802837FB0100FA2C45 /* BraveWallet */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			productName = BraveWallet;
+-		};
+ 		27FA21822837FB0100FA2C45 /* Data */ = {
+ 			isa = XCSwiftPackageProductDependency;
+ 			productName = Data;

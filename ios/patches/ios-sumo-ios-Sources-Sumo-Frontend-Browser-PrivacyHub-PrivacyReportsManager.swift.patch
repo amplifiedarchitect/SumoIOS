@@ -1,0 +1,70 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsManager.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsManager.swift
+index 87e499f189900c5ff6703f667e9c5eebdf873efe..2a6507398f64d1274233ce20f659e695d5d5e1ae 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PrivacyHub/PrivacyReportsManager.swift
+@@ -3,7 +3,6 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import SumoVPN
+ import Data
+ import Foundation
+ import Preferences
+@@ -31,7 +30,6 @@ public struct PrivacyReportsManager {
+   }
+ 
+   private static var saveBlockedResourcesTimer: Timer?
+-  private static var vpnAlertsTimer: Timer?
+ 
+   public static func scheduleProcessingBlockedRequests(isPrivateBrowsing: Bool) {
+     saveBlockedResourcesTimer?.invalidate()
+@@ -46,21 +44,7 @@ public struct PrivacyReportsManager {
+     }
+   }
+ 
+-  public static func scheduleVPNAlertsTask() {
+-    vpnAlertsTimer?.invalidate()
+-
+-    // Because fetching VPN alerts involves making a url request,
+-    // the time interval to fetch them is longer than the local on-device blocked request processing.
+-    let timeInterval = AppConstants.isOfficialBuild ? 5.minutes : 1.minutes
+-    vpnAlertsTimer = Timer.scheduledTimer(withTimeInterval: timeInterval, repeats: true) { _ in
+-      if Preferences.PrivacyReports.captureVPNAlerts.value {
+-        SumoVPN.processVPNAlerts()
+-      }
+-    }
+-  }
+-
+   public static func clearAllData() {
+-    SumoVPNAlert.clearData()
+     BlockedResource.clearData()
+   }
+ 
+@@ -78,25 +62,13 @@ public struct PrivacyReportsManager {
+     Preferences.PrivacyReports.nextConsolidationDate.value = Date().advanced(by: 7.days)
+ 
+     BlockedResource.consolidateData(olderThan: range)
+-    SumoVPNAlert.consolidateData(olderThan: range)
+   }
+ 
+   // MARK: - View
+   /// Fetches required data to present the privacy reports view and returns the view.
+-  static func prepareView(
+-    isPrivateBrowsing: Bool,
+-    isOriginPurchased: Bool
+-  ) -> PrivacyReportsView {
+-    let last = SumoVPNAlert.last(3)
+-    let view = PrivacyReportsView(
+-      lastVPNAlerts: last,
+-      isPrivateBrowsing: isPrivateBrowsing,
+-      isOriginPurchased: isOriginPurchased
+-    )
+-
++  static func prepareView(isPrivateBrowsing: Bool) -> PrivacyReportsView {
+     Preferences.PrivacyReports.ntpOnboardingCompleted.value = true
+-
+-    return view
++    return PrivacyReportsView(isPrivateBrowsing: isPrivateBrowsing)
+   }
+ 
+   // MARK: - Notifications

@@ -1,0 +1,21 @@
+diff --git a/ios/sumo-ios/App/Configuration/Base.xcconfig b/ios/sumo-ios/App/Configuration/Base.xcconfig
+index 4c8fcf5b6a90b4b7ef7c4b05eab001a5b708fb9e..c0c540e0b39c94523a924b7f8cabb734f5580ad5 100644
+--- a/ios/sumo-ios/App/Configuration/Base.xcconfig
++++ b/ios/sumo-ios/App/Configuration/Base.xcconfig
+@@ -12,9 +12,13 @@ brave_version_build = 0
+ 
+ #include "../../../../../out/ios_current_link/args.xcconfig"
+ 
+-FRAMEWORK_BASE_BUNDLE_ID = com.sumo
+-BASE_BUNDLE_ID = $(FRAMEWORK_BASE_BUNDLE_ID).ios
++MOZ_BUNDLE_ID = com.sumo.browser
++MOZ_BUNDLE_DISPLAY_NAME = Sumo
++// Verifies Sumo's filter list feed. The official build sets it; any other build keeps the lists in the app.
++SUMO_UPDATE_PUBLIC_KEY =
++SUMO_GROUP_ID = group.$(MOZ_BUNDLE_ID)
+ 
+-DEVELOPMENT_TEAM = KL8N8XSYF4
++DEVELOPMENT_TEAM = 8QZN5SCN59
++CODE_SIGN_STYLE = Automatic
+ 
+ SUMO_URL_SCHEME = sumo

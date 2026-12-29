@@ -1,0 +1,16 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TopSites/Views/Cells/TopSitesCell.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TopSites/Views/Cells/TopSitesCell.swift
+index 05d487958713ba7434f925d9aa3f03bc2845f3f2..1651e8b2de2d6f1dc2c5f640216eabbc12cde934 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TopSites/Views/Cells/TopSitesCell.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/TopSites/Views/Cells/TopSitesCell.swift
+@@ -13,11 +13,6 @@ import UIKit
+ 
+ class TopSitesCell: UICollectionViewCell, CollectionViewReusable {
+   static let imageAspectRatio: Float = 1.0
+-  static let placeholderImage = UIImage(
+-    named: "defaultTopSiteIcon",
+-    in: .module,
+-    compatibleWith: nil
+-  )!
+   static let identifier = "FavoriteCell"
+ 
+   private struct UI {

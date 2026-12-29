@@ -1,0 +1,54 @@
+diff --git a/ios/sumo-ios/Sources/SumoWidgetsModels/WidgetShortcut+Appearance.swift b/ios/sumo-ios/Sources/SumoWidgetsModels/WidgetShortcut+Appearance.swift
+index befa94e04289ccbc9dd80859b143a458390b6cb1..4805f8fbbea299e26e98996c72166709b89662e9 100644
+--- a/ios/sumo-ios/Sources/SumoWidgetsModels/WidgetShortcut+Appearance.swift
++++ b/ios/sumo-ios/Sources/SumoWidgetsModels/WidgetShortcut+Appearance.swift
+@@ -22,24 +22,10 @@ extension WidgetShortcut {
+       return "leo.history"
+     case .downloads:
+       return "leo.download"
+-    case .playlist:
+-      return "leo.product.playlist"
+     case .search:
+       return "leo.search"
+-    case .wallet:
+-      return "leo.product.sumo-wallet"
+     case .scanQRCode:
+       return "leo.qr.code"
+-    case .sumoNews:
+-      return "leo.product.sumo-news"
+-    case .sumoLeo:
+-      return "leo.product.sumo-leo"
+-    case .askSumo:
+-      return "leo.sumo.ask"
+-    case .sumoLeoVoiceInput:
+-      return "leo.leo.voice-input"
+-    @unknown default:
+-      return nil
+     }
+   }
+ 
+@@ -58,24 +44,10 @@ extension WidgetShortcut {
+       return Strings.historyMenuItem
+     case .downloads:
+       return Strings.downloadsMenuItem
+-    case .playlist:
+-      return Strings.sumoPlaylistItemTitle
+     case .search:
+       return Strings.shortcutSearch
+-    case .wallet:
+-      return Strings.shortcutSumoWallet
+     case .scanQRCode:
+       return Strings.shortcutQRCode
+-    case .sumoNews:
+-      return Strings.sumoNewsItemTitle
+-    case .sumoLeo:
+-      return Strings.leoMenuItem
+-    case .askSumo:
+-      return Strings.askSumoMenuItem
+-    case .sumoLeoVoiceInput:
+-      return Strings.leoVoiceInputMenuItem
+-    @unknown default:
+-      return ""
+     }
+   }
+ }

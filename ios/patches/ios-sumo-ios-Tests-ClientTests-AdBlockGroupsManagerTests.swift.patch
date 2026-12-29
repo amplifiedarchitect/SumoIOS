@@ -1,0 +1,41 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/AdBlockGroupsManagerTests.swift b/ios/sumo-ios/Tests/ClientTests/AdBlockGroupsManagerTests.swift
+index 2d905a7b67328281fec13f7567d192c01a25b0d0..3681dbc4df54cc8cc8131eb1da0ef92f7044bddb 100644
+--- a/ios/sumo-ios/Tests/ClientTests/AdBlockGroupsManagerTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/AdBlockGroupsManagerTests.swift
+@@ -41,7 +41,7 @@ final class AdBlockGroupsManagerTests: XCTestCase {
+ 
+     let standardFileInfo = AdBlockEngineManager.FileInfo(
+       filterListInfo: GroupedAdBlockEngine.FilterListInfo(
+-        source: .filterListURL(uuid: UUID().uuidString),
++        source: .sumo,
+         version: "0"
+       ),
+       localFileURL: Self.sampleFilterListURL
+@@ -127,14 +127,14 @@ final class AdBlockGroupsManagerTests: XCTestCase {
+     // A source provider and groups manager
+     let aggressiveFileInfo = AdBlockEngineManager.FileInfo(
+       filterListInfo: GroupedAdBlockEngine.FilterListInfo(
+-        source: .filterList(componentId: UUID().uuidString),
++        source: .filterListURL(uuid: UUID().uuidString),
+         version: "0"
+       ),
+       localFileURL: Self.sampleFilterListURL
+     )
+     let standardFileInfo = AdBlockEngineManager.FileInfo(
+       filterListInfo: GroupedAdBlockEngine.FilterListInfo(
+-        source: .filterList(componentId: UUID().uuidString),
++        source: .sumo,
+         version: "0"
+       ),
+       localFileURL: Self.sampleFilterListURL
+@@ -383,10 +383,4 @@ class TestSourceProvider: AdBlockGroupsManager.SourceProvider {
+       return aggressiveFileInfos.map(\.filterListInfo.source)
+     }
+   }
+-
+-  func legacyCacheFiles(
+-    for engineType: Sumo.GroupedAdBlockEngine.EngineType
+-  ) -> [Sumo.AdBlockEngineManager.FileInfo] {
+-    return []
+-  }
+ }

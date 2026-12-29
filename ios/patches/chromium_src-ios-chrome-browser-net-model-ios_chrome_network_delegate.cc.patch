@@ -1,0 +1,35 @@
+diff --git a/chromium_src/ios/chrome/browser/net/model/ios_chrome_network_delegate.cc b/chromium_src/ios/chrome/browser/net/model/ios_chrome_network_delegate.cc
+index 043023e69a374955e1246461205cd82c92bae15d..3bfafb83c05c334b53798a2dd7640b8a561155b9 100644
+--- a/chromium_src/ios/chrome/browser/net/model/ios_chrome_network_delegate.cc
++++ b/chromium_src/ios/chrome/browser/net/model/ios_chrome_network_delegate.cc
+@@ -9,30 +9,14 @@
+ #include <ios/chrome/browser/net/model/ios_chrome_network_delegate.cc>
+ #undef IOSChromeNetworkDelegate
+ 
+-#include "brave/components/constants/brave_services_key.h"
+-#include "brave/components/constants/brave_services_key_helper.h"
+-#include "brave/components/constants/network_constants.h"
+ #include "brave/components/static_redirect_helper/static_redirect_helper.h"
+ 
+-namespace {
+-
+-void AddBraveServicesKeyHeader(net::URLRequest* request) {
+-  if (brave::ShouldAddBraveServicesKeyHeader(request->url())) {
+-    request->SetExtraRequestHeaderByName(kBraveServicesKeyHeader,
+-                                         BUILDFLAG(BRAVE_SERVICES_KEY),
+-                                         true /* overrwrite */);
+-  }
+-}
+-
+-}  // namespace
+-
+ IOSChromeNetworkDelegate::~IOSChromeNetworkDelegate() = default;
+ 
+ int IOSChromeNetworkDelegate::OnBeforeURLRequest(
+     net::URLRequest* request,
+     net::CompletionOnceCallback callback,
+     GURL* new_url) {
+-  ::AddBraveServicesKeyHeader(request);
+   brave::StaticRedirectHelper(request->url(), new_url);
+   return net::OK;
+ }

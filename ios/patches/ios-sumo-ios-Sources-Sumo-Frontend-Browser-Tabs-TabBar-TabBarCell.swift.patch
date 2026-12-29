@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabBar/TabBarCell.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabBar/TabBarCell.swift
+index 8c96a6dd8386f3eb5d8850f1a2d1d9e0dfb60657..ed41c4a2bec97aa9d279875f60522b1f7bb7d2c2 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabBar/TabBarCell.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/TabBar/TabBarCell.swift
+@@ -20,7 +20,7 @@ class TabBarCell: UICollectionViewCell {
+     button.addTarget(self, action: #selector(closeTab), for: .touchUpInside)
+     button.tintColor = UIColor(sumoSystemName: .textPrimary)
+     // Close button is a bit wider to increase tap area, this aligns the 'X' image closer to the right.
+-    var configuration = UIButton.Configuration.plain()
++    var configuration = UIButton.Configuration.bare()
+     configuration.baseBackgroundColor = .clear
+     configuration.image =
+       UIImage(named: "close_tab_bar", in: .module, compatibleWith: nil)!.template

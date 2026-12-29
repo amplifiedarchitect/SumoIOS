@@ -1,0 +1,58 @@
+diff --git a/ios/browser/api/features/BUILD.gn b/ios/browser/api/features/BUILD.gn
+index 8734fc4f9601a7821aa4d646a2f69d65ab008eb7..8c18668f06c5c127c7003865bc567dec1d7b151e 100644
+--- a/ios/browser/api/features/BUILD.gn
++++ b/ios/browser/api/features/BUILD.gn
+@@ -3,8 +3,6 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ # You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+-
+ source_set("features") {
+   sources = [
+     "features.h",
+@@ -13,44 +11,15 @@ source_set("features") {
+ 
+   deps = [
+     "//base",
+-    "//brave/components/ai_chat/core/common",
+-    "//brave/components/brave_component_updater/browser:public",
+-    "//brave/components/brave_news/common",
+-    "//brave/components/brave_origin:features",
+-    "//brave/components/brave_rewards/core:features",
+-    "//brave/components/brave_search/common",
+-    "//brave/components/brave_search_conversion",
+     "//brave/components/brave_shields/core/common",
+     "//brave/components/brave_sync:features",
+-    "//brave/components/brave_user_agent/common",
+-    "//brave/components/brave_wallet/common/buildflags",
+-    "//brave/components/de_amp/common",
+-    "//brave/components/debounce/core/common",
+-    "//brave/components/ntp_background_images/browser",
+-    "//brave/components/p3a",
+-    "//brave/components/playlist/core/common",
+-    "//brave/components/serp_metrics:features",
+-    "//brave/components/skus/common",
+-    "//brave/ios/browser/api/translate:features",
+     "//brave/ios/browser/most_visited_sites",
+-    "//brave/ios/browser/playlist:features",
+     "//brave/ios/browser/saved_tab_groups:features",
+     "//brave/ios/browser/search_engines:features",
+-    "//brave/ios/browser/toolbar:features",
+-    "//brave/ios/browser/ui/commerce:features",
+-    "//brave/ios/browser/ui/quick_search:features",
+-    "//brave/ios/browser/ui/quick_view:features",
+     "//brave/ios/browser/ui/web_view:features",
+     "//build:blink_buildflags",
+     "//net",
+   ]
+ 
+-  if (enable_brave_wallet) {
+-    deps += [
+-      "//brave/components/brave_wallet/common",
+-      "//brave/ios/browser/brave_wallet",
+-    ]
+-  }
+-
+   frameworks = [ "Foundation.framework" ]
+ }

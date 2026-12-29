@@ -1,0 +1,14 @@
+diff --git a/ios/browser/api/brave_shields/DEPS b/ios/browser/api/brave_shields/DEPS
+index 0c0354d9eec1cca92db75a291fbdfeee22caa96e..a1e9102fe54b892f523ad800ca320b5d68faa18f 100644
+--- a/ios/browser/api/brave_shields/DEPS
++++ b/ios/browser/api/brave_shields/DEPS
+@@ -1,9 +1,6 @@
+ include_rules = [
+-  "+brave/components/brave_shields/core/browser",
+-  "+brave/components/brave_component_updater/browser",
+   "+brave/components/cosmetic_filters/common",
+   "+brave/components/cosmetic_filters/resources",
+-  "+components/crx_file",
+ ]
+ 
+ specific_include_rules = {

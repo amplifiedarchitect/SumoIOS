@@ -1,0 +1,40 @@
+diff --git a/ios/browser/api/brave_shields/adblock_engine.mm b/ios/browser/api/brave_shields/adblock_engine.mm
+index be9b9d4d4dbfb6dbf9624c9b8fcf77d621c0b4f6..1fe81de8e0747db0c6f01ea03e9a8926307b1c31 100644
+--- a/ios/browser/api/brave_shields/adblock_engine.mm
++++ b/ios/browser/api/brave_shields/adblock_engine.mm
+@@ -8,6 +8,9 @@
+ #include "base/strings/sys_string_conversions.h"
+ #include "brave/base/apple/foundation_util.h"
+ #include "brave/components/brave_shields/core/common/adblock/rs/src/lib.rs.h"
++#include "brave/components/cosmetic_filters/common/scriptlet_constants.h"
++#include "brave/components/cosmetic_filters/resources/grit/cosmetic_filters_generated.h"
++#include "ui/base/resource/resource_bundle.h"
+ 
+ #if !defined(__has_feature) || !__has_feature(objc_arc)
+ #error "This file requires ARC support."
+@@ -282,4 +285,25 @@ class AdblockEngineBox final {
+   return value;
+ }
+ 
+++ (NSString*)cosmeticFiltersScript {
++  // The resource bundle is not available until after WebMainParts is setup
++  auto& resource_bundle = ui::ResourceBundle::GetSharedInstance();
++  std::string resource_string = "";
++  if (resource_bundle.IsCompressed(
++          IDR_COSMETIC_FILTERS_CONTENT_COSMETIC_IOS_BUNDLE_JS)) {
++    resource_string = std::string(resource_bundle.LoadDataResourceString(
++        IDR_COSMETIC_FILTERS_CONTENT_COSMETIC_IOS_BUNDLE_JS));
++  } else {
++    resource_string = std::string(resource_bundle.GetRawDataResource(
++        IDR_COSMETIC_FILTERS_CONTENT_COSMETIC_IOS_BUNDLE_JS));
++  }
++  return base::SysUTF8ToNSString(resource_string);
++}
++
+++ (NSString*)scriptletGlobalsScriptWithDeAmpEnabled:(bool)isDeAmpEnabled {
++  // iOS doesn't support the canDebug flag, so just keep as false.
++  return base::SysUTF8ToNSString(cosmetic_filters::GetScriptletGlobalsScript(
++      isDeAmpEnabled, /*can_debug=*/false));
++}
++
+ @end

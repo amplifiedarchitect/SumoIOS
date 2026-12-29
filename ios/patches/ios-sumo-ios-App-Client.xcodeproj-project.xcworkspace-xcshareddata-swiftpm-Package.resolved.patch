@@ -1,0 +1,128 @@
+diff --git a/ios/sumo-ios/App/Client.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved b/ios/sumo-ios/App/Client.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+index ffaef48ebdb6833e6cb1ae69adfe943d7591d710..c7a8ec8dcece2efdede64035d1931c467564acf6 100644
+--- a/ios/sumo-ios/App/Client.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
++++ b/ios/sumo-ios/App/Client.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+@@ -1,15 +1,6 @@
+ {
+-  "originHash" : "3ac6ae5b2791508ce8cdb0dd37e5a0aacf7f637ccf2bf649ddccc11ea94fffe9",
++  "originHash" : "8edc54f1fbe94c62d95297696acae7acfb165eb67aca39378e21355c4cac5a1e",
+   "pins" : [
+-    {
+-      "identity" : "feedkit",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/nmdias/FeedKit",
+-      "state" : {
+-        "revision" : "68493a33d862c33c9a9f67ec729b3b7df1b20ade",
+-        "version" : "9.1.2"
+-      }
+-    },
+     {
+       "identity" : "fuzi",
+       "kind" : "remoteSourceControl",
+@@ -19,15 +10,6 @@
+         "version" : "3.1.3"
+       }
+     },
+-    {
+-      "identity" : "guardianconnect",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/GuardianFirewall/GuardianConnect",
+-      "state" : {
+-        "revision" : "706cd111bd1c894c75d0f32b7f749451b8aab5ee",
+-        "version" : "2.1.1"
+-      }
+-    },
+     {
+       "identity" : "lottie-spm",
+       "kind" : "remoteSourceControl",
+@@ -46,15 +28,6 @@
+         "version" : "5.10.3"
+       }
+     },
+-    {
+-      "identity" : "sdwebimageswiftui",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/SDWebImage/SDWebImageSwiftUI",
+-      "state" : {
+-        "revision" : "53573d6dd017e354c0e7d8f1c86b77ef1383c996",
+-        "version" : "2.2.7"
+-      }
+-    },
+     {
+       "identity" : "snapkit",
+       "kind" : "remoteSourceControl",
+@@ -72,15 +45,6 @@
+         "revision" : "622a6804d39515600ead16e6259cb5d5e50f40df"
+       }
+     },
+-    {
+-      "identity" : "swift-algorithms",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/apple/swift-algorithms",
+-      "state" : {
+-        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+-        "version" : "1.2.1"
+-      }
+-    },
+     {
+       "identity" : "swift-collections",
+       "kind" : "remoteSourceControl",
+@@ -90,33 +54,6 @@
+         "version" : "1.3.0"
+       }
+     },
+-    {
+-      "identity" : "swift-custom-dump",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/pointfreeco/swift-custom-dump",
+-      "state" : {
+-        "revision" : "0a5bff05fe01dcd513932ed338a4efad8268b803",
+-        "version" : "0.11.2"
+-      }
+-    },
+-    {
+-      "identity" : "swift-numerics",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/apple/swift-numerics.git",
+-      "state" : {
+-        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+-        "version" : "1.1.1"
+-      }
+-    },
+-    {
+-      "identity" : "swiftui-introspect",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/siteline/SwiftUI-Introspect",
+-      "state" : {
+-        "revision" : "dd0888ef99d2809863b04e46cad52d1dfd8fc840",
+-        "version" : "26.0.2"
+-      }
+-    },
+     {
+       "identity" : "then",
+       "kind" : "remoteSourceControl",
+@@ -125,24 +62,6 @@
+         "revision" : "e421a7b3440a271834337694e6050133a3958bc7",
+         "version" : "2.7.0"
+       }
+-    },
+-    {
+-      "identity" : "webrtc",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/jitsi/webrtc",
+-      "state" : {
+-        "revision" : "623fcfe044d5037b3ecd92001c2ef80ca1d932d5",
+-        "version" : "155.0.1"
+-      }
+-    },
+-    {
+-      "identity" : "xctest-dynamic-overlay",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/pointfreeco/xctest-dynamic-overlay",
+-      "state" : {
+-        "revision" : "50843cbb8551db836adec2290bb4bc6bac5c1865",
+-        "version" : "0.9.0"
+-      }
+     }
+   ],
+   "version" : 3

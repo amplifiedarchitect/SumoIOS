@@ -1,0 +1,94 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/QuickSearchItemIDTests.swift b/ios/sumo-ios/Tests/ClientTests/QuickSearchItemIDTests.swift
+index 749b971bd5edd632b85e8f6c56a0eb20c8e025de..7f1802f6475e1c256fa44bd175aa0299d29a0053 100644
+--- a/ios/sumo-ios/Tests/ClientTests/QuickSearchItemIDTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/QuickSearchItemIDTests.swift
+@@ -15,7 +15,6 @@ class QuickSearchItemIDTests: XCTestCase {
+     super.setUp()
+ 
+     Preferences.Search.orderedEngines.reset()
+-    Preferences.Search.disabledEngines.reset()
+     Preferences.Search.quickSearchOrder.reset()
+     Preferences.Search.quickSearchDisabled.reset()
+   }
+@@ -42,8 +41,6 @@ class QuickSearchItemIDTests: XCTestCase {
+     let ids: [QuickSearchItemID] = [
+       .engine("news"),
+       .customEngine("news"),
+-      .aiChat,
+-      .sumoVertical("news"),
+     ]
+ 
+     let rawValues = ids.map(\.rawValue)
+@@ -56,8 +53,6 @@ class QuickSearchItemIDTests: XCTestCase {
+       QuickSearchItemID.customEngine("https://a/?q=%s").rawValue,
+       "custom:https://a/?q=%s"
+     )
+-    XCTAssertEqual(QuickSearchItemID.aiChat.rawValue, "ai-chat")
+-    XCTAssertEqual(QuickSearchItemID.sumoVertical("images").rawValue, "vertical:images")
+   }
+ 
+   func testBundledEngineUsesEngineID() {
+@@ -99,63 +94,4 @@ class QuickSearchItemIDTests: XCTestCase {
+     )
+     XCTAssertNotEqual(first, second)
+   }
+-
+-  func testMigrationMapsLegacyPrefsPreservingOrder() {
+-    let engines = [
+-      makeEngine(engineID: "google.com", shortName: "Google"),
+-      makeEngine(engineID: "bravesearch", shortName: "Brave Search beta"),
+-      makeEngine(engineID: "bing.com", shortName: "Bing"),
+-    ]
+-    Preferences.Search.orderedEngines.value = ["Bing", "Google", "Brave Search beta"]
+-    Preferences.Search.disabledEngines.value = ["Google"]
+-
+-    SearchEngines().migrateQuickSearchIfNeeded(engines: engines)
+-
+-    XCTAssertEqual(
+-      Preferences.Search.quickSearchOrder.value,
+-      ["engine:bing.com", "engine:google.com", "engine:bravesearch"]
+-    )
+-    XCTAssertEqual(Preferences.Search.quickSearchDisabled.value, ["engine:google.com"])
+-  }
+-
+-  func testMigrationSeedsFromEngineOrderWhenLegacyOrderIsMissing() {
+-    let engines = [
+-      makeEngine(engineID: "google.com", shortName: "Google"),
+-      makeEngine(engineID: "bing.com", shortName: "Bing"),
+-    ]
+-
+-    SearchEngines().migrateQuickSearchIfNeeded(engines: engines)
+-
+-    XCTAssertEqual(
+-      Preferences.Search.quickSearchOrder.value,
+-      ["engine:google.com", "engine:bing.com"]
+-    )
+-    XCTAssertEqual(Preferences.Search.quickSearchDisabled.value, [])
+-  }
+-
+-  func testMigrationIsIdempotent() {
+-    let engines = [makeEngine(engineID: "google.com", shortName: "Google")]
+-    let searchEngines = SearchEngines()
+-
+-    searchEngines.migrateQuickSearchIfNeeded(engines: engines)
+-    let afterFirstRun = Preferences.Search.quickSearchOrder.value
+-
+-    // A later reorder writes the new pref directly; re-running must not clobber it.
+-    Preferences.Search.orderedEngines.value = ["Google", "Bing"]
+-    searchEngines.migrateQuickSearchIfNeeded(engines: engines)
+-
+-    XCTAssertEqual(Preferences.Search.quickSearchOrder.value, afterFirstRun)
+-  }
+-
+-  func testMigrationIsFirstWinsOnDuplicateShortName() {
+-    let engines = [
+-      makeEngine(engineID: "google.com", shortName: "Search"),
+-      makeEngine(engineID: "bing.com", shortName: "Search"),
+-    ]
+-    Preferences.Search.orderedEngines.value = ["Search"]
+-
+-    SearchEngines().migrateQuickSearchIfNeeded(engines: engines)
+-
+-    XCTAssertEqual(Preferences.Search.quickSearchOrder.value, ["engine:google.com"])
+-  }
+ }

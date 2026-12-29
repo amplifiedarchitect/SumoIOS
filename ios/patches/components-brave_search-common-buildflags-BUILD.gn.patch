@@ -1,0 +1,15 @@
+diff --git a/components/brave_search/common/buildflags/BUILD.gn b/components/brave_search/common/buildflags/BUILD.gn
+index 258dc6d55873f2efe26e4c58b9382cc289221c4c..012d99f10468d815d8acf58541c13c0514cc9b7f 100644
+--- a/components/brave_search/common/buildflags/BUILD.gn
++++ b/components/brave_search/common/buildflags/BUILD.gn
+@@ -9,9 +9,7 @@ declare_args() {
+   service_key_search = ""
+ }
+ 
+-if (is_official_build) {
+-  assert(service_key_search != "")
+-}
++# Sumo: no Brave service key. Sumo calls no Brave service, so an official build ships the key empty.
+ 
+ buildflag_header("buildflags") {
+   header = "buildflags.h"

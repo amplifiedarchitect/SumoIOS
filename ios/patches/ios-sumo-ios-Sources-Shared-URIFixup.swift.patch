@@ -1,0 +1,27 @@
+diff --git a/ios/sumo-ios/Sources/Shared/URIFixup.swift b/ios/sumo-ios/Sources/Shared/URIFixup.swift
+index fb5efa748b71464aacbfbfcbc915f743f9ca0d21..1fdbcaebb537bd05324c135c650f939d05d527ca 100644
+--- a/ios/sumo-ios/Sources/Shared/URIFixup.swift
++++ b/ios/sumo-ios/Sources/Shared/URIFixup.swift
+@@ -90,8 +90,8 @@ public class URIFixup {
+         return nil
+       }
+ 
+-      // brave.com -> https://brave.com
+-      // brave.com. -> https://brave.com.
++      // example.com -> https://example.com
++      // example.com. -> https://example.com.
+       // 127.0.0.1 -> http://127.0.0.1:80
+       // localhost -> https://localhost:80
+       if match.type == .urlWhatYouTyped {
+@@ -100,9 +100,9 @@ public class URIFixup {
+         return match.destinationURL
+       }
+ 
+-      // dev@brave.com -> search_engine/?q=...
++      // dev@example.com -> search_engine/?q=...
+       // Brandon -> search_engine/?q=Brandon
+-      // http://dev@brave.com -> search_engine/?q=...
++      // http://dev@example.com -> search_engine/?q=...
+       if match.type == .searchWhatYouTyped {
+         // Do not return the destinationURL which can be a search engine URL
+         // this is because this class can be used for validation, and not just URL-Bar/Omnibox.

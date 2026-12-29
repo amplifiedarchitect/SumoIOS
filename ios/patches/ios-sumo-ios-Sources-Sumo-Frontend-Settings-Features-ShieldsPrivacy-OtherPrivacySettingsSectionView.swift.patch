@@ -1,0 +1,74 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/OtherPrivacySettingsSectionView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/OtherPrivacySettingsSectionView.swift
+index 5d69ee035c9bc784ed67323de1585b9b4c9cfaa4..0f326932a731e265777eacad2b8085f1da11a802 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/OtherPrivacySettingsSectionView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/OtherPrivacySettingsSectionView.swift
+@@ -8,7 +8,6 @@ import SumoShared
+ import SumoShields
+ import SumoUI
+ import Data
+-import Growth
+ import OSLog
+ import Preferences
+ import Strings
+@@ -132,11 +131,6 @@ struct OtherPrivacySettingsSectionView: View {
+           )
+         }
+       )
+-      ToggleView(
+-        title: Strings.Shields.blockMobileAnnoyances,
+-        subtitle: nil,
+-        toggle: $settings.blockMobileAnnoyances
+-      )
+       OptionToggleView(
+         title: Strings.followUniversalLinks,
+         subtitle: nil,
+@@ -144,10 +138,7 @@ struct OtherPrivacySettingsSectionView: View {
+       )
+       OptionToggleView(
+         title: Strings.googleSafeBrowsing,
+-        subtitle: String.localizedStringWithFormat(
+-          Strings.googleSafeBrowsingUsingWebKitDescription,
+-          URL.sumo.safeBrowsingHelp.absoluteString
+-        ),
++        subtitle: Strings.googleSafeBrowsingUsingWebKitDescription,
+         option: Preferences.Shields.googleSafeBrowsing
+       )
+       if !ProcessInfo.processInfo.isiOSAppOnVisionOS {
+@@ -161,37 +152,6 @@ struct OtherPrivacySettingsSectionView: View {
+           option: Preferences.Privacy.screenTimeEnabled
+         )
+       }
+-      if !settings.isP3AManaged {
+-        ToggleView(
+-          title: Strings.P3A.settingTitle,
+-          subtitle: Strings.P3A.settingSubtitle,
+-          toggle: $settings.isP3AEnabled
+-        )
+-      }
+-      if !settings.isStatsReportingManaged {
+-        ToggleView(
+-          title: Strings.Settings.sendUsagePingTitle,
+-          subtitle: Strings.Settings.sendUsagePingDescription,
+-          toggle: $settings.isStatsReportingEnabled
+-        )
+-      }
+-      if !settings.isMetricsReportingManaged {
+-        ToggleView(
+-          title: Strings.Settings.sendCrashReportsTitle,
+-          subtitle: Strings.Settings.sendCrashReportsDescription,
+-          toggle: $settings.isCrashReportingEnabled
+-        )
+-      }
+-      if settings.isSponsoredAdsSupported {
+-        ToggleView(
+-          title: Strings.Settings.sponsoredAdsEnabledTitle,
+-          subtitle: String.localizedStringWithFormat(
+-            Strings.Settings.sponsoredAdsEnabledDescription,
+-            URL.sumo.sponsoredAdsLearnMoreLinkUrl.absoluteString
+-          ),
+-          toggle: $settings.isSponsoredAdsEnabled
+-        )
+-      }
+     } header: {
+       Text(Strings.otherPrivacySettingsSection)
+     }

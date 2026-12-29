@@ -1,0 +1,40 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/DisplayURLLabel.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/DisplayURLLabel.swift
+index 2fe1672b9623cd2f766cf9c088579d93c98b3bd4..d8729dc9851f6eb693599ed032125b1d68c7615b 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/DisplayURLLabel.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/DisplayURLLabel.swift
+@@ -141,35 +141,3 @@ class DisplayURLLabel: UILabel {
+   }
+ }
+ 
+-struct URLDisplayLabel: UIViewRepresentable {
+-  let formattedURL: String
+-  let isLeftToRight: Bool
+-  let textFont: UIFont
+-  let textColor: UIColor
+-  let gradientColors: [CGColor]
+-  var scaledToFit: Bool = false
+-
+-  func makeUIView(context: Context) -> DisplayURLLabel {
+-    let urlLabel = DisplayURLLabel(frame: .zero)
+-    urlLabel.isCentered = true
+-    urlLabel.font = textFont
+-    urlLabel.textColor = textColor
+-    urlLabel.clipsToBounds = true
+-    urlLabel.numberOfLines = 1
+-    urlLabel.clippingFade.gradientLayer.colors = gradientColors
+-    urlLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+-    return urlLabel
+-  }
+-
+-  func updateUIView(_ uiView: DisplayURLLabel, context: Context) {
+-    uiView.text = formattedURL
+-    uiView.isLeftToRight = isLeftToRight
+-    uiView.textColor = textColor
+-    uiView.font = textFont
+-    uiView.clippingFade.gradientLayer.colors = gradientColors
+-    uiView.setContentHuggingPriority(
+-      scaledToFit ? .defaultHigh : .defaultLow,
+-      for: .horizontal
+-    )
+-  }
+-}

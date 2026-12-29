@@ -1,0 +1,98 @@
+diff --git a/ios/sumo-ios/App/SumoWidgets/WidgetStrings.swift b/ios/sumo-ios/App/SumoWidgets/WidgetStrings.swift
+index 19a1e9c229ae6fefb27ee0e4b4faf4c89ec5e4fb..a9ea147419021267c38f580a538a0e474d058078 100644
+--- a/ios/sumo-ios/App/SumoWidgets/WidgetStrings.swift
++++ b/ios/sumo-ios/App/SumoWidgets/WidgetStrings.swift
+@@ -6,8 +6,7 @@
+ import Foundation
+ import Strings
+ 
+-private class _WidgetBundleClass {}
+-private let widgetBundle = Bundle(for: _WidgetBundleClass.self)
++private let widgetBundle = Bundle.main
+ 
+ // MARK: - Widgets
+ extension Strings {
+@@ -89,83 +88,6 @@ extension Strings {
+       comment: "Description for Sumo Shields single stat widget on 'add widget' screen."
+     )
+ 
+-    public static let newsClusteringWidgetTitle = NSLocalizedString(
+-      "widgets.newsClusteringWidgetTitle",
+-      bundle: widgetBundle,
+-      value: "Top News",
+-      comment: "Title for Sumo News widgets that display the top news"
+-    )
+-    public static let newsClusteringWidgetDescription = NSLocalizedString(
+-      "widgets.newsClusteringWidgetDescription",
+-      bundle: widgetBundle,
+-      value: "Get the latest news",
+-      comment: "Description for Sumo News widgets that display the top news"
+-    )
+-    public static let newsClusteringErrorLabel = NSLocalizedString(
+-      "widgets.newsClusteringErrorLabel",
+-      bundle: widgetBundle,
+-      value: "Try again later",
+-      comment: "Displayed on a news widget that has failed to load"
+-    )
+-    public static let newsClusteringReadMoreButtonTitle = NSLocalizedString(
+-      "widgets.newsClusteringReadMoreButtonTitle",
+-      bundle: widgetBundle,
+-      value: "Read More",
+-      comment: "Displayed on a news widget that links into the app to read more Sumo News content"
+-    )
+-    public static let sumoNews = NSLocalizedString(
+-      "widgets.sumoNews",
+-      bundle: widgetBundle,
+-      value: "Sumo News",
+-      comment: "The name of the feature"
+-    )
+-    public static let newsUnavailableByPolicy = NSLocalizedString(
+-      "widgets.newsUnavailableByPolicy",
+-      bundle: widgetBundle,
+-      value: "Sumo News is Disabled",
+-      comment: "Displayed on a news widget wont load due to admin policies"
+-    )
+-    public static let newsUnavailableByPolicyDescription = NSLocalizedString(
+-      "widgets.newsUnavailableByPolicyDescription",
+-      bundle: widgetBundle,
+-      value: "Turned off by your organization's policy",
+-      comment: "Displayed on a news widget wont load due to admin policies"
+-    )
+-    public static let braveSearch = NSLocalizedString(
+-      "widgets.braveSearch",
+-      bundle: widgetBundle,
+-      value: "Brave Search",
+-      comment:
+-        "Title for the Brave Search control. Sumo is the company name and should not be translated"
+-    )
+-    public static let braveSearchWidgetTitle = NSLocalizedString(
+-      "widgets.braveSearchWidgetTitle",
+-      bundle: widgetBundle,
+-      value: "Brave Search",
+-      comment:
+-        "Title for the Brave Search widget on 'add custom control' screen. Sumo is the company name and should not be translated"
+-    )
+-    public static let braveSearchWidgetDescription = NSLocalizedString(
+-      "widgets.braveSearchWidgetDescription",
+-      bundle: widgetBundle,
+-      value: "Search the web with Sumo.",
+-      comment:
+-        "Description for the Brave Search widget on 'add custom control' screen. Sumo is the company name and should not be translated"
+-    )
+-    public static let askSumoWidgetTitle = NSLocalizedString(
+-      "widgets.askSumoWidgetTitle",
+-      bundle: widgetBundle,
+-      value: "Ask Sumo",
+-      comment:
+-        "Title for the Ask Sumo widget on 'add custom control' screen. Sumo is the company name and should not be translated"
+-    )
+-    public static let askSumoWidgetDescription = NSLocalizedString(
+-      "widgets.askSumoWidgetDescription",
+-      bundle: widgetBundle,
+-      value: "Ask Sumo a question.",
+-      comment:
+-        "Description for the Ask Sumo widget on 'add custom control' screen. Sumo is the company name and should not be translated"
+-    )
+     public static let shortcutControlWidgetTitle = NSLocalizedString(
+       "widgets.shortcutControlWidgetTitle",
+       bundle: widgetBundle,

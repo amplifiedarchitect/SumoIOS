@@ -1,0 +1,55 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ReaderModeTabHelper.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ReaderModeTabHelper.swift
+index 62feb4d1beb986ebd6286e977e8023b38447c5fa..5e9c89efb2249942d39e86fee07fdc8aadb6a424 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ReaderModeTabHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/ReaderModeTabHelper.swift
+@@ -4,7 +4,6 @@
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import Growth
+ import Shared
+ @_spi(ChromiumWebViewAccess) import Web
+ 
+@@ -156,8 +155,6 @@ class ReaderModeTabHelper {
+       )
+     else { return }
+ 
+-    Self.recordTimeBasedNumberReaderModeUsedP3A(activated: true)
+-
+     if let readabilityResult = currentReadabilityResult {
+       Task { @MainActor in
+         try? await readerModeCache.put(currentURL, readabilityResult)
+@@ -291,33 +288,3 @@ extension ReaderModeTabHelper: ReaderModeScriptHandlerDelegate {
+     onStateChanged?()
+   }
+ }
+-
+-// MARK: - P3A
+-
+-extension P3ATimedStorage where Value == Int {
+-  fileprivate static var readerModeActivated: Self {
+-    .init(name: "reader-mode-activated", lifetimeInDays: 7)
+-  }
+-}
+-
+-extension ReaderModeTabHelper {
+-  static func recordTimeBasedNumberReaderModeUsedP3A(activated: Bool) {
+-    var storage = P3ATimedStorage<Int>.readerModeActivated
+-    if activated {
+-      storage.add(value: 1, to: Date())
+-    }
+-
+-    // Q102- How many times did you use reader mode in the last 7 days?
+-    UmaHistogramRecordValueToBucket(
+-      "Sumo.ReaderMode.NumberReaderModeActivated",
+-      buckets: [
+-        0,
+-        .r(1...5),
+-        .r(5...20),
+-        .r(20...50),
+-        .r(51...),
+-      ],
+-      value: storage.combinedValue
+-    )
+-  }
+-}

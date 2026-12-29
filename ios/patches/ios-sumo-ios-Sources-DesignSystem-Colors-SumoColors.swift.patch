@@ -1,0 +1,51 @@
+diff --git a/ios/sumo-ios/Sources/DesignSystem/Colors/SumoColors.swift b/ios/sumo-ios/Sources/DesignSystem/Colors/SumoColors.swift
+index cbc4dec2eaa1ddc5be6bfda1e4a77968c1a1b9aa..1d312ef5603d853ed43611667dee81d336bc8a78 100644
+--- a/ios/sumo-ios/Sources/DesignSystem/Colors/SumoColors.swift
++++ b/ios/sumo-ios/Sources/DesignSystem/Colors/SumoColors.swift
+@@ -11,13 +11,44 @@ import UIKit
+ extension Color {
+   /// Initialize a `Color` with a color resource.
+   public init(sumoSystemName resource: FigmaColorResource) {
+-    self.init(resource.name, bundle: .nalaAssets)
++    self.init(uiColor: UIColor(sumoSystemName: resource))
+   }
++
++  /// Sumo's blue, dark enough for white text
++  public static let sumo = Color(uiColor: .sumo)
+ }
+ 
+ extension UIColor {
+   /// Initialize a `UIColor` with a color resource.
+   public convenience init(sumoSystemName resource: FigmaColorResource) {
+-    self.init(named: resource.name, in: .nalaAssets, compatibleWith: nil)!
++    let own = Self.interactive[resource.name]
++    self.init { traits in
++      (own ?? UIColor(named: resource.name, in: .nalaAssets, compatibleWith: traits)!).resolvedColor(with: traits)
++    }
+   }
++
++  /// Sumo's blue, dark enough for white text
++  public static let sumo = UIColor(red: 0.18, green: 0.43, blue: 0.87, alpha: 1)
++
++  /// Everything that can be tapped is in Sumo's blue: a light one for words and icons on a dark background.
++  private static let interactive: [String: UIColor] = {
++    let light = UIColor(red: 0.53, green: 0.71, blue: 1, alpha: 1)
++    let onPage = UIColor { $0.userInterfaceStyle == .dark ? light : .sumo }
++    let onPageFaint = UIColor { onPage.resolvedColor(with: $0).withAlphaComponent(0.4) }
++    let colors: [(FigmaColorResource, UIColor)] = [
++      (.buttonBackground, .sumo), (.primitivePrimary40, .sumo), (.primary40, onPage), (.primary50, onPage),
++      (.primitivePrimary70, light), (.textInteractive, onPage), (.iconInteractive, onPage),
++      (.dividerInteractive, onPageFaint),
++    ]
++    return Dictionary(uniqueKeysWithValues: colors.map { ($0.name, $1) })
++  }()
++}
++
++extension LinearGradient {
++  /// Sumo's blue, for the main button of a screen
++  public static let sumo = LinearGradient(
++    colors: [.sumo, Color(.sRGB, red: 0.12, green: 0.31, blue: 0.69)],
++    startPoint: .top,
++    endPoint: .bottom
++  )
+ }

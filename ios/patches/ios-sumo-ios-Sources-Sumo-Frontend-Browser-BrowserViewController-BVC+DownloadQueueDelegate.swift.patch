@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+DownloadQueueDelegate.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+DownloadQueueDelegate.swift
+index 1bf01cc13f8d7921e0ee49aae42fe1976ad1c2a2..6abc576ae156fd2d76370f32adc5ae621f2e62fa 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+DownloadQueueDelegate.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+DownloadQueueDelegate.swift
+@@ -107,7 +107,7 @@ extension BrowserViewController: DownloadQueueDelegate {
+       preferredStyle: .alert
+     )
+     alert.addAction(
+-      UIAlertAction(title: Strings.PlayList.okayButtonTitle, style: .default, handler: nil)
++      UIAlertAction(title: Strings.OKString, style: .default, handler: nil)
+     )
+ 
+     present(alert, animated: true, completion: nil)

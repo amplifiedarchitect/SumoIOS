@@ -1,0 +1,12 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStepView.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStepView.swift
+index 9b59eb6ffb3ad920996f91eb519c7baef40fa68e..e57525b353606ac3e0ec8c371118706739ee9339 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStepView.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingStepView.swift
+@@ -160,6 +160,6 @@ struct OnboardingStepView: View {
+ 
+ #if DEBUG
+ #Preview {
+-  OnboardingStepView(step: .metricsOptIn)
++  OnboardingStepView(step: .defaultBrowsing)
+ }
+ #endif

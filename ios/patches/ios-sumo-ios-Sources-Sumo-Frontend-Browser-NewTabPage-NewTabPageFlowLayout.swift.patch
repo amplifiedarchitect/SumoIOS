@@ -1,0 +1,198 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/NewTabPageFlowLayout.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/NewTabPageFlowLayout.swift
+index 5e6c6283161d192301ea85aa0a9855c5afb9211b..de55cd62ff6aa9631c400feac8db74283989dcff 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/NewTabPageFlowLayout.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NewTabPage/NewTabPageFlowLayout.swift
+@@ -11,15 +11,6 @@ import UIKit
+ /// Handles correcting center-aligned single items in a flow layout while using
+ /// automatic sizing cells
+ class NewTabPageFlowLayout: UICollectionViewFlowLayout {
+-  /// Sumo News section acts a little differently, as it is pushed to the bottom of the screen despite
+-  /// there being space between, therefore additional space has to be given to the overall content size
+-  /// when Sumo News is enabled
+-  var sumoNewsSection: Int? {
+-    didSet {
+-      invalidateLayout()
+-    }
+-  }
+-
+   override init() {
+     super.init()
+     estimatedItemSize = Self.automaticSize
+@@ -30,49 +21,6 @@ class NewTabPageFlowLayout: UICollectionViewFlowLayout {
+     fatalError()
+   }
+ 
+-  private var gapLength: CGFloat = 0.0
+-  private var extraHeight: CGFloat = 0.0
+-  private let gapPadding: CGFloat = 32.0
+-
+-  override func prepare() {
+-    super.prepare()
+-    if let sumoNewsSection = sumoNewsSection,
+-      let collectionView = collectionView,
+-      collectionView.numberOfItems(inSection: sumoNewsSection) != 0,
+-      let attribute = super.layoutAttributesForItem(
+-        at: IndexPath(item: 0, section: sumoNewsSection)
+-      )
+-    {
+-      let diff =
+-        collectionView.frame.height - collectionView.adjustedContentInset.top
+-        - collectionView.adjustedContentInset.bottom - attribute.frame.minY
+-      gapLength = diff - gapPadding
+-
+-      // Obtain the total height of the Sumo News section to calculate any extra height to be added
+-      // to the content size. The extra height will ensure that there is always enough space to scroll
+-      // the header into full-visibility
+-      let numberOfItems = collectionView.numberOfItems(inSection: sumoNewsSection)
+-      if let lastItemAttribute = super.layoutAttributesForItem(
+-        at: IndexPath(item: numberOfItems - 1, section: sumoNewsSection)
+-      ) {
+-        let visibleHeight =
+-          collectionView.bounds.height - collectionView.adjustedContentInset.top
+-          - collectionView.adjustedContentInset.bottom
+-        if lastItemAttribute.frame.maxY - attribute.frame.minY < visibleHeight - gapPadding {
+-          extraHeight =
+-            (visibleHeight - gapPadding)
+-            - (lastItemAttribute.frame.maxY - attribute.frame.minY)
+-        }
+-      }
+-
+-      lastSizedElementMinY = nil
+-      lastSizedElementPreferredHeight = nil
+-    } else {
+-      gapLength = 0
+-      extraHeight = 0
+-    }
+-  }
+-
+   override func layoutAttributesForItem(
+     at indexPath: IndexPath
+   ) -> UICollectionViewLayoutAttributes? {
+@@ -131,19 +79,12 @@ class NewTabPageFlowLayout: UICollectionViewFlowLayout {
+       }
+     }
+ 
+-    if let section = sumoNewsSection, indexPath.section == section {
+-      attribute.frame.origin.y += gapLength
+-    }
+-
+     return attribute
+   }
+ 
+   override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]?
+   {
+-    var adjustedRect = rect
+-    adjustedRect.origin.y -= gapLength
+-    adjustedRect.size.height += gapLength * 2
+-    guard let attributes = super.layoutAttributesForElements(in: adjustedRect) else {
++    guard let attributes = super.layoutAttributesForElements(in: rect) else {
+       return nil
+     }
+     for attribute in attributes where attribute.representedElementCategory == .cell {
+@@ -153,106 +94,4 @@ class NewTabPageFlowLayout: UICollectionViewFlowLayout {
+     }
+     return attributes
+   }
+-
+-  override var collectionViewContentSize: CGSize {
+-    var size = super.collectionViewContentSize
+-    if sumoNewsSection != nil {
+-      size.height += gapLength + extraHeight
+-    }
+-    return size
+-  }
+-
+-  override func targetContentOffset(
+-    forProposedContentOffset proposedContentOffset: CGPoint,
+-    withScrollingVelocity velocity: CGPoint
+-  ) -> CGPoint {
+-    guard let section = sumoNewsSection,
+-      let collectionView,
+-      collectionView.numberOfItems(inSection: section) != 0,
+-      let item = layoutAttributesForItem(at: IndexPath(item: 0, section: section))
+-    else {
+-      return proposedContentOffset
+-    }
+-    var offset = proposedContentOffset
+-    let contentY = offset.y + collectionView.adjustedContentInset.top
+-    let flicked = abs(velocity.y) > 0.3
+-    if (contentY > item.frame.minY / 2 && contentY < item.frame.minY)
+-      || (flicked && velocity.y > 0 && contentY < item.frame.minY)
+-    {
+-      // FIXME: Use size of header + padding
+-      offset.y = item.frame.minY - collectionView.adjustedContentInset.top - 56
+-    } else if contentY < item.frame.minY {
+-      offset.y = -collectionView.adjustedContentInset.top
+-    }
+-    return offset
+-  }
+-
+-  override func shouldInvalidateLayout(
+-    forPreferredLayoutAttributes preferredAttributes: UICollectionViewLayoutAttributes,
+-    withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes
+-  ) -> Bool {
+-    if let section = sumoNewsSection,
+-      preferredAttributes.representedElementCategory == .cell,
+-      preferredAttributes.indexPath.section == section
+-    {
+-      return preferredAttributes.size.height.rounded() != originalAttributes.size.height.rounded()
+-    }
+-    return super.shouldInvalidateLayout(
+-      forPreferredLayoutAttributes: preferredAttributes,
+-      withOriginalAttributes: originalAttributes
+-    )
+-  }
+-
+-  override func invalidationContext(
+-    forPreferredLayoutAttributes preferredAttributes: UICollectionViewLayoutAttributes,
+-    withOriginalAttributes originalAttributes: UICollectionViewLayoutAttributes
+-  ) -> UICollectionViewLayoutInvalidationContext {
+-    let context = super.invalidationContext(
+-      forPreferredLayoutAttributes: preferredAttributes,
+-      withOriginalAttributes: originalAttributes
+-    )
+-
+-    guard let collectionView = collectionView, let _ = sumoNewsSection else {
+-      return context
+-    }
+-
+-    // Big thanks to Bryan Keller for the solution found in this `airbnb/MagazineLayout` PR:
+-    // https://github.com/airbnb/MagazineLayout/pull/11/files
+-    //
+-    // Original comment:
+-    // If layout information is discarded above our current scroll position (on rotation, for
+-    // example), we need to compensate for preferred size changes to items as we're scrolling up,
+-    // otherwise, the collection view will appear to jump each time an element is sized.
+-    // Since size adjustments can occur for multiple items in the same soon-to-be-visible row, we
+-    // need to account for this by considering the preferred height for previously sized elements in
+-    // the same row so that we only adjust the content offset by the exact amount needed to create
+-    // smooth scrolling.
+-    let currentElementY = originalAttributes.frame.minY
+-    let isScrolling = collectionView.isDragging || collectionView.isDecelerating
+-    let isSizingElementAboveTopEdge =
+-      originalAttributes.frame.minY
+-      < collectionView.contentOffset.y + collectionView.adjustedContentInset.top
+-
+-    if isScrolling && isSizingElementAboveTopEdge {
+-      let isSameRowAsLastSizedElement = lastSizedElementMinY == currentElementY
+-      if isSameRowAsLastSizedElement {
+-        let lastSizedElementPreferredHeight = self.lastSizedElementPreferredHeight ?? 0
+-        if preferredAttributes.size.height > lastSizedElementPreferredHeight {
+-          context.contentOffsetAdjustment.y =
+-            preferredAttributes.size.height - lastSizedElementPreferredHeight
+-        }
+-      } else {
+-        context.contentOffsetAdjustment.y =
+-          preferredAttributes.size.height - originalAttributes.size.height
+-      }
+-    }
+-
+-    lastSizedElementMinY = currentElementY
+-    lastSizedElementPreferredHeight = preferredAttributes.size.height
+-
+-    return context
+-  }
+-
+-  private var lastSizedElementMinY: CGFloat?
+-  private var lastSizedElementPreferredHeight: CGFloat?
+ }

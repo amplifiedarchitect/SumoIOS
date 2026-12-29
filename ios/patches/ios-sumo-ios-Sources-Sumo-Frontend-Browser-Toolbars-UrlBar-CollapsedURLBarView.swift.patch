@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/CollapsedURLBarView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/CollapsedURLBarView.swift
+index 6ab87f9090752d8598c32a8dcfbda1c805d8b34f..7d2fa413e981f4c3507b8a396001297ef48967ba 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/CollapsedURLBarView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/UrlBar/CollapsedURLBarView.swift
+@@ -58,7 +58,7 @@ class CollapsedURLBarView: UIView {
+ 
+   private var secureContentStateButtonConfiguration: UIButton.Configuration {
+     let clampedTraitCollection = traitCollection.clampingSizeCategory(maximum: .accessibilityLarge)
+-    var configuration = UIButton.Configuration.plain()
++    var configuration = UIButton.Configuration.bare()
+     configuration.preferredSymbolConfigurationForImage = .init(
+       font: .preferredFont(forTextStyle: .caption1, compatibleWith: clampedTraitCollection),
+       scale: .small

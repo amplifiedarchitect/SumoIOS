@@ -1,0 +1,25 @@
+diff --git a/ios/browser/api/features/DEPS b/ios/browser/api/features/DEPS
+index 0102a33fa50f3841754dccbd423a176d06bf588b..21a686ca26aac3f0fd0eab551406635647b787bb 100644
+--- a/ios/browser/api/features/DEPS
++++ b/ios/browser/api/features/DEPS
+@@ -1,20 +1,6 @@
+ include_rules = [
+-  "+brave/components/ai_chat/core/common/features.h",
+-  "+brave/components/brave_component_updater/browser/features.h",
+-  "+brave/components/brave_news/common/features.h",
+-  "+brave/components/brave_origin",
+-  "+brave/components/brave_rewards/core/features.h",
+-  "+brave/components/brave_search/common/features.h",
+-  "+brave/components/brave_search_conversion/features.h",
+   "+brave/components/brave_shields/core/common/features.h",
+   "+brave/components/brave_sync/features.h",
+-  "+brave/components/brave_wallet/common/buildflags/buildflags.h",
+-  "+brave/components/brave_wallet/common/features.h",
+-  "+brave/components/brave_user_agent/common/features.h",
+   "+brave/components/de_amp/common/features.h",
+   "+brave/components/debounce/core/common/features.h",
+-  "+brave/components/ntp_background_images/browser/features.h",
+-  "+brave/components/playlist/core/common/features.h",
+-  "+brave/components/serp_metrics",
+-  "+brave/components/skus/common/features.h",
+ ]

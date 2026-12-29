@@ -1,0 +1,13 @@
+diff --git a/ios/sumo-ios/Sources/Web/Test/FakeTabState.swift b/ios/sumo-ios/Sources/Web/Test/FakeTabState.swift
+index 04d319a0ebd3b589dd8ed5c9a1c9461376e75549..5423220e0dae3b4a25bc778180ed43698a208ec4 100644
+--- a/ios/sumo-ios/Sources/Web/Test/FakeTabState.swift
++++ b/ios/sumo-ios/Sources/Web/Test/FakeTabState.swift
+@@ -120,6 +120,8 @@ public final class FakeTabState: TabState {
+     in frame: WKFrameInfo?,
+     contentWorld: WKContentWorld
+   ) async throws -> Any? { nil }
++  public var worksWhenHidden: Bool = false
++  public func isUnderlyingWebView(_ webView: WKWebView) -> Bool { false }
+   public var configuration: WKWebViewConfiguration? { nil }
+   public var viewPrintFormatter: UIViewPrintFormatter? { nil }
+   public var dataForDisplayedPDF: Data? { nil }

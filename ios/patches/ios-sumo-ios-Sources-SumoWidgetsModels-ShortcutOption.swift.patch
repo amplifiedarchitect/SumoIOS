@@ -1,0 +1,34 @@
+diff --git a/ios/sumo-ios/Sources/SumoWidgetsModels/ShortcutOption.swift b/ios/sumo-ios/Sources/SumoWidgetsModels/ShortcutOption.swift
+index fc8633fdff05ffd8d99118f3ab02d074244b0415..6853218765cb2a71a0bc4a268a6461260bb333a1 100644
+--- a/ios/sumo-ios/Sources/SumoWidgetsModels/ShortcutOption.swift
++++ b/ios/sumo-ios/Sources/SumoWidgetsModels/ShortcutOption.swift
+@@ -14,14 +14,8 @@ public enum ShortcutOption: Int, AppEnum {
+   case bookmarks = 3
+   case history = 4
+   case downloads = 5
+-  case playlist = 6
+   case search = 7
+-  case wallet = 8
+   case scanQRCode = 9
+-  case sumoNews = 10
+-  case sumoLeo = 11
+-  case askSumo = 12
+-  case sumoLeoVoiceInput = 13
+ 
+   public static let typeDisplayRepresentation: TypeDisplayRepresentation = "Shortcut"
+ 
+@@ -32,14 +26,8 @@ public enum ShortcutOption: Int, AppEnum {
+     .bookmarks: "Bookmarks",
+     .history: "History",
+     .downloads: "Downloads",
+-    .playlist: "Playlist",
+     .search: "Search",
+-    .wallet: "Sumo Wallet",
+     .scanQRCode: "QR Code",
+-    .sumoNews: "Sumo News",
+-    .sumoLeo: "Leo AI",
+-    .askSumo: "Ask Sumo",
+-    .sumoLeoVoiceInput: "Leo Voice Input",
+   ]
+ 
+   public var widgetShortcut: WidgetShortcut {

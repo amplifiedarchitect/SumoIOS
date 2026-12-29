@@ -1,0 +1,10 @@
+diff --git a/ios/third_party/DEPS b/ios/third_party/DEPS
+index 76cc403178e974f5464131660933b6dadcd9a0dd..6ec0270819c8264c3a5602b6cda5480224e74804 100644
+--- a/ios/third_party/DEPS
++++ b/ios/third_party/DEPS
+@@ -1,5 +1,4 @@
+ noparent = True
+ 
+ include_rules = [
+-  "+GRDWireGuardKit",
+ ]

@@ -1,0 +1,79 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/BrowserNavigationHelper.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/BrowserNavigationHelper.swift
+index ea4242a63ab2a553bc745504d9ceac7bd3f7f8a8..45b418a099024889c505955a445ba05892c4a910 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/BrowserNavigationHelper.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Helpers/BrowserNavigationHelper.swift
+@@ -5,7 +5,6 @@
+ 
+ import SumoCore
+ import SumoShared
+-import SumoVPN
+ import Foundation
+ import Preferences
+ import Shared
+@@ -119,51 +118,6 @@ class BrowserNavigationHelper {
+     bvc.present(vc, animated: true)
+   }
+ 
+-  func openVPNBuyScreen(iapObserver: SumoVPNInAppPurchaseObserver) {
+-    guard SumoVPN.vpnState.isPaywallEnabled else { return }
+-
+-    let vpnPaywallView = SumoVPNPaywallView(
+-      openVPNAuthenticationInNewTab: { [weak bvc] in
+-        guard let bvc = bvc else { return }
+-
+-        bvc.popToBVC()
+-
+-        bvc.openURLInNewTab(
+-          .sumo.sumoVPNRefreshCredentials,
+-          isPrivate: bvc.privateBrowsingManager.isPrivateBrowsing,
+-          isPrivileged: false
+-        )
+-      },
+-      openDirectCheckoutInNewTab: { [weak bvc] in
+-        guard let bvc else { return }
+-        bvc.popToBVC()
+-        bvc.openURLInNewTab(
+-          .sumo.sumoVPNCheckoutURL,
+-          isPrivate: bvc.privateBrowsingManager.isPrivateBrowsing,
+-          isPrivileged: false
+-        )
+-      },
+-      openLearnMoreInNewTab: { [weak bvc] in
+-        guard let bvc else { return }
+-        bvc.popToBVC()
+-        bvc.openURLInNewTab(
+-          .sumo.sumoVPNLearnMoreURL,
+-          isPrivate: bvc.privateBrowsingManager.isPrivateBrowsing,
+-          isPrivileged: false
+-        )
+-      },
+-      installVPNProfile: { [weak bvc] in
+-        guard let bvc = bvc else { return }
+-        bvc.popToBVC { [weak bvc] in
+-          bvc?.present(UIHostingController(rootView: InstallVPNProfileView()), animated: true)
+-        }
+-      }
+-    )
+-
+-    let vpnPaywallHostingVC = UIHostingController(rootView: vpnPaywallView)
+-    bvc?.present(vpnPaywallHostingVC, animated: true)
+-  }
+-
+   func openShareSheet() {
+     guard let bvc = bvc else { return }
+     dismissView()
+@@ -221,14 +175,6 @@ class BrowserNavigationHelper {
+     }
+   }
+ 
+-  func openPlaylist() {
+-    bvc?.openPlaylist(tab: nil, item: nil)
+-  }
+-
+-  func openWallet() {
+-    bvc?.presentWallet()
+-  }
+-
+   @objc private func dismissView() {
+     guard let bvc = bvc else { return }
+     bvc.presentedViewController?.dismiss(animated: true)

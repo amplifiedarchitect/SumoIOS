@@ -1,0 +1,14 @@
+diff --git a/components/ai_chat/core/common/pref_names.cc b/components/ai_chat/core/common/pref_names.cc
+index 14d60a5113c9fded62e2a3f9bc42dbdc21db84ce..0530d190b1fe59b69da7ab46fee46812734d8990 100644
+--- a/components/ai_chat/core/common/pref_names.cc
++++ b/components/ai_chat/core/common/pref_names.cc
+@@ -52,7 +52,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+     registry->RegisterDictionaryPref(kAIChatObliviousHttpKeyConfigs);
+     registry->RegisterTimePref(kRemoteModelsCachedAt, {});
+   }
+-  registry->RegisterBooleanPref(kEnabledByPolicy, true);
++  // Sumo: no Leo; Sumo's own assistant takes its place.
++  registry->RegisterBooleanPref(kEnabledByPolicy, false);
+ }
+ 
+ void RegisterProfilePrefsForMigration(PrefRegistrySimple* registry) {

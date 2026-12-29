@@ -1,0 +1,25 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/GroupedAdBlockEngine.swift b/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/GroupedAdBlockEngine.swift
+index 73a83f0093c2567d90ccce0734710004fae26550..947939c56a3f5a0ed418f7bafeaa6f31682c1578 100644
+--- a/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/GroupedAdBlockEngine.swift
++++ b/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/GroupedAdBlockEngine.swift
+@@ -14,17 +14,16 @@ import os.log
+ /// and ensures information is always returned on the correct thread on the engine.
+ public actor GroupedAdBlockEngine {
+   public enum Source: Codable, Hashable, Sendable, CustomDebugStringConvertible {
+-    case filterList(componentId: String)
++    /// The lists that Sumo ships and updates
++    case sumo
+     case filterListURL(uuid: String)
+     case filterListText
+-    case slimList
+ 
+     public var debugDescription: String {
+       switch self {
+-      case .filterList(let componentId): return componentId
++      case .sumo: return "sumo"
+       case .filterListURL(let uuid): return uuid
+       case .filterListText: return "filter-list-text"
+-      case .slimList: return "slim-list"
+       }
+     }
+   }

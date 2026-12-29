@@ -1,0 +1,91 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/Resources/FocusOnboardingStrings.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/Resources/FocusOnboardingStrings.swift
+index 756de168aeb74dda86e465e2b1a2904aed8019a7..b781c13c6302f42161bd773bf24dee79a2c82f3b 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/Resources/FocusOnboardingStrings.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/Resources/FocusOnboardingStrings.swift
+@@ -41,61 +41,11 @@ extension Strings {
+       comment: "The subtitle of the screen that shows ads embeded in video are blocked"
+     )
+ 
+-    public static let p3aScreenTitle = NSLocalizedString(
+-      "focusOnboarding.p3aScreenTitle",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Make Sumo Better",
+-      comment: "The title of the screen which asks user to enable privacy preserving analytics."
+-    )
+-
+-    public static let p3aScreenDescription = NSLocalizedString(
+-      "focusOnboarding.p3aScreenDescription",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Let us know which features you’re enjoying the most.",
+-      comment: "The subtitle of the screen that asks user to enable privacy preserving analytics."
+-    )
+-
+-    public static let p3aToggleTitle = NSLocalizedString(
+-      "focusOnboarding.p3aToggleTitle",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Private product insights",
+-      comment:
+-        "The title of the toggle that allows the user to enable/disable the privacy preserving analytics."
+-    )
+-
+-    public static let p3aToggleDescription = NSLocalizedString(
+-      "focusOnboarding.p3aToggleDescription",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value:
+-        "Share completely private and anonymous product insights about what features are being used by Sumo's users.",
+-      comment: "The description shown below the toggle for enabling privacy preserving analytics."
+-    )
+-
+-    public static let sendCrashReportsToggleTitle = NSLocalizedString(
+-      "focusOnboarding.sendCrashReportsToggleTitle",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Send crash reports",
+-      comment: "The title of the toggle that allows the user to enable/disable crash reporting."
+-    )
+-
+-    public static let sendCrashReportsToggleDescription = NSLocalizedString(
+-      "focusOnboarding.sendCrashReportsToggleDescription",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Send anonymous diagnostic reports if you experience a crash or freeze.",
+-      comment: "The description shown below the toggle for enabling crash reporting."
+-    )
+-
+     public static let defaultBrowserScreenTitle = NSLocalizedString(
+       "focusOnboarding.defaultBrowserScreenTitle",
+       tableName: "FocusOnboarding",
+       bundle: .module,
+-      value: "Get Adblocking With Every Site You Visit",
++      value: "Make Sumo Your Default Browser",
+       comment: "The title of the screen that requests user to set Sumo as default"
+     )
+ 
+@@ -103,7 +53,7 @@ extension Strings {
+       "focusOnboarding.defaultBrowserScreenDescription",
+       tableName: "FocusOnboarding",
+       bundle: .module,
+-      value: "Set Sumo as your default browser today.",
++      value: "Links from your other apps open in Sumo, without ads and trackers.",
+       comment: "The subtitle of the screen that requests user to set Sumo as default"
+     )
+ 
+@@ -131,14 +81,6 @@ extension Strings {
+       comment: "The title of the button that triggers navigation link to settings"
+     )
+ 
+-    public static let startBrowseActionButtonTitle = NSLocalizedString(
+-      "focusOnboarding.startBrowseActionButtonTitle",
+-      tableName: "FocusOnboarding",
+-      bundle: .module,
+-      value: "Start Browsing",
+-      comment: "The title of the button that finishes the onboarding without setting default"
+-    )
+-
+     public static let notNowActionButtonTitle = NSLocalizedString(
+       "focusOnboarding.notNowActionButtonTitle",
+       tableName: "FocusOnboarding",

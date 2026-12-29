@@ -1,0 +1,48 @@
+diff --git a/ios/sumo-ios/Sources/Web/Chromium/ChromiumTabState.swift b/ios/sumo-ios/Sources/Web/Chromium/ChromiumTabState.swift
+index f839559dcb2405013c8ad8ba2293559f3412aa7c..ac5ed0e6440bb88220119170d7c8ad0372b7d332 100644
+--- a/ios/sumo-ios/Sources/Web/Chromium/ChromiumTabState.swift
++++ b/ios/sumo-ios/Sources/Web/Chromium/ChromiumTabState.swift
+@@ -200,7 +200,7 @@ class ChromiumTabState: TabState, TabStateImpl {
+   var opener: (any TabState)?
+   var isVisible: Bool = false {
+     didSet {
+-      containerView.webView = isVisible ? webView : nil
++      placeWebView()
+       for observer in observers {
+         if isVisible {
+           observer.tabWasShown(self)
+@@ -210,6 +210,12 @@ class ChromiumTabState: TabState, TabStateImpl {
+       }
+     }
+   }
++  var worksWhenHidden = false {
++    didSet { placeWebView() }
++  }
++  private func placeWebView() {
++    containerView.webView = isVisible || worksWhenHidden ? webView : nil
++  }
+   var lastActiveTime: Date? {
+     webView?.lastActiveTime
+   }
+@@ -239,9 +245,7 @@ class ChromiumTabState: TabState, TabStateImpl {
+ 
+     self.webView = webView
+ 
+-    if isVisible {
+-      containerView.webView = webView
+-    }
++    placeWebView()
+ 
+     attachWebObservers()
+ 
+@@ -539,6 +543,10 @@ class ChromiumTabState: TabState, TabStateImpl {
+     )
+   }
+ 
++  func isUnderlyingWebView(_ webView: WKWebView) -> Bool {
++    self.webView?.internalWebView === webView
++  }
++
+   var configuration: WKWebViewConfiguration? {
+     if let configuration = webView?.internalWebView?.configuration {
+       return configuration

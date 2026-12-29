@@ -1,0 +1,77 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingView.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingView.swift
+index da52505d129524d255335cc7d85c828cf3461994..01d294e1de9ec0e523b7471b3271a7ff06367370 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingView.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingView.swift
+@@ -5,7 +5,7 @@
+ 
+ import SumoUI
+ import DesignSystem
+-import Strings
++import SumoStrings
+ import SwiftUI
+ 
+ /// How the onboarding screen is currently being displayed
+@@ -36,14 +36,11 @@ extension EnvironmentValues {
+   @Entry var onboardingLayoutStyle: OnboardingLayoutStyle = .fullscreen
+   /// A namespace that can be used for matched geometry effects between onboarding steps
+   @Entry var onboardingNamespace: Namespace.ID?
+-  /// An environment containing dependencies that may be needed for indiviudal steps
+-  @Entry var onboardingEnvironment: OnboardingEnvironment = .init()
+ }
+ 
+ /// A view controller that embeds an onboarding SwiftUI view hierarchy
+ public class OnboardingController: UIHostingController<OnboardingRootView> {
+   public init(
+-    environment: OnboardingEnvironment,
+     steps: [any OnboardingStep],
+     showSplashScreen: Bool = true,
+     showDismissButton: Bool = false,
+@@ -51,7 +48,6 @@ public class OnboardingController: UIHostingController<OnboardingRootView> {
+   ) {
+     super.init(
+       rootView: .init(
+-        environment: environment,
+         steps: steps,
+         showSplashScreen: showSplashScreen,
+         showDismissButton: showDismissButton,
+@@ -80,23 +76,20 @@ public class OnboardingController: UIHostingController<OnboardingRootView> {
+ }
+ 
+ /// A root SwiftUI heirarchy that allows the embedded view hierarchies to use the effective geometry
+-/// environment values (which we need orientation for) and injects onboarding dependencies
++/// environment values (which we need orientation for)
+ public struct OnboardingRootView: View {
+-  public var environment: OnboardingEnvironment
+   public var steps: [any OnboardingStep]
+   public var showSplashScreen: Bool
+   public var showDismissButton: Bool
+   public var onCompletion: () -> Void
+ 
+   public init(
+-    environment: OnboardingEnvironment,
+     steps: [any OnboardingStep],
+     showSplashScreen: Bool,
+     showDismissButton: Bool,
+     onCompletion: @escaping () -> Void = {}
+   ) {
+     assert(!steps.isEmpty, "You must pass in at least 1 step")
+-    self.environment = environment
+     self.steps = steps
+     self.showSplashScreen = showSplashScreen
+     self.showDismissButton = showDismissButton
+@@ -155,7 +148,6 @@ public struct OnboardingRootView: View {
+       onCompletion: onCompletion
+     )
+     .prepareEffectiveGeometryEnvironment()
+-    .environment(\.onboardingEnvironment, environment)
+   }
+ }
+ 
+@@ -281,7 +273,6 @@ struct OnboardingView: View {
+ #if DEBUG
+ #Preview {
+   OnboardingRootView(
+-    environment: .init(),
+     steps: .allSteps,
+     showSplashScreen: true,
+     showDismissButton: true

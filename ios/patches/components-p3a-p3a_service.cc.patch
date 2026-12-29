@@ -1,0 +1,26 @@
+diff --git a/components/p3a/p3a_service.cc b/components/p3a/p3a_service.cc
+index e533279ed759b5a2c580cefa2c5d7cc074c44348..2dd64990ee9bbe3826d00d1c5b0f5f27e6c10eb9 100644
+--- a/components/p3a/p3a_service.cc
++++ b/components/p3a/p3a_service.cc
+@@ -92,8 +92,8 @@ P3AService::~P3AService() = default;
+ 
+ void P3AService::RegisterPrefs(PrefRegistrySimple* registry, bool first_run) {
+   MessageManager::RegisterPrefs(registry);
+-  registry->RegisterBooleanPref(kP3AEnabled,
+-                                !BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED));
++  // Sumo: no product analytics.
++  registry->RegisterBooleanPref(kP3AEnabled, false);
+   // New users are shown the P3A notice via the welcome page.
+   registry->RegisterBooleanPref(kP3ANoticeAcknowledged, first_run);
+ 
+@@ -178,7 +178,9 @@ base::CallbackListSubscription P3AService::RegisterMetricCycledCallback(
+ }
+ 
+ bool P3AService::IsP3AEnabled() const {
+-  return local_state_->GetBoolean(kP3AEnabled);
++  // Sumo: Brave's analytics never start, whatever the pref says: nothing is
++  // uploaded and its component is never fetched.
++  return false;
+ }
+ 
+ void P3AService::Init(

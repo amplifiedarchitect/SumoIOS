@@ -1,0 +1,54 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/QuickSearchOrderTests.swift b/ios/sumo-ios/Tests/ClientTests/QuickSearchOrderTests.swift
+index 5e975d10711b2b47919ea8e41bea0d6a954fccd1..b18a022d7477449fb0a310a39fe34be122f650b5 100644
+--- a/ios/sumo-ios/Tests/ClientTests/QuickSearchOrderTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/QuickSearchOrderTests.swift
+@@ -15,7 +15,6 @@ class QuickSearchOrderTests: XCTestCase {
+     super.setUp()
+ 
+     Preferences.Search.orderedEngines.reset()
+-    Preferences.Search.disabledEngines.reset()
+     Preferences.Search.quickSearchOrder.reset()
+     Preferences.Search.quickSearchDisabled.reset()
+   }
+@@ -24,23 +23,17 @@ class QuickSearchOrderTests: XCTestCase {
+ 
+   private func makeItem(engineID: String) -> QuickSearchItem {
+     QuickSearchItem(
+-      source: .engine(
+-        OpenSearchEngine(
+-          engineID: engineID,
+-          shortName: engineID.capitalized,
+-          image: UIImage(),
+-          searchTemplate: "https://\(engineID)/?q={searchTerms}",
+-          suggestTemplate: nil,
+-          isCustomEngine: false
+-        )
++      engine: OpenSearchEngine(
++        engineID: engineID,
++        shortName: engineID.capitalized,
++        image: UIImage(),
++        searchTemplate: "https://\(engineID)/?q={searchTerms}",
++        suggestTemplate: nil,
++        isCustomEngine: false
+       )
+     )
+   }
+ 
+-  private func makeVerticalItem(kind: BraveSearchVertical.Kind) -> QuickSearchItem {
+-    QuickSearchItem(source: .sumoVertical(BraveSearchVertical(kind: kind)))
+-  }
+-
+   private func setStoredOrder(_ ids: [QuickSearchItemID]) {
+     Preferences.Search.quickSearchOrder.value = ids.map(\.rawValue)
+   }
+@@ -115,9 +108,8 @@ class QuickSearchOrderTests: XCTestCase {
+     let catalog = [
+       makeItem(engineID: "google"),
+       makeItem(engineID: "bing"),
+-      makeVerticalItem(kind: .images),
+     ]
+-    setDisabled([.engine("bing"), .sumoVertical("sumo-search-images")])
++    setDisabled([.engine("bing")])
+ 
+     XCTAssertEqual(catalog.filteringQuickSearchDisabled().map(\.id), [.engine("google")])
+   }

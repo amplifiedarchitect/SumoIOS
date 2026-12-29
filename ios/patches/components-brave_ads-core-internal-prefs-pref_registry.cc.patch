@@ -1,0 +1,14 @@
+diff --git a/components/brave_ads/core/internal/prefs/pref_registry.cc b/components/brave_ads/core/internal/prefs/pref_registry.cc
+index fe2e75c85b773953050f3da7bcf64a91adaaa988..e31baa970497d8b7524c4956ada1a63b165d4491 100644
+--- a/components/brave_ads/core/internal/prefs/pref_registry.cc
++++ b/components/brave_ads/core/internal/prefs/pref_registry.cc
+@@ -33,7 +33,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* const registry) {
+   registry->RegisterBooleanPref(prefs::kNotificationsEnabled, false);
+   registry->RegisterInt64Pref(prefs::kMaximumNotificationAdsPerHour, -1);
+ 
+-  registry->RegisterBooleanPref(prefs::kSponsoredEnabled, true);
++  // Sumo: no sponsored images on the new tab page, no search result ads.
++  registry->RegisterBooleanPref(prefs::kSponsoredEnabled, false);
+ 
+   registry->RegisterBooleanPref(prefs::kShouldAllowSubdivisionTargeting, false);
+   registry->RegisterStringPref(

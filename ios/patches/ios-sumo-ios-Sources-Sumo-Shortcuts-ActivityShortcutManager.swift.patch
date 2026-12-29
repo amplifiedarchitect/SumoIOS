@@ -1,0 +1,141 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Shortcuts/ActivityShortcutManager.swift b/ios/sumo-ios/Sources/Sumo/Shortcuts/ActivityShortcutManager.swift
+index 4dad7caa3512b46b5e49fdea7037fd027c0694ff..76907cfab3510c14ac9d7ec3603006c36be6a983 100644
+--- a/ios/sumo-ios/Sources/Sumo/Shortcuts/ActivityShortcutManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/Shortcuts/ActivityShortcutManager.swift
+@@ -4,15 +4,11 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import SumoNews
+-import SumoVPN
+ import BrowserIntentsModels
+ import CoreSpotlight
+ import Data
+-import Growth
+ import Intents
+ import MobileCoreServices
+-import PlaylistUI
+ import Preferences
+ import Shared
+ import SwiftUI
+@@ -27,9 +23,6 @@ public enum ActivityType: String, CaseIterable {
+   case openBookmarks = "OpenBookmarks"
+   case openHistoryList = "OpenHistoryList"
+   case clearBrowsingHistory = "ClearBrowsingHistory"
+-  case enableSumoVPN = "EnableSumoVPN"
+-  case openSumoNews = "OpenSumoNews"
+-  case openPlayList = "OpenPlayList"
+   case openSyncedTabs = "OpenSyncedTabs"
+ 
+   public var identifier: String {
+@@ -49,12 +42,6 @@ public enum ActivityType: String, CaseIterable {
+       return Strings.Shortcuts.activityTypeOpenHistoryListTitle
+     case .clearBrowsingHistory:
+       return Strings.Shortcuts.activityTypeClearHistoryTitle
+-    case .enableSumoVPN:
+-      return Strings.Shortcuts.activityTypeEnableVPNTitle
+-    case .openSumoNews:
+-      return Strings.Shortcuts.activityTypeOpenSumoNewsTitle
+-    case .openPlayList:
+-      return Strings.Shortcuts.activityTypeOpenPlaylistTitle
+     case .openSyncedTabs:
+       return Strings.Shortcuts.activityTypeOpenSyncedTabsTitle
+     }
+@@ -71,12 +58,6 @@ public enum ActivityType: String, CaseIterable {
+       return Strings.Shortcuts.activityTypeOpenBookmarksDescription
+     case .clearBrowsingHistory:
+       return Strings.Shortcuts.activityTypeClearHistoryDescription
+-    case .enableSumoVPN:
+-      return Strings.Shortcuts.activityTypeEnableVPNDescription
+-    case .openSumoNews:
+-      return Strings.Shortcuts.activityTypeSumoNewsDescription
+-    case .openPlayList:
+-      return Strings.Shortcuts.activityTypeOpenPlaylistDescription
+     case .openSyncedTabs:
+       return Strings.Shortcuts.activityTypeOpenSyncedTabsDescription
+     }
+@@ -95,12 +76,6 @@ public enum ActivityType: String, CaseIterable {
+       return Strings.Shortcuts.activityTypeOpenHistoryListSuggestedPhrase
+     case .clearBrowsingHistory:
+       return Strings.Shortcuts.activityTypeClearHistorySuggestedPhrase
+-    case .enableSumoVPN:
+-      return Strings.Shortcuts.activityTypeEnableVPNSuggestedPhrase
+-    case .openSumoNews:
+-      return Strings.Shortcuts.activityTypeOpenSumoNewsSuggestedPhrase
+-    case .openPlayList:
+-      return Strings.Shortcuts.activityTypeOpenPlaylistSuggestedPhrase
+     case .openSyncedTabs:
+       return Strings.Shortcuts.activityTypeOpenSyncedTabsSuggestedPhrase
+     }
+@@ -186,71 +161,6 @@ public class ActivityShortcutManager: NSObject {
+       bvc.navigationHelper.openHistory(isModal: true)
+     case .clearBrowsingHistory:
+       bvc.clearHistoryAndOpenNewTab()
+-    case .enableSumoVPN:
+-      if !bvc.profileController.profile.prefs.isSumoVPNAvailable {
+-        return
+-      }
+-      // need to stay in NTP for Sumo VPN flow
+-      openExternalNewTab(bvc.privateBrowsingManager.isPrivateBrowsing, false)
+-
+-      switch SumoVPN.vpnState {
+-      case .notPurchased, .expired:
+-        bvc.presentCorrespondingVPNViewController()
+-      case .purchased(let connected):
+-        if !connected {
+-          SumoVPN.reconnect()
+-        }
+-      }
+-    case .openSumoNews:
+-      if !bvc.profileController.profile.prefs.isSumoNewsAvailable {
+-        return
+-      }
+-
+-      // Do nothing as browser when browser to PB only and Sumo News isn't available on private tabs
+-      guard !Preferences.Privacy.privateBrowsingOnly.value else {
+-        return
+-      }
+-
+-      if Preferences.SumoNews.isEnabled.value {
+-        // need to stay in NTP for Sumo News
+-        openExternalNewTab(false, false)
+-
+-        guard let newTabPageController = bvc.tabManager.selectedTab?.newTabPageViewController else {
+-          return
+-        }
+-        newTabPageController.scrollToSumoNews()
+-      } else {
+-        let controller = NewsSettingsViewController(
+-          dataSource: bvc.feedDataSource,
+-          openURL: { url in
+-            bvc.dismiss(animated: true)
+-            bvc.select(url: url, isUserDefinedURLNavigation: false)
+-          }
+-        )
+-        controller.viewDidDisappear = {
+-          if Preferences.Review.sumoNewsCriteriaPassed.value {
+-            AppReviewManager.shared.isRevisedReviewRequired = true
+-            Preferences.Review.sumoNewsCriteriaPassed.value = false
+-          }
+-        }
+-        let container = UINavigationController(rootViewController: controller)
+-        bvc.present(container, animated: true)
+-      }
+-    case .openPlayList:
+-      if !bvc.profileController.profile.prefs.isPlaylistAvailable {
+-        return
+-      }
+-
+-      bvc.popToBVC()
+-
+-      let tab = bvc.tabManager.selectedTab
+-      PlaylistCoordinator.shared.getPlaylistController(
+-        tab: tab,
+-        profile: bvc.profileController.profile
+-      ) { playlistController in
+-        PlaylistP3A.recordUsage()
+-        bvc.present(playlistController, animated: true)
+-      }
+     case .openSyncedTabs:
+       bvc.popToBVC()
+       bvc.navigationHelper.openSyncedTabsList()

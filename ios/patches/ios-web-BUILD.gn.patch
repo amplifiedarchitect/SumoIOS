@@ -1,0 +1,23 @@
+diff --git a/ios/web/BUILD.gn b/ios/web/BUILD.gn
+index e731e07fb1c676a2ae08a9b9fda7fb84985c3d88..27491275ff4b2ebc723d9d8f298e76a4501c3753 100644
+--- a/ios/web/BUILD.gn
++++ b/ios/web/BUILD.gn
+@@ -14,18 +14,5 @@ test("ios_brave_web_unittests") {
+ 
+     # Add individual test source_set targets here.
+     "//brave/ios/web/js_messaging:unittests",
+-    "//brave/ios/web/webui:ios_web_webui_unittests",
+-  ]
+-}
+-
+-test("ios_brave_web_inttests") {
+-  testonly = true
+-  deps = [
+-    "//brave/ios/web/test:packed_resources",
+-    "//brave/ios/web/test:resources",
+-    "//ios/web:run_all_unittests",
+-
+-    # Add individual test source_set targets here.
+-    "//brave/ios/web/webui:ios_web_webui_inttests",
+   ]
+ }

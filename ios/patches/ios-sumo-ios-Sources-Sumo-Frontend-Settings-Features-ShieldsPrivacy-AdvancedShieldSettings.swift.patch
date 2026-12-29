@@ -1,0 +1,253 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldSettings.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldSettings.swift
+index 7a50814a1090677ea6127985b80d1a8a52f115a1..4707a9a9c61d726e3cdb16f37bc8a4d0f0284e24 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldSettings.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Settings/Features/ShieldsPrivacy/AdvancedShieldSettings.swift
+@@ -4,13 +4,10 @@
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+ import SumoCore
+-import SumoNews
+ import SumoShared
+ import SumoShields
+-import Combine
+ import Data
+ import Foundation
+-import Growth
+ import Preferences
+ import Web
+ import os
+@@ -19,7 +16,7 @@ import os
+   struct ClearableSetting: Identifiable {
+     enum ClearableType: String {
+       case history, cache, cookiesAndCache, passwords, siteAndShieldsSettings,
+-        downloads, sumoNews, recentSearches, sumoAdsData, playlistCache
++        downloads, recentSearches
+     }
+ 
+     var id: ClearableType
+@@ -27,38 +24,6 @@ import os
+     var isEnabled: Bool
+   }
+ 
+-  @Published var blockMobileAnnoyances: Bool {
+-    didSet {
+-      FilterListStorage.shared.ensureFilterList(
+-        for: AdblockFilterListCatalogEntry.mobileAnnoyancesComponentID,
+-        isEnabled: blockMobileAnnoyances
+-      )
+-    }
+-  }
+-  var isP3AManaged: Bool {
+-    p3aUtilities.isP3APreferenceManaged
+-  }
+-  var isMetricsReportingManaged: Bool {
+-    localState.isManagedPreference(forPath: kMetricsReportingEnabled)
+-  }
+-  var isStatsReportingManaged: Bool {
+-    braveStats.isStatsReportingManaged
+-  }
+-  @Published var isStatsReportingEnabled: Bool {
+-    didSet {
+-      braveStats.isStatsReportingEnabled = isStatsReportingEnabled
+-    }
+-  }
+-  @Published var isP3AEnabled: Bool {
+-    didSet {
+-      p3aUtilities.isP3AEnabled = isP3AEnabled
+-    }
+-  }
+-  @Published var isCrashReportingEnabled: Bool {
+-    didSet {
+-      localState.set(isCrashReportingEnabled, forPath: kMetricsReportingEnabled)
+-    }
+-  }
+   @Published var isDeAmpEnabled: Bool {
+     didSet {
+       prefs.set(isDeAmpEnabled, forPath: kDeAmpEnabled)
+@@ -147,82 +112,35 @@ import os
+     }
+   }
+ 
+-  @Published var isSaveContactInfoEnabled: Bool = false {
+-    didSet {
+-      guard let webcompatReporterHandler else {
+-        isSaveContactInfoEnabled = false
+-        return
+-      }
+-
+-      webcompatReporterHandler.setContactInfoSaveFlag(value: isSaveContactInfoEnabled)
+-    }
+-  }
+-
+-  @Published var isSponsoredAdsEnabled: Bool {
+-    didSet {
+-      prefs.set(isSponsoredAdsEnabled, forPath: kSumoAdsSponsoredEnabledPrefName)
+-    }
+-  }
+-
+-  /// Hide the Sponsored Ads toggle when Rewards is disabled by policy or in
+-  /// an unsupported region, because it would have no effect. This matches
+-  /// `AdsServiceImplIOS` logic when it is not started if Rewards is not
+-  /// supported.
+-  var isSponsoredAdsSupported: Bool {
+-    SumoRewardsAPI.isSupported(prefs)
+-  }
+-
+   typealias ClearDataCallback = @MainActor (Bool, Bool) -> Void
+   @Published var clearableSettings: [ClearableSetting]
+ 
+-  private var subscriptions: [AnyCancellable] = []
+   private let profile: any Profile
+   private let prefs: any PrefService
+-  private let p3aUtilities: SumoP3AUtils
+-  private let localState: any PrefService
+   private let debounceService: (any DebounceService)?
+   private let sumoShieldsSettings: (any SumoShieldsSettings)?
+   private let httpsUpgradeService: HttpsUpgradeService?
+-  private let serpMetrics: (any SerpMetrics)?
+   private let historyAPI: SumoHistoryAPI
+-  private let rewards: SumoRewards?
+   private let clearDataCallback: ClearDataCallback
+-  private let braveStats: BraveStats
+-  private let webcompatReporterHandler: WebcompatReporterWebcompatReporterHandler?
+   let tabManager: TabManager
+ 
+   init(
+     profile: any Profile,
+     tabManager: TabManager,
+-    feedDataSource: FeedDataSource,
+     debounceService: (any DebounceService)?,
+     sumoShieldsSettings: (any SumoShieldsSettings)?,
+     httpsUpgradeService: HttpsUpgradeService?,
+     historyAPI: SumoHistoryAPI,
+-    serpMetrics: (any SerpMetrics)?,
+     prefs: any PrefService,
+-    p3aUtils: SumoP3AUtils,
+-    localState: any PrefService,
+-    rewards: SumoRewards?,
+-    braveStats: BraveStats,
+-    webcompatReporterHandler: WebcompatReporterWebcompatReporterHandler?,
+     clearDataCallback: @escaping ClearDataCallback
+   ) {
+     self.profile = profile
+-    self.p3aUtilities = p3aUtils
+-    self.localState = localState
+     self.debounceService = debounceService
+     self.sumoShieldsSettings = sumoShieldsSettings
+     self.httpsUpgradeService = httpsUpgradeService
+     self.historyAPI = historyAPI
+-    self.serpMetrics = serpMetrics
+     self.tabManager = tabManager
+-    self.isP3AEnabled = p3aUtilities.isP3AEnabled
+-    self.isCrashReportingEnabled = localState.boolean(forPath: kMetricsReportingEnabled)
+-    self.isStatsReportingEnabled = braveStats.isStatsReportingEnabled
+-    self.rewards = rewards
+     self.clearDataCallback = clearDataCallback
+-    self.braveStats = braveStats
+     self.prefs = prefs
+     self.adBlockAndTrackingPreventionLevel =
+       sumoShieldsSettings?.defaultAdBlockMode.shieldLevel ?? .standard
+@@ -237,22 +155,13 @@ import os
+     self.isBlockAllCookiesEnabled = prefs.boolean(forPath: kBlockAllCookiesEnabled)
+     self.isDebounceEnabled = debounceService?.isEnabled ?? false
+     self.shredHistoryItems = Preferences.Shields.shredHistoryItems.value
+-    self.webcompatReporterHandler = webcompatReporterHandler
+-    self.isSponsoredAdsEnabled = prefs.boolean(
+-      forPath: kSumoAdsSponsoredEnabledPrefName
+-    )
+-
+-    blockMobileAnnoyances = FilterListStorage.shared.isEnabled(
+-      for: AdblockFilterListCatalogEntry.mobileAnnoyancesComponentID
+-    )
+ 
+     var clearableSettings = [
+       ClearableSetting(
+         id: .history,
+         clearable: HistoryClearable(
+           historyAPI: historyAPI,
+-          httpsUpgradeService: httpsUpgradeService,
+-          serpMetrics: serpMetrics
++          httpsUpgradeService: httpsUpgradeService
+         ),
+         isEnabled: true
+       ),
+@@ -268,44 +177,13 @@ import os
+         isEnabled: true
+       ),
+       ClearableSetting(id: .downloads, clearable: DownloadsClearable(), isEnabled: true),
+-    ]
+-    if prefs.isSumoNewsAvailable {
+-      clearableSettings.append(
+-        ClearableSetting(
+-          id: .sumoNews,
+-          clearable: SumoNewsClearable(feedDataSource: feedDataSource),
+-          isEnabled: true
+-        )
+-      )
+-    }
+-
+-    if prefs.isPlaylistAvailable {
+-      clearableSettings.append(
+-        ClearableSetting(id: .playlistCache, clearable: PlayListCacheClearable(), isEnabled: false)
+-      )
+-    }
+-
+-    // Enable clearing of Sumo Ads data only if:
+-    // - Sumo Ads is running
+-    // - Sumo Rewards is disabled
+-    if let rewards, !rewards.isEnabled, rewards.ads.isServiceRunning() {
+-      clearableSettings.append(
+-        ClearableSetting(
+-          id: .sumoAdsData,
+-          clearable: SumoAdsDataClearable(rewards: rewards),
+-          isEnabled: false
+-        )
+-      )
+-    }
+-
+-    clearableSettings.append(contentsOf: [
+       ClearableSetting(id: .recentSearches, clearable: RecentSearchClearable(), isEnabled: true),
+       ClearableSetting(
+         id: .siteAndShieldsSettings,
+         clearable: SiteAndShieldsSettingsClearable(profile: profile),
+         isEnabled: false
+       ),
+-    ])
++    ]
+ 
+     let savedToggles = Preferences.Privacy.clearPrivateDataToggles.value
+ 
+@@ -317,10 +195,6 @@ import os
+     }
+ 
+     self.clearableSettings = clearableSettings
+-    registerSubscriptions()
+-    Task { @MainActor in
+-      self.isSaveContactInfoEnabled = await webcompatReporterHandler?.browserParams().1 ?? false
+-    }
+   }
+ 
+   private func clearHttpsUpgradeAllowlist() {
+@@ -414,22 +288,4 @@ import os
+ 
+     return historyCleared
+   }
+-
+-  private func registerSubscriptions() {
+-    FilterListStorage.shared.$filterLists
+-      .receive(on: DispatchQueue.main)
+-      .sink { filterLists in
+-        for filterList in filterLists {
+-          switch filterList.entry.componentId {
+-          case AdblockFilterListCatalogEntry.mobileAnnoyancesComponentID:
+-            if filterList.isEnabledOrDefault != self.blockMobileAnnoyances {
+-              self.blockMobileAnnoyances = filterList.isEnabledOrDefault
+-            }
+-          default:
+-            continue
+-          }
+-        }
+-      }
+-      .store(in: &subscriptions)
+-  }
+ }

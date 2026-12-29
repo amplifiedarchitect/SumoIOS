@@ -1,0 +1,32 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/Synced/SyncedTabsView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/Synced/SyncedTabsView.swift
+index 1bf5e32ec4d9fcf6363e453f9f7938bfc7914572..b0cea473372be2e75ff6b95aa8236663969ffc44 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/Synced/SyncedTabsView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Tabs/Synced/SyncedTabsView.swift
+@@ -435,10 +435,10 @@ extension OpenDistantSession {
+           deviceFormFactor: .phone,
+           tabs: [
+             .init(
+-              url: URL(string: "https://brave.com")!,
+-              title: "Sumo",
++              url: URL(string: "https://example.com")!,
++              title: "Example",
+               tabId: 1,
+-              sessionTag: "sumo"
++              sessionTag: "phone"
+             )
+           ]
+         ),
+@@ -447,10 +447,10 @@ extension OpenDistantSession {
+           deviceFormFactor: .desktop,
+           tabs: [
+             .init(
+-              url: URL(string: "https://brave.com")!,
+-              title: "Sumo",
++              url: URL(string: "https://example.com")!,
++              title: "Example",
+               tabId: 1,
+-              sessionTag: "sumo2"
++              sessionTag: "mac"
+             )
+           ]
+         ),

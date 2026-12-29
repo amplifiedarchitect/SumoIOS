@@ -1,0 +1,35 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/SumoSyncAPIExtensions.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/SumoSyncAPIExtensions.swift
+index 292a2fc0d3d9cd2cfcade529f02187a359d6e938..1a94d3dd4b0e1af2b9b55ae1b376d1ac40837672 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/SumoSyncAPIExtensions.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SumoCore/SumoSyncAPIExtensions.swift
+@@ -56,13 +56,7 @@ extension SumoSyncAPI {
+   @discardableResult
+   func joinSyncGroup(codeWords: String, syncProfileService: SumoSyncProfileServiceIOS) -> Bool {
+     if setSyncCode(codeWords) {
+-      // Enable default sync type Bookmarks when joining a chain
+-      Preferences.Chromium.syncBookmarksEnabled.value = true
+-      // when setting up a new chain, use the feature flag to determine if
+-      // password sync is enabled or not
+-      Preferences.Chromium.syncPasswordsEnabled.value =
+-        FeatureList.kBraveSyncDefaultPasswords.enabled
+-      enableSyncTypes(syncProfileService: syncProfileService)
++      enableAllSyncTypes(syncProfileService: syncProfileService)
+       requestSync()
+       setSetupComplete()
+       Preferences.Chromium.syncEnabled.value = true
+@@ -97,6 +91,15 @@ extension SumoSyncAPI {
+     resetSync()
+   }
+ 
++  /// A new chain syncs everything until the user switches something off.
++  func enableAllSyncTypes(syncProfileService: SumoSyncProfileServiceIOS) {
++    Preferences.Chromium.syncBookmarksEnabled.value = true
++    Preferences.Chromium.syncHistoryEnabled.value = true
++    Preferences.Chromium.syncPasswordsEnabled.value = true
++    Preferences.Chromium.syncOpenTabsEnabled.value = true
++    enableSyncTypes(syncProfileService: syncProfileService)
++  }
++
+   public func enableSyncTypes(syncProfileService: SumoSyncProfileServiceIOS) {
+     syncProfileService.userSelectedTypes = []
+ 

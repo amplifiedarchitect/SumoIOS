@@ -1,0 +1,78 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/QuickSearchItemTests.swift b/ios/sumo-ios/Tests/ClientTests/QuickSearchItemTests.swift
+index 6f5c523df82014954c15a6a82f1c83cd645e8116..f868ddf392f292bc20a6b3561b58580851b1980f 100644
+--- a/ios/sumo-ios/Tests/ClientTests/QuickSearchItemTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/QuickSearchItemTests.swift
+@@ -18,7 +18,6 @@ class QuickSearchItemTests: XCTestCase {
+ 
+     Preferences.Search.defaultEngineName.reset()
+     Preferences.Search.defaultPrivateEngineName.reset()
+-    Preferences.Search.disabledEngines.reset()
+     Preferences.Search.orderedEngines.reset()
+     Preferences.Search.quickSearchOrder.reset()
+     Preferences.Search.quickSearchDisabled.reset()
+@@ -63,8 +62,6 @@ class QuickSearchItemTests: XCTestCase {
+     }
+     return SearchSuggestionDataSource(
+       isPrivate: isPrivate,
+-      isAIChatAvailable: false,
+-      isPlaylistAvailable: false,
+       searchEngines: searchEngines
+     )
+   }
+@@ -73,7 +70,7 @@ class QuickSearchItemTests: XCTestCase {
+ 
+   func testItemIDMatchesSource() {
+     let engine = makeEngine(engineID: "google.com", shortName: "Google")
+-    XCTAssertEqual(QuickSearchItem(source: .engine(engine)).id, .engine("google.com"))
++    XCTAssertEqual(QuickSearchItem(engine: engine).id, .engine("google.com"))
+ 
+     let custom = makeEngine(
+       engineID: nil,
+@@ -82,29 +79,9 @@ class QuickSearchItemTests: XCTestCase {
+       isCustomEngine: true
+     )
+     XCTAssertEqual(
+-      QuickSearchItem(source: .engine(custom)).id,
++      QuickSearchItem(engine: custom).id,
+       .customEngine("https://a.example/?q={searchTerms}")
+     )
+-
+-    XCTAssertEqual(QuickSearchItem(source: .aiChat).id, .aiChat)
+-
+-    let vertical = BraveSearchVertical(kind: .images)
+-
+-    XCTAssertEqual(
+-      QuickSearchItem(source: .sumoVertical(vertical)).id,
+-      .sumoVertical("sumo-search-images")
+-    )
+-  }
+-
+-  func testEngineAccessibilityTitleUsesDisplayNameNotShortName() {
+-    let sumo = makeEngine(
+-      engineID: "bravesearch",
+-      shortName: OpenSearchEngine.EngineNames.sumo
+-    )
+-    XCTAssertEqual(
+-      QuickSearchItem(source: .engine(sumo)).accessibilityTitle,
+-      String(format: Strings.searchEngineFormatText, "Brave Search")
+-    )
+   }
+ 
+   // MARK: - quickSearchItems
+@@ -112,15 +89,13 @@ class QuickSearchItemTests: XCTestCase {
+   func testQuickSearchItemsIsEmptyWithoutSearchEngines() {
+     let dataSource = SearchSuggestionDataSource(
+       isPrivate: false,
+-      isAIChatAvailable: true,
+-      isPlaylistAvailable: false,
+       searchEngines: nil
+     )
+     XCTAssertTrue(dataSource.quickSearchItems.isEmpty)
+     XCTAssertFalse(dataSource.hasQuickSearchEngines)
+   }
+ 
+-  func testQuickSearchItemsPreservesEngineOrderAndContainsNoAiChat() {
++  func testQuickSearchItemsPreservesEngineOrder() {
+     let dataSource = makeDataSource(
+       engines: [
+         makeEngine(engineID: "google.com", shortName: "Google"),

@@ -1,0 +1,60 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test shop</title>
+<body>
+<h1>Test <span>shop</span></h1>
+<nav aria-label="Main menu"><ul><li><a href="/help">Help page</a></li><li><a href="#end">Jump</a></li></ul></nav>
+<p>Loose text that no one can press.</p>
+<button id="add">Add to cart</button>
+<button aria-label="Close"><svg width="10" height="10"></svg></button>
+<button disabled>Sold out</button>
+<button style="display: none">Hidden one</button>
+<button style="visibility: hidden">Not shown</button>
+<div aria-hidden="true"><button>Off screen reader</button></div>
+<div style="cursor: pointer; width: 100px"><b>Buy now</b></div>
+<img alt="A red shoe" width="20" height="20">
+<div role="switch" aria-checked="true" tabindex="0" id="night">Night mode</div>
+<details><summary>More</summary><button>Folded away</button></details>
+<div id="host"><button>Slotted</button></div>
+<div class="card" draggable="true" id="first">First card</div>
+<div class="card" id="second">Second card</div>
+<form>
+  <label>Your name <input id="name"></label>
+  <label for="note">Note</label> <textarea id="note"></textarea>
+  <input placeholder="Digits" id="digits">
+  <label><input type="checkbox" required> I agree</label>
+  <label>Password <input type="password" value="secret"></label>
+  <label>Color <select><option>Red<option>Green<option>Blue</select></label>
+  <label>Volume <input type="range" id="volume"></label>
+  <label>Day <input type="date" id="day"></label>
+</form>
+<form id="find"><input type="hidden" name="title" value="Special"><input type="hidden" name="labels"><input type="search" name="q" aria-label="Search the shop"></form>
+<div contenteditable aria-label="Message" id="editor" style="min-height: 40px"></div>
+<iframe src="/inner" title="Same site" height="80"></iframe>
+<iframe id="other" title="Another site" height="80"></iframe>
+<div style="height: 1500px"></div>
+<p id="end">The end</p>
+<script>
+  document.querySelector('#other').src = `${location.protocol}//other.test/inner`;
+  const log = [];
+  let inputs = 0;
+  const add = document.querySelector('#add');
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick']) add.addEventListener(type, () => log.push(type));
+  const shadow = document.querySelector('#host').attachShadow({ mode: 'open' });
+  const inside = document.createElement('button');
+  inside.textContent = 'In the shadow';
+  inside.onclick = () => (document.body.dataset.shadow = 'yes');
+  shadow.append(inside, document.createElement('slot'));
+  const name = document.querySelector('#name');
+  name.addEventListener('input', () => inputs++);
+  name.addEventListener('change', () => (document.body.dataset.changed = name.value));
+  document.querySelector('#digits').addEventListener('keypress', (event) => /\d/.test(event.key) || event.preventDefault());
+  document.querySelector('#find').addEventListener('submit', (event) => {
+    event.preventDefault();
+    document.body.dataset.sent = new FormData(event.target).get('q');
+  });
+  document.querySelector('#first').addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', event.target.id));
+  const second = document.querySelector('#second');
+  second.addEventListener('dragover', (event) => event.preventDefault());
+  second.addEventListener('drop', (event) => (document.body.dataset.dropped = event.dataTransfer.getData('text/plain')));
+</script>

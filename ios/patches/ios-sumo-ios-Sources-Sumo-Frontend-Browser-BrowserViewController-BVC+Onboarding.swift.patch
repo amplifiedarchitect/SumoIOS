@@ -1,0 +1,98 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Onboarding.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Onboarding.swift
+index d60049b16d78da4a728e109020eed46827add3ae..8e2de6d767919b1ae96c680f1f86d739954e4694 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Onboarding.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/BrowserViewController/BVC+Onboarding.swift
+@@ -3,14 +3,11 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-import SumoCore
+ import SumoShields
+ import SumoUI
+-import SumoVPN
+ import Onboarding
+ import Preferences
+ import Shared
+-import StoreKit
+ import SwiftUI
+ import UIKit
+ 
+@@ -25,29 +22,14 @@ extension BrowserViewController {
+   }
+ 
+   func showNTPOnboarding() {
+-    Preferences.AppState.shouldDeferPromotedPurchase.value = false
+-    iapObserver.savedPromotedProduct = nil
+-
+     if !isSearchContainerVisible,
+       tabManager.selectedTab?.visibleURL?.displayURL == nil,
+       Preferences.DebugFlag.skipNTPCallouts != true
+     {
+-
+-      if !Preferences.FullScreenCallout.ntpCalloutCompleted.value {
+-        showPrivacyReportsOnboardingIfNeeded()
+-      }
++      showPrivacyReportsOnboardingIfNeeded()
+     }
+   }
+ 
+-  private func triggerPromotedInAppPurchase(product: Product?) {
+-    guard let product else {
+-      return
+-    }
+-
+-    navigationHelper.openVPNBuyScreen(iapObserver: iapObserver)
+-    SumoVPN.activatePaymentTypeForStoredPromotion(product: product)
+-  }
+-
+   private func showPrivacyReportsOnboardingIfNeeded() {
+     if Preferences.PrivacyReports.ntpOnboardingCompleted.value
+       || privateBrowsingManager.isPrivateBrowsing
+@@ -107,12 +89,6 @@ extension BrowserViewController {
+     )
+   }
+ 
+-  func completeOnboarding(_ controller: UIViewController) {
+-    Preferences.Onboarding.basicOnboardingCompleted.value = OnboardingState.completed.rawValue
+-    Preferences.AppState.shouldDeferPromotedPurchase.value = false
+-    controller.dismiss(animated: true)
+-  }
+-
+   private func presentPopoverContent(
+     using contentController: UIViewController & PopoverContentComponent,
+     with frame: CGRect,
+@@ -217,7 +193,6 @@ extension BrowserViewController {
+     // Check user has never seen onboarding - new user
+     guard Preferences.Onboarding.basicOnboardingCompleted.value == OnboardingState.unseen.rawValue
+     else {
+-      Preferences.AppState.shouldDeferPromotedPurchase.value = false
+       return
+     }
+ 
+@@ -228,25 +203,13 @@ extension BrowserViewController {
+     let isDefault = defaultBrowserHelper.status == .defaulted
+ 
+     var steps: [any OnboardingStep] = [.addToDock, .blockInterruptions]
+-    if !isDefault {
++    if DefaultBrowserOffer.isAvailable, !isDefault {
+       steps.insert(.defaultBrowsing, at: 0)
+     }
+-    if !sumoCore.p3aUtils.isP3APreferenceManaged
+-      || !sumoCore.localState.isManagedPreference(forPath: kMetricsReportingEnabled)
+-    {
+-      steps.append(.metricsOptIn)
+-    }
+-
+     let controller = OnboardingController(
+-      environment: .init(
+-        p3aUtils: sumoCore.p3aUtils,
+-        attributionManager: attributionManager,
+-        localState: sumoCore.localState
+-      ),
+       steps: steps,
+       onCompletion: {
+         Preferences.Onboarding.basicOnboardingCompleted.value = OnboardingState.completed.rawValue
+-        Preferences.AppState.shouldDeferPromotedPurchase.value = false
+         Preferences.FocusOnboarding.focusOnboardingFinished.value = true
+       }
+     )

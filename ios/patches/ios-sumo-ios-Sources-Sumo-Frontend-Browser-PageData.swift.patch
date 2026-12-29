@@ -1,0 +1,36 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageData.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageData.swift
+index 1af629dc8da96b92789522209de6ee1884cfe450..30fba500e8cf50c813d1164896b35b242695ae23 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageData.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/PageData.swift
+@@ -8,7 +8,6 @@ import SumoShared
+ import SumoShields
+ import Data
+ import Foundation
+-import Preferences
+ import Shared
+ import WebKit
+ 
+@@ -73,7 +72,6 @@ import WebKit
+ 
+   /// Return all the user script types for this page. The number of script types grows as more frames are loaded.
+   @MainActor func makeUserScriptTypes(
+-    isPrivateBrowsing: Bool,
+     isDeAmpEnabled: Bool,
+     isAdBlockEnabled: Bool,
+     isBlockFingerprintingEnabled: Bool,
+@@ -105,15 +103,6 @@ import WebKit
+       userScriptTypes.insert(.farblingProtection(etld: baseDomain))
+     }
+ 
+-    // Handle dynamic domain level scripts on the request that don't use shields
+-    // This shield is always on and doesn't need sheild settings
+-    if let domainUserScript = DomainUserScript(
+-      for: mainFrameURL,
+-      isPrivateBrowsing: isPrivateBrowsing
+-    ) {
+-      userScriptTypes.insert(.domainUserScript(domainUserScript))
+-    }
+-
+     let allEngineScriptTypes = await makeAllEngineScripts(
+       isDeAmpEnabled: isDeAmpEnabled,
+       isAdBlockEnabled: isAdBlockEnabled

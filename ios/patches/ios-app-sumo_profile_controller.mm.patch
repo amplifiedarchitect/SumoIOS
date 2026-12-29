@@ -1,0 +1,88 @@
+diff --git a/ios/app/sumo_profile_controller.mm b/ios/app/sumo_profile_controller.mm
+index 242d7edc61d093800d148fc3505a65c7e6fa4ddb..17e8b19804893ecb0df9831176294d4ded2b47a0 100644
+--- a/ios/app/sumo_profile_controller.mm
++++ b/ios/app/sumo_profile_controller.mm
+@@ -8,14 +8,10 @@
+ #include "base/check.h"
+ #include "base/functional/callback_helpers.h"
+ #include "base/memory/raw_ptr.h"
+-#include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
+ #include "brave/ios/browser/api/bookmarks/sumo_bookmarks_api+private.h"
+-#include "brave/ios/browser/api/brave_stats/brave_stats+private.h"
+-#include "brave/ios/browser/api/brave_wallet/sumo_wallet_api+private.h"
+ #include "brave/ios/browser/api/content_settings/default_host_content_settings.h"
+ #include "brave/ios/browser/api/content_settings/default_host_content_settings_internal.h"
+ #include "brave/ios/browser/api/history/sumo_history_api+private.h"
+-#include "brave/ios/browser/api/ntp_background_images/ntp_background_images_service_ios+private.h"
+ #include "brave/ios/browser/api/opentabs/sumo_opentabs_api+private.h"
+ #include "brave/ios/browser/api/opentabs/sumo_sendtab_api+private.h"
+ #include "brave/ios/browser/api/opentabs/sumo_tabgenerator_api+private.h"
+@@ -27,9 +23,6 @@
+ #include "brave/ios/browser/api/web_view/sumo_web_view_configuration.h"
+ #include "brave/ios/browser/api/web_view/sumo_web_view_configuration_provider.h"
+ #include "brave/ios/browser/api/web_view/sumo_web_view_download_manager.h"
+-#include "brave/ios/browser/application_context/sumo_application_context_impl.h"
+-#include "brave/ios/browser/brave_ads/ads_service_factory_ios.h"
+-#include "brave/ios/browser/brave_ads/ads_service_impl_ios.h"
+ #include "components/content_settings/core/browser/content_settings_utils.h"
+ #include "components/history/core/browser/history_service.h"
+ #include "components/keyed_service/core/service_access_type.h"
+@@ -49,7 +42,6 @@
+ #include "ios/chrome/browser/passwords/model/ios_chrome_profile_password_store_factory.h"
+ #include "ios/chrome/browser/sessions/model/session_restoration_service.h"
+ #include "ios/chrome/browser/sessions/model/session_restoration_service_factory.h"
+-#include "ios/chrome/browser/shared/model/application_context/application_context.h"
+ #include "ios/chrome/browser/shared/model/browser/browser.h"
+ #include "ios/chrome/browser/shared/model/browser/browser_list.h"
+ #include "ios/chrome/browser/shared/model/browser/browser_list_factory.h"
+@@ -93,9 +85,7 @@
+ @property(nonatomic) SumoSyncAPI* syncAPI;
+ @property(nonatomic) SumoSyncProfileServiceIOS* syncProfileService;
+ @property(nonatomic) SumoTabGeneratorAPI* tabGeneratorAPI;
+-@property(nonatomic) SumoWalletAPI* sumoWalletAPI;
+ @property(nonatomic) WebImageDownloader* webImageDownloader;
+-@property(nonatomic) NTPBackgroundImagesService* backgroundImagesService;
+ @property(nonatomic) DefaultHostContentSettings* defaultHostContentSettings;
+ @end
+ 
+@@ -150,15 +140,6 @@
+     _otrDownloadManager = std::make_unique<SumoWebViewDownloadManager>(
+         _profile->GetOffTheRecordProfile());
+ 
+-    SumoApplicationContextImpl* sumoApplicationContext =
+-        static_cast<SumoApplicationContextImpl*>(GetApplicationContext());
+-    _backgroundImagesService = [[NTPBackgroundImagesService alloc]
+-        initWithBackgroundImagesService:
+-            std::make_unique<ntp_background_images::NTPBackgroundImagesService>(
+-                GetApplicationContext()->GetComponentUpdateService(),
+-                *sumoApplicationContext->sponsored_content_service())
+-                            ads_service:brave_ads::AdsServiceFactoryIOS::
+-                                            GetForProfile(_profile)];
+   }
+   return self;
+ }
+@@ -293,10 +274,6 @@
+   return _tabGeneratorAPI;
+ }
+ 
+-- (BraveStats*)braveStats {
+-  return [[BraveStats alloc] initWithBrowserState:_profile];
+-}
+-
+ - (WebImageDownloader*)webImageDownloader {
+   if (!_webImageDownloader) {
+     _webImageDownloader = [[WebImageDownloader alloc]
+@@ -305,13 +282,6 @@
+   return _webImageDownloader;
+ }
+ 
+-- (SumoWalletAPI*)sumoWalletAPI {
+-  if (!_sumoWalletAPI) {
+-    _sumoWalletAPI = [[SumoWalletAPI alloc] initWithBrowserState:_profile];
+-  }
+-  return _sumoWalletAPI;
+-}
+-
+ - (DefaultHostContentSettings*)defaultHostContentSettings {
+   if (!_defaultHostContentSettings) {
+     HostContentSettingsMap* map =

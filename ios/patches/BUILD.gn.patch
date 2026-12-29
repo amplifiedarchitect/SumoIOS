@@ -1,0 +1,12 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index a95ef848e11f7b326d9f4098b3e0123b5ec589e0..59250006c7956297f15192ab8976bade2a034828 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -85,7 +85,6 @@ if (!is_ios) {
+ } else {
+   brave_all_unit_tests_deps += [
+     "//brave/ios/testing:ios_brave_unit_tests",
+-    "//brave/ios/web:ios_brave_web_inttests",
+     "//brave/ios/web:ios_brave_web_unittests",
+   ]
+ }

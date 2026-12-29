@@ -1,0 +1,23 @@
+diff --git a/ios/sumo-ios/Tests/SumoSharedTests/NSURLExtensionsTests.swift b/ios/sumo-ios/Tests/SumoSharedTests/NSURLExtensionsTests.swift
+index b2d12e66830c7ef0ab0727feda60b1dddb5374a2..a524346ce43c7b2f1928633a253efcd2350cfa56 100644
+--- a/ios/sumo-ios/Tests/SumoSharedTests/NSURLExtensionsTests.swift
++++ b/ios/sumo-ios/Tests/SumoSharedTests/NSURLExtensionsTests.swift
+@@ -445,18 +445,6 @@ class NSURLExtensionsTests: XCTestCase {
+     }
+   }
+ 
+-  func testWithQueryParam() {
+-    let urlA = URL(string: "http://foo.com/bar/")!
+-    let urlB = URL(string: "http://bar.com/noo")!
+-    let urlC = urlA.withQueryParam("ppp", value: "123")
+-    let urlD = urlB.withQueryParam("qqq", value: "123")
+-    let urlE = urlC.withQueryParam("rrr", value: "aaa")
+-
+-    XCTAssertEqual("http://foo.com/bar/?ppp=123", urlC.absoluteString)
+-    XCTAssertEqual("http://bar.com/noo?qqq=123", urlD.absoluteString)
+-    XCTAssertEqual("http://foo.com/bar/?ppp=123&rrr=aaa", urlE.absoluteString)
+-  }
+-
+   func testAppendPathComponentsHelper() {
+     var urlA = URL(string: "http://foo.com/bar/")!
+     var urlB = URL(string: "http://bar.com/noo")!

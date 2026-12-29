@@ -1,0 +1,12 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/qwant.xml b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/qwant.xml
+index 87b892df6836d570134732285f1b2011646fe52f..95a304eed254f7289c34c6865298f198b5bb9456 100644
+--- a/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/qwant.xml
++++ b/ios/sumo-ios/Sources/Sumo/Assets/SearchPlugins/qwant.xml
+@@ -12,7 +12,6 @@
+ </Url>
+ <Url type="text/html" method="GET" template="https://www.qwant.com/">
+   <Param name="q" value="{searchTerms}"/>
+-  <Param name="client" value="brz-sumo"/>
+ </Url>
+ <SearchForm>https://www.qwant.com/</SearchForm>
+ </SearchPlugin>

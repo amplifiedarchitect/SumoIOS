@@ -1,0 +1,43 @@
+diff --git a/ios/sumo-ios/Sources/Shared/AppInfo.swift b/ios/sumo-ios/Sources/Shared/AppInfo.swift
+index f2faf0834843119b2b0662a28dc4ec04a5f9b536..99c54f7e5ed7734ae0a335642516430d664678ec 100644
+--- a/ios/sumo-ios/Sources/Shared/AppInfo.swift
++++ b/ios/sumo-ios/Sources/Shared/AppInfo.swift
+@@ -27,10 +27,6 @@ open class AppInfo {
+     return applicationBundle.infoDictionaryString(forKey: "CFBundleShortVersionString")
+   }
+ 
+-  public static var buildNumber: String {
+-    return applicationBundle.infoDictionaryString(forKey: String(kCFBundleVersionKey))
+-  }
+-
+   public static var majorAppVersion: String {
+     return appVersion.components(separatedBy: ".").first!
+   }
+@@ -38,25 +34,12 @@ open class AppInfo {
+   /// Return the shared container identifier (also known as the app group) to be used with for example background
+   /// http requests. It is the base bundle identifier with a "group." prefix.
+   public static var sharedContainerIdentifier: String {
+-    var bundleIdentifier = baseBundleIdentifier
+-
+-    // External beta
+-    if bundleIdentifier == "com.sumo.ios.BrowserBeta" {
+-      // com.sumo.ios.BrowserBeta is taken and can't be used as an app group.
+-      bundleIdentifier = "com.sumo.ios.BrowserBeta.unique"
+-    }
+-    return "group." + bundleIdentifier
++    "group." + baseBundleIdentifier
+   }
+ 
+   /// Return the keychain access group.
+   public static func keychainAccessGroupWithPrefix(_ prefix: String) -> String {
+-    var bundleIdentifier = baseBundleIdentifier
+-    if bundleIdentifier == "com.sumo.ios.FennecEnterprise" {
+-      // Bug 1373726 - Base bundle identifier incorrectly generated for Nightly builds
+-      // This can be removed when we are able to fix the app group in the developer portal
+-      bundleIdentifier = "com.sumo.ios.Fennec.enterprise"
+-    }
+-    return prefix + "." + bundleIdentifier
++    prefix + "." + baseBundleIdentifier
+   }
+ 
+   /// Return the base bundle identifier.

@@ -1,0 +1,14 @@
+diff --git a/components/brave_wallet/browser/pref_names.cc b/components/brave_wallet/browser/pref_names.cc
+index 8698ab9ae77997b6f3d3dca56a33fe2623cee011..6b72ba50c75cd1e357a5dfd65904d9dbd273d837 100644
+--- a/components/brave_wallet/browser/pref_names.cc
++++ b/components/brave_wallet/browser/pref_names.cc
+@@ -135,7 +135,8 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+ }
+ 
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+-  registry->RegisterBooleanPref(kBraveWalletDisabledByPolicy, false);
++  // Sumo: no crypto wallet.
++  registry->RegisterBooleanPref(kBraveWalletDisabledByPolicy, true);
+   registry->RegisterIntegerPref(
+       kDefaultEthereumWallet,
+       static_cast<int>(

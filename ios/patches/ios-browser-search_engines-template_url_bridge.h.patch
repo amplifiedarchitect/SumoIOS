@@ -1,0 +1,13 @@
+diff --git a/ios/browser/search_engines/template_url_bridge.h b/ios/browser/search_engines/template_url_bridge.h
+index 924a2843009e393f1b65c8b61dce557ea751ba7a..5a64286e7477b712b44fc8e9c60a945313da56c3 100644
+--- a/ios/browser/search_engines/template_url_bridge.h
++++ b/ios/browser/search_engines/template_url_bridge.h
+@@ -39,7 +39,7 @@ NS_SWIFT_NAME(TemplateURL)
+ @property(readonly) NSString* shortName;
+ 
+ /// The keyword used to trigger the search engine from the omnibox,
+-/// e.g. "brave.com".
++/// e.g. "example.com".
+ @property(readonly) NSString* keyword;
+ 
+ /// The search URL. Contains placeholders for which callers can substitute

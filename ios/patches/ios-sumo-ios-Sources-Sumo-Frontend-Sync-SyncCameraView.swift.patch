@@ -1,0 +1,14 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncCameraView.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncCameraView.swift
+index 31f591e0a7f476130ebad4726122bbb161a1450a..54996336f15d8e5f3e1e39c2834f59f691db5274 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncCameraView.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Sync/SyncCameraView.swift
+@@ -15,7 +15,8 @@ class SyncCameraView: UIView, AVCaptureMetadataOutputObjectsDelegate {
+   var cameraOverlayView: UIImageView!
+   private lazy var cameraAccessButton: RoundInterfaceButton = {
+     let button = self.createCameraButton()
+-    button.setTitle(Strings.Sync.grantCameraAccess, for: .normal)
++    // Apple wants a neutral word before a permission prompt.
++    button.setTitle(Strings.OBContinueButton, for: .normal)
+     button.tintColor = .white
+     button.addTarget(self, action: #selector(cameraAccess), for: .touchUpInside)
+     return button

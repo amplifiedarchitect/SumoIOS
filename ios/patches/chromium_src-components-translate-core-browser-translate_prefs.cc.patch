@@ -1,0 +1,14 @@
+diff --git a/chromium_src/components/translate/core/browser/translate_prefs.cc b/chromium_src/components/translate/core/browser/translate_prefs.cc
+index 192aab69f8ae791cfb46a9fc333ca50c6fdf865f..d772937dcd748734eac2a0580694aa4da585784c 100644
+--- a/chromium_src/components/translate/core/browser/translate_prefs.cc
++++ b/chromium_src/components/translate/core/browser/translate_prefs.cc
+@@ -26,4 +26,9 @@ bool TranslatePrefs::ShouldAutoTranslate(std::string_view source_language,
+   return TranslatePrefs_ChromiumImpl::ShouldAutoTranslate(source_language,
+                                                           target_language);
+ }
++
++bool TranslatePrefs::IsTranslateAllowedByPolicy() const {
++  return IsBraveTranslateGoAvailable() &&
++         TranslatePrefs_ChromiumImpl::IsTranslateAllowedByPolicy();
++}
+ }  // namespace translate

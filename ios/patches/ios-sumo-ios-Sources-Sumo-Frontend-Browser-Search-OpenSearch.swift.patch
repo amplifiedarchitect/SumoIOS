@@ -1,0 +1,151 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/OpenSearch.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/OpenSearch.swift
+index e17e106b63ca2728a96dd56165319d257cc80d11..3bf44247be3710e665a667ad047a8b73225d9a72 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/OpenSearch.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Search/OpenSearch.swift
+@@ -10,26 +10,15 @@ import UIKit
+ private let typeSearch = "text/html"
+ private let typeSuggest = "application/x-suggestions+json"
+ 
+-private enum WidgetSearchAttribution {
+-  static let host = "search.brave.com"
+-  static let queryKey = "source"
+-  static let appValue = "ios"
+-  static let widgetValue = "ios-widget"
+-}
+-
+ class OpenSearchEngine: NSObject, NSSecureCoding {
+   static let preferredIconSize = 30
+ 
+   struct EngineNames {
+-    static let duckDuckGo = "DuckDuckGo"
+     static let qwant = "Qwant"
+-    static let sumo = "Brave Search beta"
++    static let braveSearch = "Brave Search"
+     static let yahoo = "Yahoo"
+-    static let yahooJP = "Yahoo! JAPAN"
+   }
+ 
+-  static let defaultSearchClientName = "sumo"
+-
+   let shortName: String
+   let referenceURL: String?
+ 
+@@ -45,8 +34,6 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+       return "Startpage"
+     case "Яндекс".lowercased():
+       return "Yandex"
+-    case EngineNames.sumo.lowercased():
+-      return "Brave Search"
+     case "naver".lowercased():
+       return "네이버"
+     default:
+@@ -61,7 +48,6 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+ 
+   fileprivate let searchTermComponent = "{searchTerms}"
+   fileprivate let localeTermComponent = "{moz:locale}"
+-  fileprivate let regionalClientComponent = "{customClient}"
+ 
+   fileprivate lazy var searchQueryComponentKey: String? = self.getQueryArgFromTemplate()
+ 
+@@ -125,42 +111,15 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+   /// Returns the search URL for the given query.
+   func searchURLForQuery(
+     _ query: String,
+-    locale: Locale = Locale.current,
+-    isSumoSearchPromotion: Bool = false,
+-    isWidgetSearchAttribution: Bool = false
++    locale: Locale = Locale.current
+   ) -> URL? {
+     return getURLFromTemplate(
+       searchTemplate,
+       query: query,
+-      locale: locale,
+-      isSumoSearchPromotion: isSumoSearchPromotion,
+-      isWidgetSearchAttribution: isWidgetSearchAttribution
++      locale: locale
+     )
+   }
+ 
+-  /// Rewrites `source=ios` to `source=ios-widget` on `search.brave.com` (widget-initiated search attribution).
+-  static func applyWidgetSearchAttribution(to url: URL?) -> URL? {
+-    guard let url else { return nil }
+-    guard url.host?.lowercased() == WidgetSearchAttribution.host,
+-      var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+-      let items = components.queryItems,
+-      items.contains(where: {
+-        $0.name == WidgetSearchAttribution.queryKey && $0.value == WidgetSearchAttribution.appValue
+-      })
+-    else { return url }
+-
+-    components.queryItems = items.map { item in
+-      (item.name == WidgetSearchAttribution.queryKey
+-        && item.value == WidgetSearchAttribution.appValue)
+-        ? URLQueryItem(
+-          name: WidgetSearchAttribution.queryKey,
+-          value: WidgetSearchAttribution.widgetValue
+-        )
+-        : item
+-    }
+-    return components.url ?? url
+-  }
+-
+   /// Return the arg that we use for searching for this engine
+   /// Problem: the search terms may not be a query arg, they may be part of the URL - how to deal with this?
+   fileprivate func getQueryArgFromTemplate() -> String? {
+@@ -171,7 +130,6 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+     let template =
+       searchTemplate
+       .replacingOccurrences(of: searchTermComponent, with: placeholder)
+-      .replacingOccurrences(of: regionalClientComponent, with: placeholder)
+     let components = URLComponents(string: template)
+     let searchTerm = components?.queryItems?.filter { item in
+       return item.value == placeholder
+@@ -212,9 +170,7 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+   fileprivate func getURLFromTemplate(
+     _ searchTemplate: String,
+     query: String,
+-    locale: Locale,
+-    isSumoSearchPromotion: Bool = false,
+-    isWidgetSearchAttribution: Bool = false
++    locale: Locale
+   ) -> URL? {
+     guard let escapedQuery = query.addingPercentEncoding(withAllowedCharacters: .searchTermsAllowed)
+     else {
+@@ -250,36 +206,8 @@ class OpenSearchEngine: NSObject, NSSecureCoding {
+         options: .literal,
+         range: nil
+       )
+-      .replacingOccurrences(
+-        of: regionalClientComponent,
+-        with: regionalClientParam(locale),
+-        options: .literal,
+-        range: nil
+-      )
+-
+-    var searchUrl = URL(string: urlString)
+-
+-    if isSumoSearchPromotion {
+-      searchUrl = searchUrl?.withQueryParam("action", value: "makeDefault")
+-    }
+-
+-    if isWidgetSearchAttribution {
+-      searchUrl = Self.applyWidgetSearchAttribution(to: searchUrl)
+-    }
+-
+-    return searchUrl
+-  }
+-
+-  private func regionalClientParam(_ locale: Locale) -> String {
+-    if shortName == EngineNames.duckDuckGo, let region = locale.region?.identifier {
+-      switch region {
+-      case "AU", "IE", "NZ": return "sumoed"
+-      case "DE": return "sumoned"
+-      default: break
+-      }
+-    }
+ 
+-    return OpenSearchEngine.defaultSearchClientName
++    return URL(string: urlString)
+   }
+ }
+ 

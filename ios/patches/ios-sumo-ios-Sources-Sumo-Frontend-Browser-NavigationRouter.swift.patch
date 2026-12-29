@@ -1,0 +1,119 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NavigationRouter.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NavigationRouter.swift
+index fec6c7b3a6d457007b7be2abd5073a5f8bf3e445..3ae1c63fd56b1584d100e14e55bcce44dc51c1c5 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NavigationRouter.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/NavigationRouter.swift
+@@ -7,17 +7,14 @@ import Foundation
+ import Intents
+ import Preferences
+ import Shared
++import SumoAssistant
+ 
+ // Used by the App to navigate to different views.
+ // To open a URL use /open-url or to open a blank tab use /open-url with no params
+ public enum DeepLink: String {
+-  case vpnCrossPlatformPromo = "vpn_promo"
+-  case sumoLeo = "sumo_leo"
+-  case playlist
+   case browserMenu = "menu"
+   case setDefaultBrowser = "set-default"
+   case importData = "import-data"
+-  case originPromo = "origin_promo"
+ }
+ 
+ // The root navigation for the Router. Look at the tests to see a complete URL
+@@ -26,6 +23,7 @@ public enum NavigationPath: Equatable {
+   case deepLink(DeepLink)
+   case text(String)
+   case widgetShortcutURL(WidgetShortcut)
++  case pairing(URL)
+ 
+   public init?(url: URL, isPrivateBrowsing: Bool) {
+     let urlString = url.absoluteString
+@@ -34,6 +32,11 @@ public enum NavigationPath: Equatable {
+       return
+     }
+ 
++    if Assistant.isPairingLink(url) {
++      self = .pairing(url)
++      return
++    }
++
+     guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+       return nil
+     }
+@@ -96,26 +99,18 @@ public enum NavigationPath: Equatable {
+       NavigationPath.handleURL(url: url, isPrivate: isPrivate, with: bvc)
+     case .text(let text): NavigationPath.handleText(text: text, with: bvc)
+     case .widgetShortcutURL(let path): NavigationPath.handleWidgetShortcut(path, with: bvc)
++    case .pairing(let code): bvc.presentLinkPage(offering: code)
+     }
+   }
+ 
+   private static func handleDeepLink(_ link: DeepLink, with bvc: BrowserViewController) {
+     switch link {
+-    case .vpnCrossPlatformPromo:
+-      bvc.presentVPNInAppEventCallout()
+-    case .sumoLeo:
+-      bvc.presentSumoLeoDeepLink()
+-    case .playlist:
+-      let helper = BrowserNavigationHelper(bvc)
+-      helper.openPlaylist()
+     case .browserMenu:
+       bvc.presentMenu(from: bvc.navigationToolbar)
+     case .setDefaultBrowser:
+-      bvc.presentDefaultBrowserScreenCallout(skipSafeGuards: true)
++      bvc.presentDefaultBrowserCallout()
+     case .importData:
+       bvc.presentDataImporter()
+-    case .originPromo:
+-      bvc.presentSumoOriginDeepLink()
+     }
+   }
+ 
+@@ -186,11 +181,6 @@ public enum NavigationPath: Equatable {
+           isPrivate: isPrivate
+         )
+       }
+-      if let tab = bvc.tabManager.selectedTab {
+-        // Attach a WidgetSearchTabHelper to just this tab for a single shot search.
+-        // It will be removed after the search commits or if the user navigates away.
+-        tab.widgetSearchTabHelper = .init(tab: tab)
+-      }
+     case .newTab:
+       bvc.openBlankNewTab(
+         attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
+@@ -231,34 +221,8 @@ public enum NavigationPath: Equatable {
+           bvc.displayOpenDownloadsError()
+         }
+       }
+-    case .playlist:
+-      bvc.navigationHelper.openPlaylist()
+-    case .wallet:
+-      bvc.navigationHelper.openWallet()
+     case .scanQRCode:
+       bvc.scanQRCode()
+-    case .sumoNews:
+-      // need to stay in NTP for Sumo News
+-      bvc.openBlankNewTab(attemptLocationFieldFocus: false, isPrivate: isPrivate, isExternal: true)
+-      bvc.popToBVC()
+-      guard let newTabPageController = bvc.tabManager.selectedTab?.newTabPageViewController else {
+-        return
+-      }
+-      newTabPageController.scrollToSumoNews()
+-    case .sumoLeo:
+-      bvc.popToBVC()
+-      bvc.openSumoLeo()
+-    case .sumoLeoVoiceInput:
+-      bvc.popToBVC {
+-        bvc.presentLeoVoiceInput()
+-      }
+-    case .askSumo:
+-      guard let url = URL(string: "https://search.brave.com/ask") else { return }
+-      bvc.popToBVC()
+-      bvc.openURLInNewTab(url, isPrivate: isPrivate, isPrivileged: false)
+-    @unknown default:
+-      assertionFailure()
+-      break
+     }
+   }
+ }

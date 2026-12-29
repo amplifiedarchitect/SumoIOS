@@ -1,0 +1,17 @@
+diff --git a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingSplashView.swift b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingSplashView.swift
+index e5e2063687011958b67e3eb1db611fa21e3d5d02..a04dd1993e15a536234969a89a6a6e13d28f228c 100644
+--- a/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingSplashView.swift
++++ b/ios/sumo-ios/Sources/Onboarding/WelcomeFocus/OnboardingSplashView.swift
+@@ -34,9 +34,9 @@ struct OnboardingSplashView: View {
+         LinearGradient(
+           stops: [
+             Gradient.Stop(color: Color(UIColor(rgb: 0xFFFFFF)).opacity(0), location: 0.00),
+-            Gradient.Stop(color: Color(UIColor(rgb: 0xFF471A)).opacity(0.25), location: 0.20),
+-            Gradient.Stop(color: Color(UIColor(rgb: 0xE61987)).opacity(0.25), location: 0.51),
+-            Gradient.Stop(color: Color(UIColor(rgb: 0x860AC2)).opacity(0.25), location: 0.80),
++            Gradient.Stop(color: Color(UIColor(rgb: 0x5B9BFF)).opacity(0.25), location: 0.20),
++            Gradient.Stop(color: Color(UIColor(rgb: 0x2E6DDF)).opacity(0.25), location: 0.51),
++            Gradient.Stop(color: Color(UIColor(rgb: 0x1F3B73)).opacity(0.25), location: 0.80),
+             Gradient.Stop(color: Color(UIColor(rgb: 0xFFFFFF)).opacity(0), location: 1.00),
+           ],
+           startPoint: .init(x: 1.43, y: 0.07),

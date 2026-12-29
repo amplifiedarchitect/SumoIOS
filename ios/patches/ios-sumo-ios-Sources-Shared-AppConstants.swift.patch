@@ -1,0 +1,39 @@
+diff --git a/ios/sumo-ios/Sources/Shared/AppConstants.swift b/ios/sumo-ios/Sources/Shared/AppConstants.swift
+index da48cbf8ccc1751444e4da05f3ab2120ad279c1f..d451e6cce57a0c0e62359a163d28c2eef31647b0 100644
+--- a/ios/sumo-ios/Sources/Shared/AppConstants.swift
++++ b/ios/sumo-ios/Sources/Shared/AppConstants.swift
+@@ -6,34 +6,7 @@ import UIKit
+ 
+ public enum AppBuildChannel: String {
+   case release
+-  case beta
+-  case nightly
+   case debug
+-
+-  public var serverChannelParam: String {
+-    switch self {
+-    case .release:
+-      return "release"
+-    case .beta:
+-      return "beta"
+-    case .nightly:
+-      // This is designed to follow desktop platform
+-      return "nightly"
+-    case .debug:
+-      return "invalid"
+-    }
+-  }
+-
+-  public var dauServerChannelParam: String {
+-    switch self {
+-    case .release:
+-      return "release"
+-    case .beta:
+-      return "beta"
+-    case .nightly, .debug:
+-      return "nightly"
+-    }
+-  }
+ }
+ 
+ public struct AppConstants {

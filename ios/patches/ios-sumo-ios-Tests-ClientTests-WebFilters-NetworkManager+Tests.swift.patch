@@ -1,0 +1,56 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/WebFilters/NetworkManager+Tests.swift b/ios/sumo-ios/Tests/ClientTests/WebFilters/NetworkManager+Tests.swift
+index 7eed5884470842ad5d97058fa02158d3d9040db4..0f5a06e01a4a12b3ef7551d46c53cbf5e8cb9178 100644
+--- a/ios/sumo-ios/Tests/ClientTests/WebFilters/NetworkManager+Tests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/WebFilters/NetworkManager+Tests.swift
+@@ -8,10 +8,15 @@ import Foundation
+ 
+ @testable import Sumo
+ 
++let testResource = FilterListCustomURLDownloader.DownloadResource(
++  uuid: "test",
++  externalURL: URL(string: "https://lists.example/list.txt")!
++)
++
+ extension NetworkManager {
+   private struct ResourceNotFoundError: Error {}
+   static func makeNetworkManager(
+-    for resources: [SumoS3Resource],
++    for resources: [FilterListCustomURLDownloader.DownloadResource],
+     statusCode: Int = 200,
+     etag: String? = nil
+   ) -> NetworkManager {
+@@ -25,33 +30,16 @@ extension NetworkManager {
+         throw ResourceNotFoundError()
+       }
+ 
+-      let data = try await self.mockData(for: resource)
+-
+       let response = resource.makeMockResponse(
+         statusCode: statusCode,
+         headerFields: etag != nil ? ["Etag": etag!] : nil
+       )
+ 
+-      return (data, response)
++      return (Data("||ads.example^".utf8), response)
+     }
+ 
+     return NetworkManager(session: session)
+   }
+-
+-  static func mockData(for resource: SumoS3Resource) async throws -> Data {
+-    try await Task<Data, Error>.detached(priority: .background) {
+-      switch resource {
+-      case .slimList:
+-        let bundle = Bundle.module
+-        let resourceURL = bundle.url(
+-          forResource: "iodkpdagapdfkphljnddpjlldadblomo",
+-          withExtension: "txt"
+-        )
+-        let data = try Data(contentsOf: resourceURL!)
+-        return data
+-      }
+-    }.value
+-  }
+ }
+ 
+ extension DownloadResourceInterface {

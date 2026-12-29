@@ -1,0 +1,44 @@
+diff --git a/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderStreamTests.swift b/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderStreamTests.swift
+index f0840d1f3f255016e2a33e3801ed00ea4bfa9400..997b8e543d6e42fb080c80746b80c23f3ba0c823 100644
+--- a/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderStreamTests.swift
++++ b/ios/sumo-ios/Tests/ClientTests/WebFilters/ResourceDownloaderStreamTests.swift
+@@ -12,8 +12,8 @@ class ResourceDownloaderStreamTests: XCTestCase {
+     // Given
+     let expectation = XCTestExpectation(description: "Test downloading resources")
+     expectation.expectedFulfillmentCount = 2
+-    let resource = SumoS3Resource.slimList
+-    let downloader = ResourceDownloader<SumoS3Resource>(
++    let resource = testResource
++    let downloader = ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>(
+       networkManager: NetworkManager.makeNetworkManager(
+         for: [resource],
+         statusCode: 200
+@@ -41,8 +41,8 @@ class ResourceDownloaderStreamTests: XCTestCase {
+   func testSequenceWithErrorDownload() throws {
+     // Given
+     let expectation = XCTestExpectation(description: "Test downloading resources")
+-    let resource = SumoS3Resource.slimList
+-    let downloader = ResourceDownloader<SumoS3Resource>(
++    let resource = testResource
++    let downloader = ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>(
+       networkManager: NetworkManager.makeNetworkManager(
+         for: [resource],
+         statusCode: 404
+@@ -68,7 +68,7 @@ class ResourceDownloaderStreamTests: XCTestCase {
+   }
+ 
+   @MainActor private func ensureSuccessResult(
+-    result: Result<ResourceDownloader<SumoS3Resource>.DownloadResult, Error>,
++    result: Result<ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>.DownloadResult, Error>,
+     file: StaticString = #filePath,
+     line: UInt = #line
+   ) {
+@@ -82,7 +82,7 @@ class ResourceDownloaderStreamTests: XCTestCase {
+   }
+ 
+   @MainActor private func ensureErrorResult(
+-    result: Result<ResourceDownloader<SumoS3Resource>.DownloadResult, Error>,
++    result: Result<ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>.DownloadResult, Error>,
+     file: StaticString = #filePath,
+     line: UInt = #line
+   ) {

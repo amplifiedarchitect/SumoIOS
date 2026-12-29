@@ -1,0 +1,370 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/AdBlockGroupsManager.swift b/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/AdBlockGroupsManager.swift
+index 83fd47a59b12286c777eb1d944e1347985585cff..d7b1a7cbeafd06f93b6f9d70d0ba1f6028ff1adb 100644
+--- a/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/AdBlockGroupsManager.swift
++++ b/ios/sumo-ios/Sources/Sumo/WebFilters/AdBlock/AdBlockGroupsManager.swift
+@@ -19,13 +19,6 @@ import os
+     /// They will be compiled in the order given so ensure the order here corresponds with how you want your engines to look
+     var enabledSources: [GroupedAdBlockEngine.Source] { get }
+ 
+-    /// If we didn't load the main engine from cache we need to load using the old cache mechanism
+-    /// This is only temporary so we're not left with no ad-block during the upgrade.
+-    /// We can drop all of this in future upgrades as by then we will have files cached in the new format
+-    func legacyCacheFiles(
+-      for engineType: GroupedAdBlockEngine.EngineType
+-    ) -> [AdBlockEngineManager.FileInfo]
+-
+     func sources(
+       for engineType: GroupedAdBlockEngine.EngineType
+     ) -> [GroupedAdBlockEngine.Source]
+@@ -60,27 +53,15 @@ import os
+     self.resourcesInfo = nil
+   }
+ 
+-  /// Tells us if we have an engine available for the given engine type
+-  func hasEngine(for engineType: GroupedAdBlockEngine.EngineType) -> Bool {
+-    return getManager(for: engineType).engine != nil
+-  }
+-
+   /// Handle memory warnings by freeing up some memory
+   func didReceiveMemoryWarning() async {
+     await standardManager.engine?.clearCaches()
+     await aggressiveManager.engine?.clearCaches()
+   }
+ 
+-  /// Load any cache data so its ready right during launch
+-  func loadResourcesFromCache() async {
+-    if let resourcesInfo = await getCachedResourcesInfo() {
+-      // We need this for all filter lists so we can't compile anything until we download it
+-      self.resourcesInfo = resourcesInfo
+-
+-      ContentBlockerManager.log.debug(
+-        "Loaded resources component from cache: `\(resourcesInfo.localFileURL.path(percentEncoded: false))`"
+-      )
+-    }
++  /// Read the scriptlets, which every engine needs when it loads
++  func loadResources() async {
++    resourcesInfo = await SumoFilterLists.shared.current.resourcesInfo
+   }
+ 
+   /// This will load bundled data for the given content blocking modes. But only if the files are not already compiled.
+@@ -152,13 +133,16 @@ import os
+     await manager.loadFromCache(resourcesInfo: self.resourcesInfo)
+   }
+ 
+-  /// Inform this manager of updates to the resources so our engines can be updated
+-  func didUpdateResourcesComponent(resourcesFileURL: URL) async {
+-    let folderSubPath = AdblockService.extractRelativePath(fromComponentURL: resourcesFileURL)
+-    Preferences.AppState.lastAdBlockResourcesFilePath.value = folderSubPath
+-    Preferences.AppState.lastAdBlockResourcesFolderPath.value = nil
+-    let resourcesInfo = await getResourcesInfo(fromFileURL: resourcesFileURL)
+-    updateIfNeeded(resourcesInfo: resourcesInfo)
++  /// Put a set of Sumo's lists to use. The standard engine compiles again if it was made from another set.
++  func update(lists: SumoFilterLists.ListSet) async {
++    updateIfNeeded(resourcesInfo: lists.resourcesInfo)
++    update(
++      fileInfo: AdBlockEngineManager.FileInfo(
++        filterListInfo: GroupedAdBlockEngine.FilterListInfo(source: .sumo, version: lists.version),
++        localFileURL: lists.rulesURL
++      )
++    )
++    compileIfFilesAreReady(for: .standard)
+   }
+ 
+   /// Update the file managers with the latest files and start a delayed task to compile the engines.
+@@ -250,13 +234,6 @@ import os
+     await updateImmediately(fileInfos: [fileInfo])
+   }
+ 
+-  /// Update the exclusion rules applied during engine compilation
+-  func setExclusionRules(_ rules: [String]) {
+-    let ruleSet = Set(rules)
+-    standardManager.exclusionRules = ruleSet
+-    aggressiveManager.exclusionRules = ruleSet
+-  }
+-
+   /// Handle updated filter list info
+   /// - Parameters:
+   ///   - fileInfo: The file info to update on the appropriate engine manager
+@@ -336,28 +313,20 @@ import os
+     let compilableEngineSources = manager.compilableFiles(for: enabledSources)
+       .map({ $0.filterListInfo.source })
+ 
+-    if enabledSources.allSatisfy({ compilableEngineSources.contains($0) }) {
+-      Task {
+-        await manager.compileAvailableEnginesIfNeeded(
+-          for: enabledSources,
+-          resourcesInfo: self.resourcesInfo
+-        )
+-      }
++    guard enabledSources.allSatisfy({ compilableEngineSources.contains($0) }) else { return }
++    Task {
++      await manager.compileAvailableEnginesIfNeeded(
++        for: enabledSources,
++        resourcesInfo: self.resourcesInfo
++      )
+     }
+ 
+     if engineType.combineContentBlockers {
+-      let contentBlockerSources = enabledSources.map({ $0.contentBlockerSource })
+-      let compilableContentBlockerSources = manager.compilableFiles(
+-        for: contentBlockerSources
+-      ).map({ $0.filterListInfo.source })
+-
+-      if contentBlockerSources.allSatisfy({ compilableContentBlockerSources.contains($0) }) {
+-        Task {
+-          await manager.ensureGroupedContentBlockers(
+-            for: enabledSources,
+-            contentBlockerManager: contentBlockerManager
+-          )
+-        }
++      Task {
++        await manager.ensureGroupedContentBlockers(
++          for: enabledSources,
++          contentBlockerManager: contentBlockerManager
++        )
+       }
+     }
+   }
+@@ -392,9 +361,7 @@ import os
+ 
+       if !engineType.combineContentBlockers {
+         // for aggressive engine, compile invidivual content blockers
+-        let compilableFiles = manager.compilableFiles(
+-          for: enabledSources.map(\.contentBlockerSource)
+-        )
++        let compilableFiles = manager.compilableFiles(for: enabledSources)
+         for fileInfo in compilableFiles {
+           await manager.ensureIndividualContentBlocker(
+             for: fileInfo,
+@@ -509,132 +476,6 @@ import os
+     )
+   }
+ 
+-  private func getCachedResourcesInfo() async -> GroupedAdBlockEngine.ResourcesInfo? {
+-    let cachedFileURL: URL
+-    if let resourcesFolderURL = AdblockService.makeAbsoluteURL(
+-      forComponentPath: Preferences.AppState.lastAdBlockResourcesFolderPath.value
+-    ), await AsyncFileManager.default.fileExists(atPath: resourcesFolderURL.path) {
+-      // This is a legacy storage when we were gettting the component folder URL not the file URL
+-      cachedFileURL = resourcesFolderURL.appendingPathComponent(
+-        "resources.json",
+-        conformingTo: .json
+-      )
+-    } else if let resourcesFileURL = AdblockService.makeAbsoluteURL(
+-      forComponentPath: Preferences.AppState.lastAdBlockResourcesFilePath.value
+-    ), await AsyncFileManager.default.fileExists(atPath: resourcesFileURL.path) {
+-      cachedFileURL = resourcesFileURL
+-    } else {
+-      return nil
+-    }
+-
+-    return await getResourcesInfo(fromFileURL: cachedFileURL)
+-  }
+-
+-  /// Rebuild the resources info so the user's custom scriptlets are picked up by the engines.
+-  ///
+-  /// The scriptlets only live in the resources so the engines don't need to be recompiled.
+-  func didUpdateCustomScriptlets() async {
+-    guard let resourcesInfo = await getCachedResourcesInfo() else { return }
+-    self.resourcesInfo = resourcesInfo
+-
+-    for engineType in GroupedAdBlockEngine.EngineType.allCases {
+-      let manager = getManager(for: engineType)
+-      await manager.update(resourcesInfo: resourcesInfo)
+-      // The cached cosmetic filter models and frame scripts are built from the previous
+-      // resources, so they need to be dropped for the new scriptlet to be injected.
+-      await manager.engine?.clearCaches()
+-    }
+-  }
+-
+-  /// Read the resources JSON at `sourceURL`, append an entry for each of the given
+-  /// `customScriptlets` with its base64-encoded content, and write the result into the
+-  /// app caches directory.
+-  /// - Returns: The URL of the augmented file, or nil if augmentation failed.
+-  private func writeAugmentedResources(
+-    from sourceURL: URL,
+-    customScriptlets: [CustomScriptlet]
+-  ) async -> URL? {
+-    guard
+-      let data = await AsyncFileManager.default.contents(
+-        atPath: sourceURL.path(percentEncoded: false)
+-      ),
+-      var entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
+-    else {
+-      return nil
+-    }
+-
+-    for customScriptlet in customScriptlets {
+-      entries.append([
+-        "name": customScriptlet.name,
+-        "aliases": [],
+-        "kind": ["mime": "application/javascript"],
+-        "content": Data(customScriptlet.content.utf8).base64EncodedString(),
+-      ])
+-    }
+-
+-    guard
+-      let augmentedData = try? JSONSerialization.data(withJSONObject: entries),
+-      let cachesURL = try? AsyncFileManager.default.url(for: .cachesDirectory, in: .userDomainMask)
+-    else {
+-      return nil
+-    }
+-
+-    let folderURL = cachesURL.appendingPathComponent(
+-      "adblock-resources",
+-      conformingTo: .folder
+-    )
+-    let augmentedFileURL = folderURL.appendingPathComponent(
+-      "resources.json",
+-      conformingTo: .json
+-    )
+-
+-    do {
+-      try await AsyncFileManager.default.createDirectory(
+-        at: folderURL,
+-        withIntermediateDirectories: true
+-      )
+-      guard
+-        await AsyncFileManager.default.createFile(
+-          atPath: augmentedFileURL.path(percentEncoded: false),
+-          contents: augmentedData
+-        )
+-      else {
+-        return nil
+-      }
+-      return augmentedFileURL
+-    } catch {
+-      return nil
+-    }
+-  }
+-
+-  /// Convert the given folder URL to a `ResourcesInfo` object
+-  private func getResourcesInfo(
+-    fromFileURL fileURL: URL
+-  ) async -> GroupedAdBlockEngine.ResourcesInfo {
+-    let version = fileURL.deletingLastPathComponent().lastPathComponent
+-
+-    // Inject an entry for each of the user's custom scriptlets so they are available
+-    // to the engine. Falls back to the unmodified component file if there are no
+-    // custom scriptlets or if augmentation fails.
+-    let customScriptlets = CustomFilterListStorage.shared.customScriptlets
+-    if !customScriptlets.isEmpty,
+-      let augmentedFileURL = await writeAugmentedResources(
+-        from: fileURL,
+-        customScriptlets: customScriptlets
+-      )
+-    {
+-      return GroupedAdBlockEngine.ResourcesInfo(
+-        localFileURL: augmentedFileURL,
+-        version: version
+-      )
+-    }
+-
+-    return GroupedAdBlockEngine.ResourcesInfo(
+-      localFileURL: fileURL,
+-      version: version
+-    )
+-  }
+-
+   /// Add or update `resourcesInfo` if it is a newer version. This information is used for lazy loading.
+   func updateIfNeeded(resourcesInfo: GroupedAdBlockEngine.ResourcesInfo) {
+     // if we have existing resources, check if it needs updated
+@@ -757,84 +598,22 @@ extension GroupedAdBlockEngine.EngineType {
+   }
+ }
+ 
+-extension FilterListSetting {
+-  @MainActor var engineSource: GroupedAdBlockEngine.Source? {
+-    guard let componentId = componentId else { return nil }
+-    return .filterList(componentId: componentId)
+-  }
+-}
+-
+-extension FilterList {
+-  @MainActor var engineSource: GroupedAdBlockEngine.Source {
+-    return .filterList(componentId: entry.componentId)
+-  }
+-}
+-
+-extension AdBlockEngineManager.FileInfo {
+-  fileprivate init?(
+-    for source: GroupedAdBlockEngine.Source,
+-    downloadedFolderURL: URL
+-  ) {
+-    let version = downloadedFolderURL.lastPathComponent
+-    let localFileURL = downloadedFolderURL.appendingPathComponent("list.txt")
+-
+-    guard FileManager.default.fileExists(atPath: localFileURL.relativePath) else {
+-      // We are loading the old component from cache. We don't want this file to be loaded.
+-      // When we download the new component shortly we will update our cache.
+-      // This should only trigger after an app update and eventually this check can be removed.
+-      return nil
+-    }
+-
+-    self.init(
+-      filterListInfo: GroupedAdBlockEngine.FilterListInfo(
+-        source: source,
+-        version: version
+-      ),
+-      localFileURL: localFileURL
+-    )
+-  }
+-}
+-
+ @MainActor class DefaultSourceProvider: AdBlockGroupsManager.SourceProvider {
+   /// Return an array of all sources that are enabled according to user's settings
+   /// - Note: This does not take into account the domain or global adblock toggle
+   var enabledSources: [GroupedAdBlockEngine.Source] {
+-    var enabledSources = FilterListStorage.shared.enabledSources
+-    enabledSources.append(contentsOf: CustomFilterListStorage.shared.enabledSources)
+-    return enabledSources
++    return [.sumo] + CustomFilterListStorage.shared.enabledSources
+   }
+ 
+   /// Return an array of all sources for the given engine type regardless of settings
+   func sources(
+     for engineType: GroupedAdBlockEngine.EngineType
+   ) -> [GroupedAdBlockEngine.Source] {
+-    var sources: [GroupedAdBlockEngine.Source] = []
+-    if engineType == .standard {
+-      // We add this type to the list
+-      // so the file info can be put it to the appropriate engine manager.
+-      // But it's never added to an engine because it's never in enabledSources.
+-      // In a later step we replace the default filterList with this slimList
+-      // And since the file info is available now it can use
+-      // it to add it to the grouped engine manager.
+-      sources.append(GroupedAdBlockEngine.Source.slimList)
++    let customSources = CustomFilterListStorage.shared.sources(for: engineType)
++    switch engineType {
++    case .standard: return [.sumo] + customSources
++    case .aggressive: return customSources
+     }
+-    sources.append(contentsOf: FilterListStorage.shared.sources(for: engineType))
+-    sources.append(contentsOf: CustomFilterListStorage.shared.sources(for: engineType))
+-    return sources
+-  }
+-
+-  func legacyCacheFiles(
+-    for engineType: GroupedAdBlockEngine.EngineType
+-  ) -> [AdBlockEngineManager.FileInfo] {
+-    return FilterListStorage.shared.allFilterListSettings
+-      .filter({ $0.isAlwaysAggressive == engineType.isAlwaysAggressive })
+-      .sorted(by: { $0.order?.intValue ?? 0 <= $1.order?.intValue ?? 0 })
+-      .compactMap({ setting in
+-        guard let source = setting.engineSource else { return nil }
+-        guard let folderURL = AdblockService.makeAbsoluteURL(forComponentPath: setting.folderPath)
+-        else { return nil }
+-        return AdBlockEngineManager.FileInfo(for: source, downloadedFolderURL: folderURL)
+-      })
+   }
+ }
+ 
+@@ -875,7 +654,7 @@ extension GroupedAdBlockEngine.Source {
+       return false
+     case .standard:
+       switch self {
+-      case .filterList, .slimList: return false
++      case .sumo: return false
+       case .filterListText, .filterListURL: return true
+       }
+     }

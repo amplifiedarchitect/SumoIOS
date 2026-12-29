@@ -1,0 +1,48 @@
+diff --git a/ios/app/sumo_core_main.h b/ios/app/sumo_core_main.h
+index fffd86db2f34d3b5910ca23f24806ecbcfec5b4b..f83a70207101357fb61229f9ac89b06f788dda91 100644
+--- a/ios/app/sumo_core_main.h
++++ b/ios/app/sumo_core_main.h
+@@ -8,12 +8,7 @@
+ 
+ #import <Foundation/Foundation.h>
+ 
+-#import "sumo_core_switches.h"  // NOLINT
+-
+-@class SumoP3AUtils;
+-@class AdblockService;
+ @class HTTPSUpgradeExceptionsService;
+-@class SumoUserAgentExceptionsIOS;
+ @class SumoProfileController;
+ @protocol PrefServiceBridge;
+ 
+@@ -38,9 +33,6 @@ OBJC_EXPORT
+ @property(nonatomic, readonly)
+     HTTPSUpgradeExceptionsService* httpsUpgradeExceptionsService;
+ 
+-@property(nonatomic, readonly, nullable)
+-    SumoUserAgentExceptionsIOS* sumoUserAgentExceptions;
+-
+ /// Sets the global log handler for Chromium & SumoCore logs.
+ ///
+ /// When a custom log handler is set, it is the responsibility of the client
+@@ -50,20 +42,10 @@ OBJC_EXPORT
+ 
+ - (instancetype)init;
+ 
+-- (instancetype)initWithAdditionalSwitches:
+-    (NSArray<SumoCoreSwitch*>*)additionalSwitches;
+-
+ - (void)scheduleLowPriorityStartupTasks;
+ 
+ - (void)setUserAgent:(NSString*)userAgent;
+ 
+-@property(readonly) AdblockService* adblockService;
+-
+-- (void)initializeP3AServiceForChannel:(NSString*)channel
+-                      installationDate:(NSDate*)installDate;
+-
+-@property(readonly) SumoP3AUtils* p3aUtils;
+-
+ @property(readonly) id<PrefServiceBridge> localState;
+ 
+ @property(readonly, nullable) SumoProfileController* profileController;

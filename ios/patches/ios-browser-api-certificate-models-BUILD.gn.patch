@@ -1,0 +1,12 @@
+diff --git a/ios/browser/api/certificate/models/BUILD.gn b/ios/browser/api/certificate/models/BUILD.gn
+index 42478c49053e9f2ad23e9b64be058fd1d0b12b58..03e973afa629c5185148a264ab0e961321b38ffc 100644
+--- a/ios/browser/api/certificate/models/BUILD.gn
++++ b/ios/browser/api/certificate/models/BUILD.gn
+@@ -21,7 +21,6 @@ source_set("models") {
+     "//base",
+     "//brave/base/apple",
+     "//brave/ios/browser/api/certificate/utils",
+-    "//brave/ios/browser/api/common",
+     "//crypto",
+     "//net",
+     "//third_party/abseil-cpp:absl",

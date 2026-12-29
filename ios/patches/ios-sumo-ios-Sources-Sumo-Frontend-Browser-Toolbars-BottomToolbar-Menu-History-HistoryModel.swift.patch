@@ -1,0 +1,38 @@
+diff --git a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/History/HistoryModel.swift b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/History/HistoryModel.swift
+index 4840b3592a9ca9901bacebf948ae9ab1e4aab8e4..d022d72573cc42b989fd5666cd15f78890b304ce 100644
+--- a/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/History/HistoryModel.swift
++++ b/ios/sumo-ios/Sources/Sumo/Frontend/Browser/Toolbars/BottomToolbar/Menu/History/HistoryModel.swift
+@@ -56,7 +56,6 @@ class HistoryModel: NSObject, ObservableObject {
+   private weak var toolbarUrlActionsDelegate: ToolbarUrlActionsDelegate?
+   private var dismiss: () -> Void
+   private var askForLocalAuthentication: (AuthViewType, ((Bool, LAError.Code?) -> Void)?) -> Void
+-  private let serpMetrics: (any SerpMetrics)?
+ 
+   private var listener: HistoryServiceListener?
+   private let maxFetchCount: UInt = 200
+@@ -85,15 +84,13 @@ class HistoryModel: NSObject, ObservableObject {
+     tabManager: TabManager?,
+     toolbarUrlActionsDelegate: ToolbarUrlActionsDelegate?,
+     dismiss: @escaping () -> Void,
+-    askForAuthentication: @escaping (AuthViewType, ((Bool, LAError.Code?) -> Void)?) -> Void,
+-    serpMetrics: (any SerpMetrics)? = nil
++    askForAuthentication: @escaping (AuthViewType, ((Bool, LAError.Code?) -> Void)?) -> Void
+   ) {
+     self.api = api
+     self.tabManager = tabManager
+     self.toolbarUrlActionsDelegate = toolbarUrlActionsDelegate
+     self.dismiss = dismiss
+     self.askForLocalAuthentication = askForAuthentication
+-    self.serpMetrics = serpMetrics
+     self.isPrivateBrowsing = tabManager?.privateBrowsingManager.isPrivateBrowsing == true
+     super.init()
+ 
+@@ -186,8 +183,6 @@ class HistoryModel: NSObject, ObservableObject {
+     api?.deleteAll { [weak self] in
+       guard let self = self else { return }
+ 
+-      self.serpMetrics?.clearHistory()
+-
+       // Clearing Tab History with entire history entry
+       self.tabManager?.clearTabHistory { [weak self] in
+         self?.refreshHistory()

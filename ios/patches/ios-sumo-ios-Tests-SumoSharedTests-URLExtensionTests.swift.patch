@@ -1,0 +1,15 @@
+diff --git a/ios/sumo-ios/Tests/SumoSharedTests/URLExtensionTests.swift b/ios/sumo-ios/Tests/SumoSharedTests/URLExtensionTests.swift
+index e0fef91da3a23e6ff80d7e6360efc21966e47df4..a721c27e98cc6dc6bf0f03865195c4671b9238b7 100644
+--- a/ios/sumo-ios/Tests/SumoSharedTests/URLExtensionTests.swift
++++ b/ios/sumo-ios/Tests/SumoSharedTests/URLExtensionTests.swift
+@@ -31,10 +31,6 @@ class URLExtensionTests: XCTestCase {
+ 
+   func testStrippedInternalURL() {
+     let urls = [
+-      (
+-        "internal://local/web3/ddns?service_id=ethereum&url=http%3A%2F%2Fvitalik%2Eeth%2F",
+-        URL(string: "http://vitalik.eth/")
+-      ),
+       (
+         "internal://local/reader-mode?url=https://en.m.wikipedia.org/wiki/Main_Page",
+         URL(string: "https://en.m.wikipedia.org/wiki/Main_Page")
